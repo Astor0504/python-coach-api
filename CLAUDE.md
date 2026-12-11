@@ -2,7 +2,7 @@
 
 ## 部署
 - **Vercel（主）**: https://python-coach-api.vercel.app
-- **Netlify（301→Vercel）**: https://whimsical-panda-485091.netlify.app
+- **Netlify 舊跳板**：2026-12-11 已棄用（`whimsical-panda-485091`，回 404 屬預期，不修、不重建）
 - **GitHub**: Astor0504/python-coach-api
 
 ## 環境變數（Vercel Production）
