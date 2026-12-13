@@ -57,6 +57,20 @@ function applyCors(req, res) {
   return true;
 }
 
+// 會花錢的 POST 端點（chat、tts）另外檢查：瀏覽器送 POST 一定會帶 Origin，
+// 所以沒有 Origin、或不是本站也不在白名單的請求一律拒絕（就算白名單沒設也一樣）。
+// 注意：Origin 可以被腳本偽造，這只擋得住其他網站嵌入與隨手複製的呼叫，花費上限仍要在 Anthropic 後台設定。
+function requireOwnOrigin(req, res) {
+  if (req.method !== 'POST') return false;
+  const origin = req.headers.origin || '';
+  const ok = origin && (isSameOrigin(origin, req.headers.host || '') || (HAS_WHITELIST && ALLOWED.includes(origin)));
+  if (ok) return false;
+  res.statusCode = 403;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify({ error: 'origin_not_allowed' }));
+  return true;
+}
+
 function preflight(req, res) {
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
@@ -66,4 +80,4 @@ function preflight(req, res) {
   return false;
 }
 
-module.exports = { applyCors, preflight };
+module.exports = { applyCors, preflight, requireOwnOrigin };

@@ -1,5 +1,5 @@
 const https = require('https');
-const { applyCors, preflight } = require('./_cors');
+const { applyCors, preflight, requireOwnOrigin } = require('./_cors');
 const { applyRateLimit } = require('./_rateLimit');
 
 function escapeXml(s) {
@@ -24,6 +24,7 @@ function readJson(req, max = 20_000) {
 module.exports = async (req, res) => {
   if (applyCors(req, res)) return;
   if (preflight(req, res)) return;
+  if (requireOwnOrigin(req, res)) return;
   if (applyRateLimit(req, res)) return;
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('method not allowed'); }
 

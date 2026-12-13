@@ -1,5 +1,5 @@
 const https = require('https');
-const { applyCors, preflight } = require('./_cors');
+const { applyCors, preflight, requireOwnOrigin } = require('./_cors');
 const { applyRateLimit } = require('./_rateLimit');
 
 function readJson(req, max = 200_000) {
@@ -19,6 +19,7 @@ function readJson(req, max = 200_000) {
 module.exports = async (req, res) => {
   if (applyCors(req, res)) return;
   if (preflight(req, res)) return;
+  if (requireOwnOrigin(req, res)) return;
   if (applyRateLimit(req, res)) return;
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('method not allowed'); }
 
@@ -30,7 +31,8 @@ module.exports = async (req, res) => {
   try { body = await readJson(req); }
   catch (e) { res.statusCode = 400; return res.end(JSON.stringify({ error: e.message })); }
 
-  const { system, messages, max_tokens, model } = body || {};
+  // 模型一律由伺服器決定，前端送來的 model 不採用，避免別人改用更貴的模型
+  const { system, messages, max_tokens } = body || {};
   if (!Array.isArray(messages) || !messages.length) {
     res.statusCode = 400; return res.end(JSON.stringify({ error: 'messages required' }));
   }
@@ -39,8 +41,8 @@ module.exports = async (req, res) => {
   }
 
   const payload = JSON.stringify({
-    model: (typeof model === 'string' && /^claude-/.test(model)) ? model : ANTHROPIC_MODEL,
-    max_tokens: Math.min(parseInt(max_tokens || 1024, 10), 2048),
+    model: ANTHROPIC_MODEL,
+    max_tokens: Math.min(parseInt(max_tokens, 10) || 1024, 1024),
     system: typeof system === 'string' ? system.slice(0, 20_000) : undefined,
     messages
   });
