@@ -1,7 +1,7 @@
 {
   "name": "python-study-coach",
   "version": "1.0.0",
-  "description": "Python 入門學習教練 + Azure TTS + Claude",
+  "description": "Python 入門學習教練 + Azure TTS + AI 教練",
   "private": true,
   "engines": { "node": ">=18" },
   "scripts": {

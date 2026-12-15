@@ -7,7 +7,7 @@ module.exports = (req, res) => {
   res.end(JSON.stringify({
     ok: true,
     azure: !!process.env.AZURE_KEY,
-    chat: !!process.env.ANTHROPIC_KEY,
+    chat: !!process.env.GROQ_API_KEY,
     region: process.env.AZURE_REGION || 'eastasia'
   }));
 };

@@ -6,7 +6,7 @@
 - **GitHub**: Astor0504/python-coach-api
 
 ## 環境變數（Vercel Production）
-- `ANTHROPIC_KEY`、`ANTHROPIC_MODEL`（要改前先查 `vercel env ls`，預設可能是 sonnet）
+- `GROQ_API_KEY`：AI 教練用 Groq **免費方案**（不綁信用卡）。Astor 2026-12-15 要求網站不得呼叫付費 AI，**不要改回 Anthropic 或其他付費 API**；模型與長度限制在 `api/_ai.js`。沒設金鑰時回 503
 - `AZURE_KEY`、`AZURE_REGION=eastasia`
 
 ## 注意事項
