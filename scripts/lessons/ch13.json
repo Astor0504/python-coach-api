@@ -66,7 +66,7 @@
           "lang": "bash",
           "run": false,
           "code": "# macOS 的 zsh 或 bash\npython3 -m venv .venv\nsource .venv/bin/activate\npython --version\npython -m pip --version",
-          "skip_reason": "會在自己的專案資料夾建立環境；檢查機不執行終端機指令。"
+          "skip_reason": "會在自己的專案資料夾建立環境，請在自己的終端機執行。"
         },
         {
           "type": "code",
@@ -90,7 +90,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "在 VS Code 叫出命令選擇區（Mac 按 Shift＋Command＋P，Windows 按 Ctrl＋Shift＋P），執行 Python: Select Interpreter，選擇專案裡的 `.venv`。解譯器就是負責執行 Python 的程式。選好後把最前面的範例存成 `check_setup.py`，在已啟用的終端機執行下列指令。"
+          "text": "在 VS Code 叫出命令選擇區（Mac 按 Shift＋Command＋P，Windows 按 Ctrl＋Shift＋P），執行 Python: Select Interpreter，選擇專案裡的 `.venv`。解譯器（第 2 章說的直譯器）就是負責執行 Python 的程式。選好後把最前面的範例存成 `check_setup.py`，在已啟用的終端機執行下列指令。"
         },
         {
           "type": "code",
@@ -105,7 +105,7 @@
         },
         {
           "type": "p",
-          "text": "未來需要外部套件時，確認公司核准、來源可信、套件名稱與版本正確，再在該環境使用 `python -m pip install 套件名稱`，把最後四個中文字換成實際名稱。安裝可能連到套件來源。請不要把用於驗證的金鑰、密碼或私人下載網址放進程式碼、截圖或 Git。用好這個習慣，可以避免把套件意外裝到系統或另一個專案。"
+          "text": "未來需要外部套件時，確認公司允許、來源可信、套件名稱與版本正確，再在該環境使用 `python -m pip install 套件名稱`，把最後四個中文字換成實際名稱。安裝可能連到套件來源。請不要把用於驗證的金鑰、密碼或私人下載網址放進程式碼、截圖或 Git。用好這個習慣，可以避免把套件意外裝到系統或另一個專案。"
         },
         {
           "type": "code",

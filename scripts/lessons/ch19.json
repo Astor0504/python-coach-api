@@ -92,7 +92,7 @@
         },
         {
           "type": "p",
-          "text": "`Optional[str]` 與 `str | None` 同義，`Union[int, str]` 等同 3.10 起可用的 `int | str`。能接受 `None` 不代表呼叫時可以不給引數；需要省略時，還要明確設定預設值，例如 `owner: str | None = None`。"
+          "text": "舊程式常從 `typing` 匯入 `Optional[str]`，它與 `str | None` 同義，`Union[int, str]` 等同 3.10 起可用的 `int | str`。能接受 `None` 不代表呼叫時可以不給引數；需要省略時，還要明確設定預設值，例如 `owner: str | None = None`。"
         }
       ]
     },
@@ -138,12 +138,12 @@
           "type": "code",
           "lang": "bash",
           "run": false,
-          "skip_reason": "mypy 是外部套件，安裝需核准並連至套件來源；指令只在本機專案環境執行。",
+          "skip_reason": "mypy 是外部套件，安裝時會連到套件來源；請在自己的專案環境執行。",
           "code": "python -m pip install mypy\npython -m mypy check_types.py"
         },
         {
           "type": "note",
-          "text": "從表單或 CSV 進來的資料仍要實際檢查，例如確認能否轉成整數並處理缺漏。面試時可以用空清單的平均值說明你如何設計回傳型別，再說明執行時會怎麼驗證資料；不是只展示注解越多越好。"
+          "text": "從表單或 CSV 進來的資料仍要實際檢查，例如確認能否轉成整數並處理缺漏。和同事交接時，可以用空清單的平均值說明你如何設計回傳型別，再說明執行時會怎麼驗證資料；注解不是越多越好。"
         }
       ]
     }

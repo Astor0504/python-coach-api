@@ -23,7 +23,7 @@
           "lang": "bash",
           "run": false,
           "code": "git --version\ngit init\ngit status",
-          "skip_reason": "這是 Git 終端機指令示意，課程檢查機不執行。"
+          "skip_reason": "這是 Git 終端機指令示意。"
         }
       ]
     },
@@ -39,7 +39,7 @@
           "lang": "bash",
           "run": false,
           "code": "git add README.md\ngit diff --cached\ngit status\ngit commit -m \"docs: 新增報表核對操作說明\"\ngit log --oneline -n 3",
-          "skip_reason": "這是 Git 終端機指令示意，課程檢查機不執行。"
+          "skip_reason": "這是 Git 終端機指令示意。"
         },
         {
           "type": "p",
@@ -47,7 +47,7 @@
         },
         {
           "type": "p",
-          "text": "如果 Git 提示尚未設定提交作者，依組織規範設定這個練習儲存庫的作者識別即可，不需跟著網路教學在共同電腦上改全域設定。摘要寫出實際變更；團隊若有約定，可用 `feat:` 表示新功能、`fix:` 表示修正、`docs:` 表示純文件變更。"
+          "text": "如果 Git 提示尚未設定提交作者，只替這個練習儲存庫設定作者就好：在儲存庫資料夾執行 `git config user.name \"你的名字\"` 與 `git config user.email \"你的信箱\"`（不要加 `--global`，也不需跟著網路教學在共用電腦上改全域設定；公司有規定就依規定填）。摘要寫出實際變更；團隊若有約定，可用 `feat:` 表示新功能、`fix:` 表示修正、`docs:` 表示純文件變更。"
         }
       ]
     },
@@ -80,7 +80,7 @@
           "lang": "bash",
           "run": false,
           "code": "git switch -c feature/report-guide\n# 先編輯、暫存、確認差異並提交變更，再考慮合併\n# 以下僅在本機練習庫示意，主分支名稱先由 git status 確認\ngit switch main\ngit merge feature/report-guide",
-          "skip_reason": "這是 Git 終端機指令示意，課程檢查機不執行。"
+          "skip_reason": "這是 Git 終端機指令示意。"
         },
         {
           "type": "p",
@@ -205,7 +205,7 @@
       "why": "確認兩邊有用內容都保留後，再按狀態提示完成，此練習不接觸遠端。"
     }
   ],
-  "workplace": "用 Git 管理公司允許版本化的欄位對照文件與範例程式，把原始帳務檔留在核准的受控位置。每次更改欄名規則各留一筆描述清楚的提交，等同事審查後才進主線。",
+  "workplace": "用 Git 管理公司允許版本化的欄位對照文件與範例程式，把原始帳務檔留在公司指定、有權限控管的位置。每次更改欄名規則各留一筆描述清楚的提交，等同事審查後才進主線。",
   "checklist": [
     "我能說清楚工作目錄、暫存區與本機提交的差別。",
     "我知道推送前要檢查遠端、分支、權限與敏感資料。",

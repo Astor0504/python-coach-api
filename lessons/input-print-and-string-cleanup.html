@@ -30,7 +30,7 @@
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>work = input(<span class="s">&quot;項目：&quot;</span>)
 print(work)</code></pre><div class="out"><b>執行時輸入</b><pre>補標籤</pre></div><div class="out"><b>執行結果</b><pre tabindex="0">項目：補標籤</pre></div></div>
 <p><code>input()</code> 先顯示括號中的提示，再等你輸入一行。按 Enter 後它把那行文字交回來，不包含結尾的換行。前面學過的 <code>=</code> 讓 <code>work</code> 指向這段文字。下一行 <code>print(work)</code> 才把收到的內容顯示出來。</p>
-<div class="box"><strong class="label">提醒</strong><p>範例的預期輸出只計算程式印出的字，不包含你自己打的字。提示後面沒有換行，所以預期輸出中的提示和答案會連在一起。在會回顯鍵盤輸入的終端機上，你可能看到自己打的字也出現一次。</p></div>
+<div class="box"><strong class="label">提醒</strong><p>範例的預期輸出只計算程式印出的字，不包含你自己打的字。提示後面沒有換行，所以預期輸出中的提示「項目：」和程式印出的「補標籤」會連在一起。在會回顯鍵盤輸入的終端機上，你可能看到自己打的字也出現一次。</p></div>
 <h2 id="s2">兩種接起文字的方法</h2><p>假設工作是「補標籤」。三段字串可以用 <code>+</code> 串接，Python 不會主動補上空格或標點。若改用 <code>print()</code> 的逗號分隔多項資料，它預設會在項目之間留一個空格。看看這兩種寫法放在中文句子裡的差異。</p>
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>work = <span class="s">&quot;補標籤&quot;</span>
 print(<span class="s">&quot;今天請&quot;</span> + work + <span class="s">&quot;。&quot;</span>)

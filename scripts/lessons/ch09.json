@@ -18,7 +18,7 @@
           "type": "code",
           "lang": "python",
           "run": false,
-          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗；無圖形介面的檢查環境不執行。",
+          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗。",
           "code": "import turtle\npen = turtle.Turtle()\npen.forward(70)\nturtle.done()"
         },
         {
@@ -42,7 +42,7 @@
           "type": "code",
           "lang": "python",
           "run": false,
-          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗；無圖形介面的檢查環境不執行。",
+          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗。",
           "code": "import turtle\npen = turtle.Turtle()\npen.forward(80)\npen.left(90)\npen.forward(50)\npen.backward(20)\nturtle.done()"
         },
         {
@@ -62,7 +62,7 @@
           "type": "code",
           "lang": "python",
           "run": false,
-          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗；無圖形介面的檢查環境不執行。",
+          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗。",
           "code": "import turtle\npen = turtle.Turtle()\nfor _ in range(4):\n    pen.forward(58)\n    pen.right(90)\nturtle.done()"
         },
         {
@@ -93,7 +93,7 @@
           "type": "code",
           "lang": "python",
           "run": false,
-          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗；無圖形介面的檢查環境不執行。",
+          "skip_reason": "Turtle 需要支援 Tk 的桌面及圖形視窗。",
           "code": "import turtle\npen = turtle.Turtle()\nfor _ in range(4):\n    pen.forward(52)\n    pen.right(90)\n\npen.penup()\npen.goto(100, -35)\npen.pendown()\npen.circle(18)\nturtle.done()"
         },
         {
@@ -169,7 +169,7 @@
     },
     {
       "kind": "code",
-      "q": "假設從畫面中央向右走六十，再轉向上走四十，倒退十。用兩個變數記錄座標並印出終點。",
+      "q": "假設從畫面中央向右走六十，再轉向上走四十，倒退十。用兩個變數記錄座標，最後用一個 `print()` 印出終點：先 x 再 y，中間隔一格。",
       "hint": "倒退時還朝上，所以只要減去第二個座標。",
       "run": true,
       "code": "x = 0\ny = 0\nx = x + 60\ny = y + 40\ny = y - 10\nprint(x, y)",

@@ -81,7 +81,7 @@ turtle.done()</code></pre></div>
 <section class="q" data-correct="2"><h3>3. 若想換到新座標再開始畫，不想留一條連接線，應採哪個順序？</h3><div class="choices"><button type="button">放下、移動、抬起</button><button type="button">移動、抬起、放下</button><button type="button">抬起、移動、放下</button></div><p class="fb" role="status"></p><template class="hint">提示：決定有沒有線的是移動當下的筆狀態。</template><template class="why">抬筆時移動不會畫線，到新座標才放筆。</template><noscript><details><summary>看答案</summary><p>抬起、移動、放下。抬筆時移動不會畫線，到新座標才放筆。</p></details></noscript></section>
 <section class="q"><h3>4. 不用視窗，請算出正五邊形每次要轉的角度並印出整數。</h3><details><summary>看提示</summary><p>以整圈角度除以五，可以用整數除法。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>sides = 5
 print(360 // sides)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">72</pre></div></div><p>外轉角均分整圈；這題剛好整除。</p></details></section>
-<section class="q"><h3>5. 假設從畫面中央向右走六十，再轉向上走四十，倒退十。用兩個變數記錄座標並印出終點。</h3><details><summary>看提示</summary><p>倒退時還朝上，所以只要減去第二個座標。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>x = 0
+<section class="q"><h3>5. 假設從畫面中央向右走六十，再轉向上走四十，倒退十。用兩個變數記錄座標，最後用一個 <code>print()</code> 印出終點：先 x 再 y，中間隔一格。</h3><details><summary>看提示</summary><p>倒退時還朝上，所以只要減去第二個座標。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>x = 0
 y = 0
 x = x + 60
 y = y + 40

@@ -25,7 +25,7 @@
 <p class="kicker">第 12 章</p><h1>物件導向 OOP / 類別</h1>
 <div class="goal"><strong>學完這章</strong><p>能建立兩個各有獨立資料的報表物件，並從同一類別延伸一個有不同輸出格式的版本。</p></div>
 <p>印刷店有一份送件單的格式，每張送件單填不同名稱和份數。格式像類別，填好的一張單像物件。之後要加附件欄，可以做成沿用原格式的另一種表單。</p>
-<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先建立一種資料，做出兩份物件</a></li><li><a href="#s2">把報表會做的事寫成方法</a></li><li><a href="#s3">每份清單應各自擁有自己的列</a></li><li><a href="#s4">只有少數規則不同時，再用繼承</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先建立一種資料，做出兩份物件</a></li><li><a href="#s2">把報表會做的事寫成方法</a></li><li><a href="#s3">每份報表的檢查項目要各自獨立</a></li><li><a href="#s4">只有少數規則不同時，再用繼承</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
 <h2 id="s1">先建立一種資料，做出兩份物件</h2><p>同事每天都要確認兩份報表的名稱與狀態。單用兩個字典可以存資料，但若每份報表都要產生相同格式的確認文字，就要把資料和操作一起考慮。用 <code>class</code> 定義一種報表物件，名稱慣例採每個英文單字開頭大寫。</p>
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
     <span class="k">def</span> __init__(self, title):
@@ -49,8 +49,8 @@ print(orders.title)</code></pre><div class="out"><b>執行結果</b><pre tabinde
 
 report = Report(<span class="s">&quot;付款明細&quot;</span>, 14)
 print(report.summary())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">付款明細：14 筆</pre></div></div>
-<p><code>summary()</code> 回傳字幕般的一行文字，但不自己印資料。呼叫它的人可以用 <code>print()</code> 看結果，也可以留給另一段流程檢查。把「怎麼做摘要」放在類別內，把「是否要印」留在外面，同一個摘要就可以用在兩個地方。</p>
-<h2 id="s3">每份清單應各自擁有自己的列</h2><p>要讓報表記下檢查項目，可以在初始化時為每份物件建立一個空串列。把空串列寫在 <code>__init__</code> 裡，建立的每一份報表才會有一份新的，避免試加的項目出現在月底正式報表上。</p>
+<p><code>summary()</code> 回傳一行文字，但不自己印資料。呼叫它的人可以用 <code>print()</code> 看結果，也可以留給另一段流程檢查。把「怎麼做摘要」放在類別內，把「是否要印」留在外面，同一個摘要就可以用在兩個地方。</p>
+<h2 id="s3">每份報表的檢查項目要各自獨立</h2><p>要讓報表記下檢查項目，可以在初始化時為每份物件建立一個空串列。把空串列寫在 <code>__init__</code> 裡，建立的每一份報表才會有一份新的，避免試加的項目出現在月底正式報表上。</p>
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Review:
     <span class="k">def</span> __init__(self, title):
         self.title = title

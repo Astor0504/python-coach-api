@@ -25,7 +25,7 @@
 <p class="kicker">第 11 章</p><h1>Decorator 裝飾器</h1>
 <div class="goal"><strong>學完這章</strong><p>能寫一個共用裝飾器，讓兩個工作函式都留下開始及完成紀錄，且仍回傳原本的結果。</p></div>
 <p>報表送件前有一張交辦單，接單人先蓋收件章、請同事照原流程工作、辦完再蓋完成章。印章統一由接單人處理，工作內容還是由原來的同事決定。</p>
-<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">把函式本身當作一份待辦</a></li><li><a href="#s2">先用手包一層</a></li><li><a href="#s3">用 @ 讓讀者在宣告前就看懂</a></li><li><a href="#s4">把原工作收到的資料轉交原工作</a></li><li><a href="#s5">紀錄可以共用，驗證不能裝作安全</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">把函式本身當作一份待辦</a></li><li><a href="#s2">先用手包一層</a></li><li><a href="#s3">用 @ 寫出更短的裝飾器</a></li><li><a href="#s4">把原工作收到的資料轉交原工作</a></li><li><a href="#s5">紀錄可以共用，驗證不能裝作安全</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
 <h2 id="s1">把函式本身當作一份待辦</h2><p>月底要計算不同部門的報表筆數，先只完成一個最小動作：呼叫函式拿回本月的筆數。如果只把函式名稱寫在等號右邊，並沒有立刻執行，只是讓另一個名稱也指向同一個函式。括號出現後才是呼叫。</p>
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> count_rows():
     <span class="k">return</span> 18
@@ -51,7 +51,7 @@ print(wrapped_count())</code></pre><div class="out"><b>執行結果</b><pre tabi
 18</pre></div></div>
 <p>外層回傳 <code>run</code>，不是 <code>run()</code>。有括號就會提早執行；這裡只想交回尚未執行的包裝函式。裡層先取得原本的回傳值，印完「核對完成」再回傳相同值，原先等著收數字的程式不必修改。</p>
 <p>這裡的完成訊息只在工作順利回傳後出現，不代表失敗的工作也完成。先不要在任何情況都印成功；想把失敗記錄下來，可以等到錯誤處理章再加入對應的處理。</p>
-<h2 id="s3">用 @ 讓讀者在宣告前就看懂</h2><p>如果希望之後呼叫 <code>count_rows()</code> 都能自動加上紀錄，就讓包裝後的函式接手原名。簡單的單層裝飾器使用 <code>@with_log</code>，就像定義函式後再做一次 <code>count_rows = with_log(count_rows)</code>。兩種寫法選一種即可。</p>
+<h2 id="s3">用 @ 寫出更短的裝飾器</h2><p>如果希望之後呼叫 <code>count_rows()</code> 都能自動加上紀錄，就讓包裝後的函式接手原名。簡單的單層裝飾器使用 <code>@with_log</code>，就像定義函式後再做一次 <code>count_rows = with_log(count_rows)</code>。兩種寫法選一種即可。</p>
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> with_log(job):
     <span class="k">def</span> run():
         print(<span class="s">&quot;執行匯出預覽&quot;</span>)
@@ -102,7 +102,7 @@ preview</pre></div></div>
 ready = track(preview)
 print(ready())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">開始
 草稿</pre></div></div><p>建立包裝不等於執行它；到最後一行才會先印紀錄。</p></details></section>
-<section class="q"><h3>5. 寫一個使用 <code>@track</code> 的函式，工作中印「核對標題」，順利結束後由裝飾器印「完成」，執行前印「開始」。</h3><details><summary>看提示</summary><p>工作前後各放一行，完成後要保留原本的回傳值。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
+<section class="q"><h3>5. 先寫好 <code>track</code> 裝飾器，再寫一個套用 <code>@track</code> 的函式，工作中印「核對標題」，順利結束後由裝飾器印「完成」，執行前印「開始」。</h3><details><summary>看提示</summary><p>工作前後各放一行，完成後要保留原本的回傳值。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
     <span class="k">def</span> wrapped():
         print(<span class="s">&quot;開始&quot;</span>)
         result = work()

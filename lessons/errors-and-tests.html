@@ -69,8 +69,8 @@ print(<span class="s">&quot;開始檢查&quot;</span>)
     print(imported_rows(<span class="s">&quot;-4&quot;</span>))
 <span class="k">except</span> NegativeRowsError <span class="k">as</span> error:
     print(error)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">匯入筆數不可為負數</pre></div></div>
-<p>這個函式不會吞掉所有錯誤。如果收到 <code>&quot;待補&quot;</code>，會由轉換本身引發一般的 <code>ValueError</code>。其他程式可特別處理負數，或接住較廣泛的 <code>ValueError</code>。若兩種處理都排在同一個 <code>try</code> 後面，先寫較專門的 <code>NegativeRowsError</code>，避免先被較廣的處理攔下。</p>
-<h2 id="s5">用小測試保護摘要函式</h2><p>單元測試就是拿小而確定的輸入檢查某段程式。這裡預先選三種情況：一般資料、零筆的邊界、無法轉換的文字。<code>TestCase</code> 提供測試工具；測試載入器預設尋找名字以 <code>test</code> 開頭的方法；本課慣例寫成 <code>test_</code> 加上要驗證的情境。<code>self</code> 在這裡代表正在執行測試的物件。</p>
+<p><code>as error</code> 是把接到的例外取名叫 <code>error</code>，印出它就是當初 <code>raise</code> 時寫的那句訊息。這個函式不會吞掉所有錯誤。如果收到 <code>&quot;待補&quot;</code>，會由轉換本身引發一般的 <code>ValueError</code>。其他程式可特別處理負數，或接住較廣泛的 <code>ValueError</code>。若兩種處理都排在同一個 <code>try</code> 後面，先寫較專門的 <code>NegativeRowsError</code>，避免先被較廣的處理攔下。</p>
+<h2 id="s5">用小測試保護摘要函式</h2><p>單元測試就是拿小而確定的輸入檢查某段程式。這裡預先選三種情況：一般資料、零筆的邊界、無法轉換的文字。<code>TestCase</code> 提供測試工具；測試載入器預設尋找名字以 <code>test</code> 開頭的方法；習慣上寫成 <code>test_</code> 加上要驗證的情境。<code>self</code> 在這裡代表正在執行測試的物件。</p>
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> unittest
 
 <span class="k">def</span> count_message(raw):
@@ -94,7 +94,7 @@ suite.run(result)
 print(<span class="s">&quot;測試數：&quot;</span>, result.testsRun)
 print(<span class="s">&quot;全數通過：&quot;</span>, result.wasSuccessful())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">測試數： 3
 全數通過： True</pre></div></div>
-<p><code>assertEqual()</code> 比較實際結果與你預先寫好的期望值；<code>with self.assertRaises()</code> 會檢查區塊內是否真的引發指定例外。最後把三個測試交給測試套件執行，讀出通過狀態。這只是驗證列出的規則，並不代表空格、小數或非常大的數字都符合你的業務要求。若那些也會碰到，先訂規則，再補案例。</p>
+<p><code>assertEqual()</code> 比較實際結果與你預先寫好的期望值；<code>with self.assertRaises()</code> 會檢查區塊內是否真的引發指定例外。最後把三個測試交給測試套件執行，讀出通過狀態。平常在自己電腦上，則是把測試存成檔案，在終端機執行 <code>python -m unittest</code>（或在檔尾加 <code>unittest.main()</code> 再直接執行），它會直接印出通過或失敗。這只是驗證列出的規則，並不代表空格、小數或非常大的數字都符合你的業務要求。若那些也會碰到，先訂規則，再補案例。</p>
 <h2 id="mistakes">常見錯誤</h2><h3>看到不管哪一種錯誤都顯示已完成</h3><p>只捕捉你知道如何處理的錯誤，並且區分待處理、失敗與成功。</p><h3>測試跟著程式用同一條公式算答案</h3><p>先從需求獨立算出期望值，否則一個錯誤公式可能同時影響測試和程式。</p><h3>拿正式檔案反覆觸發測試</h3><p>先用人造資料及記憶體中的字串驗證，別覆寫真實日報。</p>
 <h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 哪一種最可能由 <code>int(&quot;待補&quot;)</code> 引發？</h3><div class="choices"><button type="button"><code>FileNotFoundError</code></button><button type="button"><code>ValueError</code></button><button type="button"><code>ZeroDivisionError</code></button></div><p class="fb" role="status"></p><template class="hint">提示：值是字串，但內容不能轉成整數。</template><template class="why">遇到接受的型別卻不合法的內容，這裡的轉換引發 ValueError。</template><noscript><details><summary>看答案</summary><p><code>ValueError</code>。遇到接受的型別卻不合法的內容，這裡的轉換引發 ValueError。</p></details></noscript></section>
 <section class="q" data-correct="0"><h3>2. 錯誤發生仍要印出「檢查結束」，適合在哪一區塊？</h3><div class="choices"><button type="button"><code>finally</code></button><button type="button">只放 <code>try</code> 成功之後</button><button type="button">只放成功的 <code>else</code></button></div><p class="fb" role="status"></p><template class="hint">提示：收尾不表示成功。</template><template class="why">正常和例外兩條路都會進到 finally 做收尾。</template><noscript><details><summary>看答案</summary><p><code>finally</code>。正常和例外兩條路都會進到 finally 做收尾。</p></details></noscript></section>

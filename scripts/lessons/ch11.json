@@ -52,7 +52,7 @@
       ]
     },
     {
-      "h": "用 @ 讓讀者在宣告前就看懂",
+      "h": "用 @ 寫出更短的裝飾器",
       "blocks": [
         {
           "type": "p",
@@ -167,7 +167,7 @@
     },
     {
       "kind": "code",
-      "q": "寫一個使用 `@track` 的函式，工作中印「核對標題」，順利結束後由裝飾器印「完成」，執行前印「開始」。",
+      "q": "先寫好 `track` 裝飾器，再寫一個套用 `@track` 的函式，工作中印「核對標題」，順利結束後由裝飾器印「完成」，執行前印「開始」。",
       "hint": "工作前後各放一行，完成後要保留原本的回傳值。",
       "run": true,
       "code": "def track(work):\n    def wrapped():\n        print(\"開始\")\n        result = work()\n        print(\"完成\")\n        return result\n    return wrapped\n\n@track\ndef check():\n    print(\"核對標題\")\n\ncheck()",

@@ -23,11 +23,11 @@
 <header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
 <main>
 <p class="kicker">第 16 章</p><h1>專案實作：爬蟲 / 遊戲</h1>
-<div class="goal"><strong>學完這章</strong><p>你能從一段自造公告內容取出表題，並為按鍵小遊戲寫出一段可以離開視窗單獨測試的計分規則。</p></div>
+<div class="goal"><strong>學完這章</strong><p>你能從一段自造公告內容取出標題，並為按鍵小遊戲寫出一段可以離開視窗單獨測試的計分規則。</p></div>
 <p>把專案想成收件櫃。收到的東西先放門口，整理的人只接手核對欄位，最後確認結果再發布。小遊戲像櫃檯上的計數器，把接到的按鍵、加分方式和畫面分開，才好找問題。</p>
 <nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">把收資料與讀資料拆開</a></li><li><a href="#s2">用固定頁面練習解析與驗算</a></li><li><a href="#s3">真的要讀網站，先確認有沒有更合適的入口</a></li><li><a href="#s4">用另一個小專案練事件與狀態</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
 <h2 id="s1">把收資料與讀資料拆開</h2><p>抓網頁通常有兩個動作：先取得回應，才從回應中找需要的資料。假設你要做公告標題清單，不必一開始就接上真實網站。自己造兩則公告，先確定程式只拿標題，不會把內文一起帶走。跨頁追著連結取得更多頁面才是進一步的爬行，本章只練習一份離線內容，不追連結。</p>
-<p>Requests 可以協助取得 HTTP 回應，並讀取狀態與文字；Beautiful Soup（套件名稱 <code>beautifulsoup4</code>，程式中用 <code>bs4</code> 匯入）則可接收 HTML 文字，整理成可查找的結構。兩個工具分工不同。下面用手動建立的 <code>Response</code> 練習讀狀態。它沒有對任何伺服器送出請求，也沒有真正驗證某個網站可用。</p>
+<p>Requests 可以協助取得 HTTP 回應，並讀取狀態與文字；Beautiful Soup（套件名稱 <code>beautifulsoup4</code>，程式中用 <code>bs4</code> 匯入）則可接收 HTML 文字，整理成可查找的結構。兩個工具分工不同。這兩個加上後面的 Pygame 都是第三方套件，要先照第 13 章的做法，在專案的 <code>.venv</code> 裡用 <code>python -m pip install requests beautifulsoup4 pygame</code> 安裝；沒裝也能先讀程式，不影響後面用標準函式庫寫的離線範例。下面用手動建立的 <code>Response</code> 練習讀狀態。它沒有對任何伺服器送出請求，也沒有真正驗證某個網站可用。</p>
 <div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> requests <span class="k">import</span> Response
 
 response = Response()
@@ -35,12 +35,12 @@ response.status_code = 200
 response.raise_for_status()
 print(<span class="s">&quot;本地模擬狀態：&quot;</span>, response.status_code)</code></pre></div>
 <p>真實流程中，先確認狀態成功，才檢查內容是不是你預期的格式。網頁即使回傳成功代碼，也可能只顯示暫無公告。不能把成功代碼當成資料已抓到。遇到回應錯誤時應清楚記錄，不能用過去的紀錄假裝這次成功。</p>
-<h2 id="s2">用固定頁面練習解析與驗算</h2><p>先假設公告標題都在第二層標題，段落都只是註記。下面用 Beautiful Soup 搭配 Python 的 <code>html.parser</code> 解析器，找出這類標題並清掉前後空白。程式碼裡的跳脫符號用來組出標記的角括號，輸入仍是自造的固定字串。<code>page += ...</code> 會把右邊的文字接到原字串後面，再讓 <code>page</code> 指向新字串。這段沒有讀檔或連網。</p>
+<h2 id="s2">用固定頁面練習解析與驗算</h2><p>先假設公告標題都在第二層標題，段落都只是註記。下面用 Beautiful Soup 搭配 Python 的 <code>html.parser</code> 解析器，找出這類標題並清掉前後空白。輸入是自造的固定字串。<code>page += ...</code> 會把右邊的文字接到原字串後面，再讓 <code>page</code> 指向新字串。這段沒有讀檔或連網。</p>
 <div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> bs4 <span class="k">import</span> BeautifulSoup
 
-page = <span class="s">&quot;\x3ch2\x3e 早班設備檢點 \x3c/h2\x3e&quot;</span>
-page += <span class="s">&quot;\x3cp\x3e備註可略過\x3c/p\x3e&quot;</span>
-page += <span class="s">&quot;\x3ch2\x3e 晚班表單抽查 \x3c/h2\x3e&quot;</span>
+page = <span class="s">&quot;&lt;h2&gt; 早班設備檢點 &lt;/h2&gt;&quot;</span>
+page += <span class="s">&quot;&lt;p&gt;備註可略過&lt;/p&gt;&quot;</span>
+page += <span class="s">&quot;&lt;h2&gt; 晚班表單抽查 &lt;/h2&gt;&quot;</span>
 doc = BeautifulSoup(page, <span class="s">&quot;html.parser&quot;</span>)
 <span class="k">for</span> item <span class="k">in</span> doc.find_all(<span class="s">&quot;h2&quot;</span>):
     print(item.get_text(strip=<span class="k">True</span>))</code></pre></div>
@@ -63,13 +63,13 @@ doc = BeautifulSoup(page, <span class="s">&quot;html.parser&quot;</span>)
         <span class="k">if</span> self.in_title <span class="k">and</span> title != <span class="s">&quot;&quot;</span>:
             print(title)
 
-page = <span class="s">&quot;\x3ch2\x3e盤點教學\x3c/h2\x3e\x3cp\x3e內文\x3c/p\x3e&quot;</span>
+page = <span class="s">&quot;&lt;h2&gt;盤點教學&lt;/h2&gt;&lt;p&gt;內文&lt;/p&gt;&quot;</span>
 parser = Titles()
 parser.feed(page)
 parser.close()</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">盤點教學</pre></div></div>
 <p>這個簡版只示範純文字標題。若標題裡再插入其他標記，一個標題的文字可能分幾次送進來，不能把每次印出的一行都當成一筆公告。若改用真實快照練習，先用內容不含任何人的假資料，並補上沒有標題與有空白標題的情況。</p>
-<h2 id="s3">真的要讀網站，先確認有沒有更合適的入口</h2><p>如果網站有官方下載、資料匯出或公開 API，優先使用該入口。仍需要自動讀網頁時，先看網站條款、爬蟲規則及授權範圍；公開可見不等於允許批次擷取或轉載。不要抓取登入後資料、個資、限制存取的內容，也不要繞過阻擋。</p>
-<p>獲准後應從少量資料開始，設定等待時間及請求逾時。保留已取得的合法副本，在本機反覆測試，不需要每改一行就重新打網站。遇到網站回報太頻繁或拒絕存取，停止並檢查規則，不擴大併發或換入口硬做。本章沒有任何連網範例。</p>
+<h2 id="s3">真的要讀網站，先確認有沒有更合適的入口</h2><p>如果網站有官方下載、資料匯出或公開 API，優先使用該入口。仍需要自動讀網頁時，先看網站條款、<code>robots.txt</code>（網站公布的爬蟲規則）及授權範圍；公開可見不等於允許批次擷取或轉載。不要抓取登入後資料、個資、限制存取的內容，也不要繞過阻擋。</p>
+<p>獲准後應從少量資料開始，設定等待時間及請求逾時。保留已取得的合法副本，在本機反覆測試，不需要每改一行就重新打網站。遇到網站回報太頻繁或拒絕存取，停止並檢查規則，不增加同時連線的數量，也不換入口硬做。本章沒有任何連網範例。</p>
 <h2 id="s4">用另一個小專案練事件與狀態</h2><p>現在改做一個加分練習。收到確認就加一分，遇到取消不改分。先把規則寫成普通函式，不開視窗也能跑。這樣若日後畫面沒更新，可以先區分規則寫錯，還是按鍵未被讀到。</p>
 <div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> update_score(score, action):
     <span class="k">if</span> action == <span class="s">&quot;確認&quot;</span>:
@@ -106,7 +106,7 @@ pygame.display.set_caption(<span class="s">&quot;交接計分：0&quot;</span>)
 
 pygame.quit()</code></pre></div>
 <p>若按鍵有反應但分數不符合預期，把事件記成幾個固定字串，再用前面的純函式重跑。加入新規則時也一樣，例如空白鍵才計分、取消不計分，用測試清單就能先驗清楚，不必一遍又一遍用手點。</p>
-<h2 id="mistakes">常見錯誤</h2><h3>抓不到標題就先補成零則</h3><p>規則不符、資料為空和網站拒絕要分開標示；這些不是同一個結果。</p><h3>每次改解析方式都重新請求網站</h3><p>用已獲授權的離線快照或自己造資料做練習。</p><h3>遊戲視窗無法關閉</h3><p>要處理視窗的關閉事件，並真的讓外層迴圈停止，而不只跳過眼前按鍵。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>抓不到標題就當成零則公告</h3><p>規則不符、資料為空和網站拒絕要分開標示；這些不是同一個結果。</p><h3>每次改解析方式都重新請求網站</h3><p>用已獲授權的離線快照或自己造資料做練習。</p><h3>遊戲視窗無法關閉</h3><p>要處理視窗的關閉事件，並真的讓外層迴圈停止，而不只跳過眼前按鍵。</p>
 <h2 id="practice">練習（5 題）</h2><section class="q" data-correct="1"><h3>1. 你要反覆修正網頁解析規則，先用哪種資料最合適？</h3><div class="choices"><button type="button">每改一行就重新讀取真實網站</button><button type="button">固定且無個資的本地樣本</button><button type="button">先登入再複製私人名單</button></div><p class="fb" role="status"></p><template class="hint">提示：修解析規則不需要連網。</template><template class="why">本地樣本有可重現的輸入，也不會造成網站負擔。</template><noscript><details><summary>看答案</summary><p>固定且無個資的本地樣本。本地樣本有可重現的輸入，也不會造成網站負擔。</p></details></noscript></section>
 <section class="q" data-correct="0"><h3>2. Requests 與 Beautiful Soup 在典型流程各做什麼？</h3><div class="choices"><button type="button">前者取得回應，後者解析網頁文字</button><button type="button">兩者都只能畫視窗</button><button type="button">前者必定驗證資料正確，後者只負責連網</button></div><p class="fb" role="status"></p><template class="hint">提示：分清楚取資料與整理資料。</template><template class="why">取得回應和抽出欄位是兩步，HTTP 成功也不會保證資料內容正確。</template><noscript><details><summary>看答案</summary><p>前者取得回應，後者解析網頁文字。取得回應和抽出欄位是兩步，HTTP 成功也不會保證資料內容正確。</p></details></noscript></section>
 <section class="q" data-correct="2"><h3>3. 收到視窗關閉事件，程式應做什麼？</h3><div class="choices"><button type="button">把分數一直加到零</button><button type="button">停止處理所有其他程式，但保留遊戲迴圈</button><button type="button">讓遊戲迴圈結束，然後釋放視窗資源</button></div><p class="fb" role="status"></p><template class="hint">提示：結束迴圈才能正常收尾。</template><template class="why">把執行旗標改為否，讓程式離開迴圈並關閉 Pygame。</template><noscript><details><summary>看答案</summary><p>讓遊戲迴圈結束，然後釋放視窗資源。把執行旗標改為否，讓程式離開迴圈並關閉 Pygame。</p></details></noscript></section>
@@ -119,7 +119,7 @@ pygame.quit()</code></pre></div>
         <span class="k">if</span> tag == <span class="s">&quot;h2&quot;</span>:
             self.count += 1
 
-page = <span class="s">&quot;\x3ch2\x3e入庫\x3c/h2\x3e\x3cp\x3e盤點\x3c/p\x3e\x3ch2\x3e出貨\x3c/h2\x3e&quot;</span>
+page = <span class="s">&quot;&lt;h2&gt;入庫&lt;/h2&gt;&lt;p&gt;盤點&lt;/p&gt;&lt;h2&gt;出貨&lt;/h2&gt;&quot;</span>
 parser = SectionCounter()
 parser.feed(page)
 parser.close()

@@ -48,10 +48,10 @@ python --version
 python -m pip --version</code></pre></div>
 <p><code>-m</code> 表示讓前面指定的 Python 執行某個工具模組。<code>venv</code> 建立虛擬環境，<code>pip</code> 管理套件。<code>python -m pip --version</code> 除了版本也會顯示 pip 的位置，請確認路徑在專案的 <code>.venv</code> 內。終端機顯示環境名稱是方便的提示，查路徑才知道用的是哪一份。</p>
 <div class="box"><strong class="label">提醒</strong><p>若公司電腦的 PowerShell 政策阻擋啟用，不必改安全設定。可從專案位置直接執行 <code>.\.venv\Scripts\python.exe --version</code>，或請管理員提供允許的做法。macOS 也能直接呼叫 <code>.venv/bin/python</code>，不必先啟用。</p></div>
-<h2 id="s4">讓 VS Code 和套件安裝指到同一處</h2><p>在 VS Code 叫出命令選擇區（Mac 按 Shift＋Command＋P，Windows 按 Ctrl＋Shift＋P），執行 Python: Select Interpreter，選擇專案裡的 <code>.venv</code>。解譯器就是負責執行 Python 的程式。選好後把最前面的範例存成 <code>check_setup.py</code>，在已啟用的終端機執行下列指令。</p>
+<h2 id="s4">讓 VS Code 和套件安裝指到同一處</h2><p>在 VS Code 叫出命令選擇區（Mac 按 Shift＋Command＋P，Windows 按 Ctrl＋Shift＋P），執行 Python: Select Interpreter，選擇專案裡的 <code>.venv</code>。解譯器（第 2 章說的直譯器）就是負責執行 Python 的程式。選好後把最前面的範例存成 <code>check_setup.py</code>，在已啟用的終端機執行下列指令。</p>
 <div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>python check_setup.py</code></pre></div>
 <p>預期看見一行「報表練習環境可用」。若按 VS Code 的執行按鈕和在終端機打指令得到不同結果，先對照兩處解譯器的位置，重新開新終端機或直接指定 <code>.venv</code> 的 Python。</p>
-<p>未來需要外部套件時，確認公司核准、來源可信、套件名稱與版本正確，再在該環境使用 <code>python -m pip install 套件名稱</code>，把最後四個中文字換成實際名稱。安裝可能連到套件來源。請不要把用於驗證的金鑰、密碼或私人下載網址放進程式碼、截圖或 Git。用好這個習慣，可以避免把套件意外裝到系統或另一個專案。</p>
+<p>未來需要外部套件時，確認公司允許、來源可信、套件名稱與版本正確，再在該環境使用 <code>python -m pip install 套件名稱</code>，把最後四個中文字換成實際名稱。安裝可能連到套件來源。請不要把用於驗證的金鑰、密碼或私人下載網址放進程式碼、截圖或 Git。用好這個習慣，可以避免把套件意外裝到系統或另一個專案。</p>
 <div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>python -m pip list
 python -m pip check</code></pre></div>
 <p><code>list</code> 列出目前環境的套件；<code>check</code> 檢查已安裝套件的相依性是否相容，不會檢查套件是否安全。工作告一段落，在已啟用的終端機輸入 <code>deactivate</code> 就能退出，不會刪除環境。下次打開新的終端機時，再確認這次要用的解譯器。</p>

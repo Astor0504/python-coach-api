@@ -4,7 +4,7 @@
   "slug": "offline-crawler-and-game-projects",
   "seo_title": "Python 專案實作：離線練爬蟲，做按鍵小遊戲",
   "description": "用人造公告網頁練習取得、解析與檢查資料，再用交接按鍵小遊戲拆解事件、狀態與畫面。全章的爬蟲素材都離線，不會連網或讀取個人資料。",
-  "goal": "你能從一段自造公告內容取出表題，並為按鍵小遊戲寫出一段可以離開視窗單獨測試的計分規則。",
+  "goal": "你能從一段自造公告內容取出標題，並為按鍵小遊戲寫出一段可以離開視窗單獨測試的計分規則。",
   "analogy": "把專案想成收件櫃。收到的東西先放門口，整理的人只接手核對欄位，最後確認結果再發布。小遊戲像櫃檯上的計數器，把接到的按鍵、加分方式和畫面分開，才好找問題。",
   "sections": [
     {
@@ -16,7 +16,7 @@
         },
         {
           "type": "p",
-          "text": "Requests 可以協助取得 HTTP 回應，並讀取狀態與文字；Beautiful Soup（套件名稱 `beautifulsoup4`，程式中用 `bs4` 匯入）則可接收 HTML 文字，整理成可查找的結構。兩個工具分工不同。下面用手動建立的 `Response` 練習讀狀態。它沒有對任何伺服器送出請求，也沒有真正驗證某個網站可用。"
+          "text": "Requests 可以協助取得 HTTP 回應，並讀取狀態與文字；Beautiful Soup（套件名稱 `beautifulsoup4`，程式中用 `bs4` 匯入）則可接收 HTML 文字，整理成可查找的結構。兩個工具分工不同。這兩個加上後面的 Pygame 都是第三方套件，要先照第 13 章的做法，在專案的 `.venv` 裡用 `python -m pip install requests beautifulsoup4 pygame` 安裝；沒裝也能先讀程式，不影響後面用標準函式庫寫的離線範例。下面用手動建立的 `Response` 練習讀狀態。它沒有對任何伺服器送出請求，也沒有真正驗證某個網站可用。"
         },
         {
           "type": "code",
@@ -36,14 +36,14 @@
       "blocks": [
         {
           "type": "p",
-          "text": "先假設公告標題都在第二層標題，段落都只是註記。下面用 Beautiful Soup 搭配 Python 的 `html.parser` 解析器，找出這類標題並清掉前後空白。程式碼裡的跳脫符號用來組出標記的角括號，輸入仍是自造的固定字串。`page += ...` 會把右邊的文字接到原字串後面，再讓 `page` 指向新字串。這段沒有讀檔或連網。"
+          "text": "先假設公告標題都在第二層標題，段落都只是註記。下面用 Beautiful Soup 搭配 Python 的 `html.parser` 解析器，找出這類標題並清掉前後空白。輸入是自造的固定字串。`page += ...` 會把右邊的文字接到原字串後面，再讓 `page` 指向新字串。這段沒有讀檔或連網。"
         },
         {
           "type": "code",
           "lang": "python",
           "run": false,
           "skip_reason": "Beautiful Soup 是第三方套件；此段僅解析內建固定字串。",
-          "code": "from bs4 import BeautifulSoup\n\npage = \"\\x3ch2\\x3e 早班設備檢點 \\x3c/h2\\x3e\"\npage += \"\\x3cp\\x3e備註可略過\\x3c/p\\x3e\"\npage += \"\\x3ch2\\x3e 晚班表單抽查 \\x3c/h2\\x3e\"\ndoc = BeautifulSoup(page, \"html.parser\")\nfor item in doc.find_all(\"h2\"):\n    print(item.get_text(strip=True))"
+          "code": "from bs4 import BeautifulSoup\n\npage = \"<h2> 早班設備檢點 </h2>\"\npage += \"<p>備註可略過</p>\"\npage += \"<h2> 晚班表單抽查 </h2>\"\ndoc = BeautifulSoup(page, \"html.parser\")\nfor item in doc.find_all(\"h2\"):\n    print(item.get_text(strip=True))"
         },
         {
           "type": "p",
@@ -53,7 +53,7 @@
           "type": "code",
           "lang": "python",
           "run": true,
-          "code": "from html.parser import HTMLParser\n\nclass Titles(HTMLParser):\n    in_title = False\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.in_title = True\n\n    def handle_endtag(self, tag):\n        if tag == \"h2\":\n            self.in_title = False\n\n    def handle_data(self, data):\n        title = data.strip()\n        if self.in_title and title != \"\":\n            print(title)\n\npage = \"\\x3ch2\\x3e盤點教學\\x3c/h2\\x3e\\x3cp\\x3e內文\\x3c/p\\x3e\"\nparser = Titles()\nparser.feed(page)\nparser.close()",
+          "code": "from html.parser import HTMLParser\n\nclass Titles(HTMLParser):\n    in_title = False\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.in_title = True\n\n    def handle_endtag(self, tag):\n        if tag == \"h2\":\n            self.in_title = False\n\n    def handle_data(self, data):\n        title = data.strip()\n        if self.in_title and title != \"\":\n            print(title)\n\npage = \"<h2>盤點教學</h2><p>內文</p>\"\nparser = Titles()\nparser.feed(page)\nparser.close()",
           "expect": "盤點教學"
         },
         {
@@ -67,11 +67,11 @@
       "blocks": [
         {
           "type": "p",
-          "text": "如果網站有官方下載、資料匯出或公開 API，優先使用該入口。仍需要自動讀網頁時，先看網站條款、爬蟲規則及授權範圍；公開可見不等於允許批次擷取或轉載。不要抓取登入後資料、個資、限制存取的內容，也不要繞過阻擋。"
+          "text": "如果網站有官方下載、資料匯出或公開 API，優先使用該入口。仍需要自動讀網頁時，先看網站條款、`robots.txt`（網站公布的爬蟲規則）及授權範圍；公開可見不等於允許批次擷取或轉載。不要抓取登入後資料、個資、限制存取的內容，也不要繞過阻擋。"
         },
         {
           "type": "p",
-          "text": "獲准後應從少量資料開始，設定等待時間及請求逾時。保留已取得的合法副本，在本機反覆測試，不需要每改一行就重新打網站。遇到網站回報太頻繁或拒絕存取，停止並檢查規則，不擴大併發或換入口硬做。本章沒有任何連網範例。"
+          "text": "獲准後應從少量資料開始，設定等待時間及請求逾時。保留已取得的合法副本，在本機反覆測試，不需要每改一行就重新打網站。遇到網站回報太頻繁或拒絕存取，停止並檢查規則，不增加同時連線的數量，也不換入口硬做。本章沒有任何連網範例。"
         }
       ]
     },
@@ -97,7 +97,7 @@
           "type": "code",
           "lang": "python",
           "run": false,
-          "skip_reason": "Pygame 是第三方套件且需桌面視窗；檢查機不開視窗。",
+          "skip_reason": "Pygame 是第三方套件，且需要桌面視窗，請在自己的電腦執行。",
           "code": "import pygame\n\npygame.init()\nscreen = pygame.display.set_mode((320, 150))\nclock = pygame.time.Clock()\nscore = 0\nrunning = True\npygame.display.set_caption(\"交接計分：0\")\n\nwhile running:\n    for event in pygame.event.get():\n        if event.type == pygame.QUIT:\n            running = False\n            break\n        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:\n            score = score + 1\n            pygame.display.set_caption(f\"交接計分：{score}\")\n    if not running:\n        break\n    screen.fill((235, 244, 248))\n    pygame.display.flip()\n    clock.tick(30)\n\npygame.quit()"
         },
         {
@@ -109,7 +109,7 @@
   ],
   "mistakes": [
     {
-      "title": "抓不到標題就先補成零則",
+      "title": "抓不到標題就當成零則公告",
       "text": "規則不符、資料為空和網站拒絕要分開標示；這些不是同一個結果。"
     },
     {
@@ -163,7 +163,7 @@
       "q": "用標準函式庫對一段自造 HTML 計數，找出有幾個二級標題標記，不用取得標題文字。",
       "hint": "在 `handle_starttag` 檢查標記，命中才加一。數字的 `count += 1` 就是算出原值加一，再把結果指定回 `count`。",
       "run": true,
-      "code": "from html.parser import HTMLParser\n\nclass SectionCounter(HTMLParser):\n    count = 0\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.count += 1\n\npage = \"\\x3ch2\\x3e入庫\\x3c/h2\\x3e\\x3cp\\x3e盤點\\x3c/p\\x3e\\x3ch2\\x3e出貨\\x3c/h2\\x3e\"\nparser = SectionCounter()\nparser.feed(page)\nparser.close()\nprint(parser.count)",
+      "code": "from html.parser import HTMLParser\n\nclass SectionCounter(HTMLParser):\n    count = 0\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.count += 1\n\npage = \"<h2>入庫</h2><p>盤點</p><h2>出貨</h2>\"\nparser = SectionCounter()\nparser.feed(page)\nparser.close()\nprint(parser.count)",
       "expect": "2",
       "why": "兩個 h2 開始標記各算一次，段落不算。"
     },

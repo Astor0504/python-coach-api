@@ -23,7 +23,7 @@
         },
         {
           "type": "p",
-          "text": "`open()` 開啟指定路徑，範例的 `path.open()` 做的是同一件事。`with` 把檔案交給一個區塊管，區塊結束時會自動關閉，不必在每條分支手動呼叫 `close()`，中途有例外也會收好。`as f` 取一個區塊內用的名稱。`encoding=\"utf-8\"` 明確指定文字編碼。"
+          "text": "`open()` 開啟指定路徑，範例的 `path.open()` 做的是同一件事。`with` 讓檔案只在它底下縮排的區塊內保持開啟，區塊結束時會自動關閉，不必在每條分支手動呼叫 `close()`，中途有例外也會收好。`as f` 取一個區塊內用的名稱。`encoding=\"utf-8\"` 明確指定文字編碼。"
         },
         {
           "type": "table",
@@ -106,7 +106,7 @@
           "type": "code",
           "lang": "python",
           "run": false,
-          "skip_reason": "需另外安裝 pandas；範例會自行建立並清理虛構資料，檢查機不執行外部套件。",
+          "skip_reason": "需另外安裝 pandas；範例會自行建立並清理虛構資料，請在已安裝 pandas 的環境自行執行。",
           "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport pandas as pd\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    source = Path(folder) / \"check.csv\"\n    target = Path(folder) / \"check_export.csv\"\n    with source.open(\"x\", encoding=\"utf-8\", newline=\"\") as f:\n        f.write(\"代號,品項\\n0012,標籤\\n\")\n    frame = pd.read_csv(source, encoding=\"utf-8\", dtype={\"代號\": str})\n    frame.to_csv(target, index=False, encoding=\"utf-8\", mode=\"x\")\n    print(target.read_text(encoding=\"utf-8\"), end=\"\")"
         },
         {
@@ -140,11 +140,11 @@
       "blocks": [
         {
           "type": "p",
-          "text": "若開檔看到 `FileNotFoundError`，先查工作資料夾、檔名、附檔名。`UnicodeDecodeError` 通常表示指定編碼不能解讀檔案的位元組。請先向資料提供者確認編碼，或重新匯出為 UTF-8，不要為了讓錯誤消失，就忽略無法讀出的字。"
+          "text": "若開檔看到 `FileNotFoundError`，先查工作資料夾、檔名、附檔名。`UnicodeDecodeError` 通常表示指定編碼不能解讀檔案的位元組。請先向資料提供者確認編碼，或重新匯出為 UTF-8，不要為了讓錯誤消失，就忽略無法讀出的字。Excel 另存的「CSV UTF-8」檔開頭有個隱形標記，讀取時要改用 `encoding=\"utf-8-sig\"`；繁體中文 Windows 的舊式「CSV（逗號分隔）」多半是 Big5，Python 稱 `cp950`。"
         },
         {
           "type": "p",
-          "text": "新檔保護遇到 `FileExistsError` 時，先保留舊檔、另取清楚的名稱，不用急著改成 `w`。程式第一次應處理副本或虛構測試資料，只把新結果輸出到已核准的位置。"
+          "text": "新檔保護遇到 `FileExistsError` 時，先保留舊檔、另取清楚的名稱，不用急著改成 `w`。程式第一次應處理副本或虛構測試資料，只把新結果輸出到你指定的新位置。"
         }
       ]
     }
@@ -178,7 +178,7 @@
     },
     {
       "kind": "choice",
-      "q": "要往很大的文字報表找特定資料，哪個方法會逐行處理，不先載入整份內容？",
+      "q": "要處理很大的文字報表時，哪個方法會逐行處理，不先載入整份內容？",
       "choices": [
         "`f.readlines()`",
         "`f.read()`",
@@ -202,7 +202,7 @@
     },
     {
       "kind": "code",
-      "q": "寫入三個交班項目，每筆一行。讀回時只移除換行，再逐行印出。",
+      "q": "依序寫入「收件」「核對」「歸檔」三個交班項目，每筆一行。讀回時只移除換行，再逐行印出。",
       "hint": "`writelines()` 不會自己補換行。",
       "run": true,
       "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"handoff.txt\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        f.writelines([\"收件\\n\", \"核對\\n\", \"歸檔\\n\"])\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            print(line.rstrip(\"\\n\"))",
