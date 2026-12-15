@@ -1,0 +1,237 @@
+{
+  "id": 12,
+  "title": "Set Up Your Python Workspace",
+  "slug": "python-vscode-venv-setup",
+  "seo_title": "How to Set Up Python, VS Code, and a Virtual Environment",
+  "description": "Set up Python and VS Code on Mac or Windows, create a separate project environment, and check that your editor and pip use the same copy of Python.",
+  "goal": "Create a project environment, identify its Python and pip, and run a small script with it.",
+  "analogy": "Think of the computer as a shared workshop. You keep different tools for packing and printing in labeled drawers. A virtual environment gives each project its own drawer of packages.",
+  "sections": [
+    {
+      "h": "Start with a file you can run",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The examples you have used so far can run on the course page. To keep a script for your own weekly use, learn the three parts of a local setup. Python is the interpreter. It reads and runs your code. VS Code is the editor where you write the code. The terminal is where you type commands, such as a command to run a file or find the version of Python installed on this computer."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "print(\"Report workspace ready\")",
+          "expect": "Report workspace ready"
+        },
+        {
+          "type": "p",
+          "text": "Save this one line as `check_setup.py` later. It has no extra packages, so it is a good first check. If your employer manages software installation, use the course runner until your administrator provides an approved setup. There is no need to change company settings or install a package for this example."
+        }
+      ]
+    },
+    {
+      "h": "Check Python and the editor",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Open Terminal on macOS or PowerShell on Windows. The examples in this course use Python 3.10 or newer. On a shared computer, someone may have installed Python already, so look for the version before installing another copy. The next blocks show commands, not lines to paste into your Python file."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# macOS\npython3 --version",
+          "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# Windows PowerShell\npy --version",
+          "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path."
+        },
+        {
+          "type": "p",
+          "text": "On Windows, if `py` is missing but `python` works, use `python --version` and replace `py` with `python` in the commands below. A version line confirms which command works. A window or a link to an app store does not. If you need an installation and can install software, use the official Python download page. Install the Python extension in VS Code as well. The extension is separate from the interpreter."
+        }
+      ]
+    },
+    {
+      "h": "Create a virtual environment",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Open a new practice folder in VS Code. Name it something like `weekly-review`. Choose Terminal, then New Terminal. Confirm that the terminal starts in the folder you opened. Select the block for your system. The first command makes `.venv`, a folder with a Python interpreter reference or copy and its own place for packages. Activation changes where the current shell looks for `python`. It does not change the whole computer."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# macOS for zsh or bash\npython3 -m venv .venv\nsource .venv/bin/activate\npython --version\npython -m pip --version",
+          "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# Windows PowerShell\npy -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npython --version\npython -m pip --version",
+          "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path."
+        },
+        {
+          "type": "p",
+          "text": "The `-m` option tells Python to run a module as a tool. The `venv` tool creates the environment. The `pip` tool manages packages. The pip version line gives you a path as well as a number. The path should include your project and `.venv`. If it does not, stop before installing anything and check which shell or interpreter you are using."
+        },
+        {
+          "type": "note",
+          "text": "If PowerShell does not allow activation scripts, do not change the policy to finish this exercise. From the project folder, try the explicit interpreter path `.\\.venv\\Scripts\\python.exe --version` if your organization permits it. On macOS the corresponding path is `.venv/bin/python --version`."
+        }
+      ]
+    },
+    {
+      "h": "Use the same Python for running and installing",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Open the command palette in VS Code with Shift+Command+P on Mac or Ctrl+Shift+P on Windows. Search for Python: Select Interpreter, and choose the Python inside `.venv`. Save the first example in the project folder as `check_setup.py`. Run the next command in the activated terminal, or call the environment's Python by its full path. Open the same project folder when you return so the editor can remember your selection."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "python check_setup.py",
+          "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path."
+        },
+        {
+          "type": "p",
+          "text": "Expect one line: `Report workspace ready`. Try the editor's Run button too. If one run works and the other does not, compare the paths of the interpreters. A terminal that was open before you selected the interpreter may still use the old settings. Open a new terminal and run the version check again."
+        },
+        {
+          "type": "p",
+          "text": "If a future task needs a package, get approval and verify the package name and source first. From the correct environment you can use `python -m pip install package-name`, replacing `package-name` with the real name. That command may contact a package source, so do not run it for this example. A package goes into the environment, not into your script as an install command."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "python -m pip list\npython -m pip check",
+          "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path."
+        },
+        {
+          "type": "p",
+          "text": "The `list` command shows installed packages. The `check` command looks for conflicts between packages and the versions they depend on. It does not check whether a package is safe. At the end, type `deactivate` in an activated terminal. Your files and environment remain on disk. To use the environment in a new terminal, activate it there or call its Python by path."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Entering shell commands at `>>>`",
+      "text": "That prompt belongs to Python. Use `exit()` to leave it, then enter the version command in the terminal."
+    },
+    {
+      "title": "The editor cannot find a package you installed",
+      "text": "Check the interpreter choice and compare it with the path from `python -m pip --version`."
+    },
+    {
+      "title": "Copying another project's `.venv`",
+      "text": "Some paths refer to the original location. Rebuild the environment from known package requirements instead."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "What must you confirm before VS Code can run a Python script?",
+      "choices": [
+        "That the file opens in the editor",
+        "That a project has at least one extra package",
+        "That the computer has a Python interpreter"
+      ],
+      "correct": 2,
+      "hint": "Writing code and running it are separate jobs.",
+      "why": "VS Code is an editor. Python runs the script."
+    },
+    {
+      "kind": "choice",
+      "q": "What does `python -m pip --version` show?",
+      "choices": [
+        "The pip version and path used by this Python",
+        "All Python interpreters on this computer",
+        "Whether each installed package is safe"
+      ],
+      "correct": 0,
+      "hint": "The output refers to a single Python command.",
+      "why": "The path helps you spot the project environment."
+    },
+    {
+      "kind": "choice",
+      "q": "Two projects need different versions of a package. What helps?",
+      "choices": [
+        "Install both in the system environment",
+        "Give each project its own environment",
+        "Place the install command inside every script"
+      ],
+      "correct": 1,
+      "hint": "Picture two labeled drawers.",
+      "why": "Each environment can hold a different set of package versions."
+    },
+    {
+      "kind": "code",
+      "q": "Change the startup message to `Weekly review is ready` and run it.",
+      "hint": "Put the message inside the quotes in `print()`.",
+      "run": true,
+      "code": "print(\"Weekly review is ready\")",
+      "expect": "Weekly review is ready",
+      "why": "A one-line script can check whether the selected Python runs code."
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "Build and activate a `.venv` in a new folder, then inspect the versions.",
+      "hint": "The answer uses macOS commands. Use the Windows block above on Windows.",
+      "run": false,
+      "code": "python3 -m venv .venv\nsource .venv/bin/activate\npython --version\npython -m pip --version",
+      "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path.",
+      "why": "Check that the pip path points into this project's `.venv`."
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "Check the project's packages without activating the environment.",
+      "hint": "On Windows call `.\\.venv\\Scripts\\python.exe` with the same options.",
+      "run": false,
+      "code": ".venv/bin/python -m pip check",
+      "skip_reason": "Run this command in a terminal on your own computer. The result depends on your operating system and project path.",
+      "why": "Calling Python by path avoids using a different project interpreter."
+    }
+  ],
+  "workplace": "Create a practice folder for a weekly stock report with invented values. Verify the interpreter in both the editor and the terminal before using company files. That keeps setup problems separate from problems with the report itself.",
+  "checklist": [
+    "I can tell the editor, Python, and the terminal apart.",
+    "I can create an environment and find the pip path.",
+    "I can run a script without changing computer security rules."
+  ],
+  "sources": [
+    {
+      "title": "Download Python",
+      "url": "https://www.python.org/downloads/"
+    },
+    {
+      "title": "VS Code Python tutorial",
+      "url": "https://code.visualstudio.com/docs/python/python-tutorial"
+    },
+    {
+      "title": "Python virtual environments",
+      "url": "https://docs.python.org/3/library/venv.html"
+    },
+    {
+      "title": "pip user guide",
+      "url": "https://pip.pypa.io/en/stable/user_guide/"
+    },
+    {
+      "title": "Python on Windows",
+      "url": "https://docs.python.org/3/using/windows.html"
+    },
+    {
+      "title": "Python on macOS",
+      "url": "https://docs.python.org/3/using/mac.html"
+    }
+  ]
+}

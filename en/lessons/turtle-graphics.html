@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Turtle graphics: draw shapes with simple loops</title>
+<meta name="description" content="Draw a sketch of a receiving area with Python Turtle. Move and turn the pen, repeat a shape with a loop, and mark a second spot without a line between them.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/turtle-graphics.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/turtle-graphics.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/turtle-graphics.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/turtle-graphics.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Turtle graphics: draw shapes with simple loops">
+<meta property="og:description" content="Draw a sketch of a receiving area with Python Turtle. Move and turn the pen, repeat a shape with a loop, and mark a second spot without a line between them.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/turtle-graphics.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python Turtle graphics: draw shapes with simple loops", "description": "Draw a sketch of a receiving area with Python Turtle. Move and turn the pen, repeat a shape with a loop, and mark a second spot without a line between them.", "url": "https://python-coach-api.vercel.app/en/lessons/turtle-graphics.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/turtle-graphics.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 9</p><h1>Draw a floor plan with Turtle</h1>
+<div class="goal"><strong>By the end</strong><p>Sketch a receiving station by moving a pen in a window and lifting it between separate shapes.</p></div>
+<p>Imagine a marker on a rolling stand. Tell it how far to roll, which way to face, and when to lift the marker off the paper.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Start with one test line</a></li><li><a href="#s2">Tell the pen how far to move and turn</a></li><li><a href="#s3">Repeat the same move to draw a box</a></li><li><a href="#s4">Lift the pen before moving to the next mark</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Start with one test line</h2><p>At work, you might sketch a receiving station to show where deliveries go. Make that sketch with Python, without using real dimensions. First tell Python to load a module, a collection of tools you can use in your own code. The line <code>import turtle</code> loads the drawing tools. The call <code>turtle.Turtle()</code> makes a pen you can move. Store that pen as <code>pen</code>. Every later line that starts with <code>pen.</code> controls the same pen.</p>
+<div class="code"><header><span>Python (run this on your computer)</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+pen.forward(70)
+turtle.done()</code></pre></div>
+<p>Run the full example in desktop Python with Tk, the software that opens the drawing window. The pen starts at the center of the window and faces right. You should see a line from the center toward the right. <code>turtle.done()</code> lets the window keep responding until you close it. Nothing prints in your terminal, the window where you type commands.</p>
+<div class="box"><strong class="label">Note</strong><p>A code runner embedded in a web page may not have access to a drawing window. If you have no display or no Tk support, try the text examples first. Turtle comes with Python, but your Python installation still needs working Tk.</p></div>
+<h2 id="s2">Tell the pen how far to move and turn</h2><p>Two commands can use the same number for different jobs. A number in <code>forward()</code> tells the pen how far to move. A number in <code>left()</code> tells it how many degrees to turn. A full turn is 360 degrees. One quarter of a turn is 90 degrees. Before you run the code, trace the route on paper.</p>
+<div class="code"><header><span>Python (run this on your computer)</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+pen.forward(80)
+pen.left(90)
+pen.forward(50)
+pen.backward(20)
+turtle.done()</code></pre></div>
+<p>The pen first goes right, then turns left to face up. It goes up for 50 drawing units and backs down the same line for 20. A pen that moves backward still faces the same way. Try replacing <code>backward(20)</code> with <code>right(90)</code>. The second command turns the pen but draws no line by itself.</p>
+<h2 id="s3">Repeat the same move to draw a box</h2><p>Draw the outline of a cart zone. A loop repeats a set of instructions. Use <code>range(4)</code> to repeat a line and a right turn four times. The name <code>_</code> receives a number on each pass through the loop, but we do not use it. Notice that both the move and the turn sit inside the loop, with four spaces at the start of each line.</p>
+<div class="code"><header><span>Python (run this on your computer)</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+<span class="k">for</span> _ <span class="k">in</span> range(4):
+    pen.forward(58)
+    pen.right(90)
+turtle.done()</code></pre></div>
+<p>Think about the last turn, after the fourth line. You are already back where you started, but the turn points the pen in its original direction. To draw six equal sides, turn by one sixth of a full turn after each move. This is the outside angle, the amount the pen changes direction, not the angle measured inside the shape.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>sides = 6
+turn = 360 / sides
+heading = 0
+<span class="k">for</span> _ <span class="k">in</span> range(sides):
+    heading = (heading - turn) % 360
+    print(int(heading))</code></pre><div class="out"><b>Output</b><pre tabindex="0">300
+240
+180
+120
+60
+0</pre></div></div>
+<p>The text example starts with a direction of 0, which points right. Subtracting 60 turns right. The <code>% 360</code> part keeps the direction in the range from 0 to less than 360 degrees. The first result, 300, describes the same direction as a turn of 60 degrees to the right from zero. After six turns, the direction is 0 again.</p>
+<h2 id="s4">Lift the pen before moving to the next mark</h2><p>To mark a second station, move the pen without leaving a line. Give <code>goto()</code> two coordinates, a horizontal and a vertical position measured from the center. A positive first number goes right. A negative second number goes down. Lift the pen with <code>penup()</code> before calling <code>goto()</code> and lower it with <code>pendown()</code> afterward.</p>
+<div class="code"><header><span>Python (run this on your computer)</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+<span class="k">for</span> _ <span class="k">in</span> range(4):
+    pen.forward(52)
+    pen.right(90)
+
+pen.penup()
+pen.goto(100, -35)
+pen.pendown()
+pen.circle(18)
+turtle.done()</code></pre></div>
+<p>The circle starts at the current pen position. That position sits on the edge of the circle, not at its center. A positive radius draws to the left of the direction the pen faces. For your first sketch, check that the box and the circle are separate. If you need an exact layout later, begin by writing down which positions mean the center and which mean the edge.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>The window disappears</h3><p>Place <code>turtle.done()</code> at the end. If Python reports that it cannot open a window, check Tk and your desktop setup.</p><h3>A diagonal line joins the shapes</h3><p>Lift the pen before you move. Lower it after you reach the new position.</p><h3>The six sides overlap</h3><p>Turn by 60 degrees, not the inside angle of 120 degrees.</p><h3>Python imports the wrong module</h3><p>Do not name your file <code>turtle.py</code>. Choose a name such as <code>receiving_map.py</code>.</p>
+<h2 id="practice">Practice (5 questions)</h2><section class="q" data-correct="1"><h3>1. A pen faces right. What does <code>left(90)</code> do?</h3><div class="choices"><button type="button">Faces down</button><button type="button">Faces up</button><button type="button">Moves right</button></div><p class="fb" role="status"></p><template class="hint">Hint: The command turns but does not move the pen.</template><template class="why">It now faces up.</template><noscript><details><summary>Show the answer</summary><p>Faces up. It now faces up.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. What outside angle gives six equal turns in one full turn?</h3><div class="choices"><button type="button">60 degrees</button><button type="button">90 degrees</button><button type="button">120 degrees</button></div><p class="fb" role="status"></p><template class="hint">Hint: Divide 360 by six.</template><template class="why">Six turns of 60 degrees add to 360.</template><noscript><details><summary>Show the answer</summary><p>60 degrees. Six turns of 60 degrees add to 360.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. How do you move to a new position without a mark?</h3><div class="choices"><button type="button">Move, lift, lower</button><button type="button">Lower, move, lift</button><button type="button">Lift, move, lower</button></div><p class="fb" role="status"></p><template class="hint">Hint: Lift the pen before you travel.</template><template class="why"><code>penup()</code> keeps the pen off the drawing until you lower it.</template><noscript><details><summary>Show the answer</summary><p>Lift, move, lower. <code>penup()</code> keeps the pen off the drawing until you lower it.</p></details></noscript></section>
+<section class="q"><h3>4. Show the number of degrees to turn for five equal sides, as a whole number (72, not 72.0).</h3><details><summary>Show a hint</summary><p>Divide the full turn by the number of sides.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>sides = 5
+print(360 // sides)</code></pre><div class="out"><b>Output</b><pre tabindex="0">72</pre></div></div><p>Five turns of 72 degrees make one full turn.</p></details></section>
+<section class="q"><h3>5. Start at <code>0, 0</code>. Move right 60, up 40, then down 10. Print the two final coordinates.</h3><details><summary>Show a hint</summary><p>Keep a number for each axis.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>x = 0
+y = 0
+x += 60
+y += 40
+y -= 10
+print(x, y)</code></pre><div class="out"><b>Output</b><pre tabindex="0">60 30</pre></div></div><p>The last two movements affect only the vertical coordinate.</p></details></section>
+<h2>Use it at work</h2><p>Use rough shapes to discuss a layout at a shift meeting. Label it as a sketch, not a floor plan to scale.</p>
+<h2>Check yourself</h2><ul><li>I can tell a move from a turn.</li><li>I can make a loop that draws equal sides.</li><li>I can move a lifted pen without drawing.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/library/turtle.html" rel="noopener" target="_blank">Turtle graphics</a></li><li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">More control flow tools</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="for-and-while-loops.html" rel="prev">← Chapter 8: Repeat office tasks with loops</a><a href="python-functions.html" rel="next">Chapter 10: Write functions for repeatable tasks →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

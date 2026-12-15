@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python type hints for functions and data validation</title>
+<meta name="description" content="Use Python type hints for a function, a container, or an absent value. See what mypy checks and where your program still needs to validate input.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/type-hints-and-mypy-at-work.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/type-hints-and-mypy-at-work.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/type-hints-and-mypy-at-work.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/type-hints-and-mypy-at-work.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python type hints for functions and data validation">
+<meta property="og:description" content="Use Python type hints for a function, a container, or an absent value. See what mypy checks and where your program still needs to validate input.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/type-hints-and-mypy-at-work.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python type hints for functions and data validation", "description": "Use Python type hints for a function, a container, or an absent value. See what mypy checks and where your program still needs to validate input.", "url": "https://python-coach-api.vercel.app/en/lessons/type-hints-and-mypy-at-work.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/type-hints-and-mypy-at-work.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Bonus C</p><h1>Type hints for workplace Python</h1>
+<div class="goal"><strong>By the end</strong><p>Annotate a function that can return an average or an absent value, and explain what type checks can and cannot do.</p></div>
+<p>A type hint is like a label on a form that tells you how to fill a field. It helps the reader, but the label does not prevent a bad entry.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Describe what goes in and comes out</a></li><li><a href="#s2">Describe what goes inside a container</a></li><li><a href="#s3">Say when a result can be missing</a></li><li><a href="#s4">Pass a function as an argument</a></li><li><a href="#s5">Run a static check and validate the input</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Describe what goes in and comes out</h2><p>A packing report uses a department name and a count. Someone reading a function call may not know whether that count is a number or a string from a form. A type hint puts that expectation next to the name. You can annotate a variable with <code>count: int = 4</code>. In a function, put a colon after a parameter and put the return type after the arrow.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> report_line(shop: str, count: int) -&gt; str:
+    <span class="k">return</span> <span class="s">f&quot;{shop} : {count} records&quot;</span>
+
+branch: str = <span class="s">&quot;West office&quot;</span>
+count: int = 4
+print(report_line(branch, count))</code></pre><div class="out"><b>Output</b><pre tabindex="0">West office : 4 records</pre></div></div>
+<p><code>str</code> means text, <code>int</code> an integer, <code>float</code> a floating-point number such as <code>3.5</code>, and <code>bool</code> a true or false value. The annotation <code>count: int</code> says the caller should pass an integer. The return type <code>str</code> says callers can expect text. An editor that understands these hints can show them while you type a call.</p>
+<h2 id="s2">Describe what goes inside a container</h2><p>A container holds a group of values. A list of counts and a list of file names support different operations even though both use <code>list</code>. Put the item type in brackets. A dictionary uses one type for its keys and another for its values. A tuple can list the type of each position. These brackets describe the contents; they do not look up an item.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Hint</th><th scope="col">What it describes</th></tr></thead><tbody><tr><td><code>list[int]</code></td><td>A list of integers.</td></tr><tr><td><code>dict[str, int]</code></td><td>Text keys and integer values.</td></tr><tr><td><code>tuple[int, str]</code></td><td>Two values in order: an integer and text.</td></tr><tr><td><code>set[float]</code></td><td>A set of floating-point numbers.</td></tr></tbody></table></div>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>counts: dict[str, int] = {<span class="s">&quot;dispatch&quot;</span>: 6, <span class="s">&quot;reception&quot;</span>: 9}
+record: tuple[int, str] = (counts[<span class="s">&quot;dispatch&quot;</span>], <span class="s">&quot;confirmed&quot;</span>)
+print(record[0])
+print(record[1])</code></pre><div class="out"><b>Output</b><pre tabindex="0">6
+confirmed</pre></div></div>
+<p>Python 3.9 introduced forms such as <code>list[int]</code>. Older code may import <code>List</code>, <code>Dict</code>, and <code>Tuple</code> from <code>typing</code>. Use Python 3.10 or later for this chapter, which also uses the vertical bar to offer more than one type. A hint does not convert a file name to a number or ensure that a list has the right contents.</p>
+<h2 id="s3">Say when a result can be missing</h2><p>A report with zero minutes is not the same as a report with no entries. A function can return <code>None</code> when it has nothing to average. The annotation <code>float | None</code> means an average is either a number or absent. Check which case you have before formatting the result as a number.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> average(values: list[int]) -&gt; float | <span class="k">None</span>:
+    <span class="k">if</span> <span class="k">not</span> values:
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">return</span> sum(values) / len(values)
+
+result = average([80, 100])
+<span class="k">if</span> result <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+    print(<span class="s">f&quot;Mean {result:.1f}&quot;</span>)
+print(average([]) <span class="k">is</span> <span class="k">None</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Mean 90.0
+True</pre></div></div>
+<p>The empty-list check exits before the division, so the code never divides by zero. When there are values, <code>sum()</code> adds them and <code>len()</code> counts them. The format <code>:.1f</code> displays one decimal place without changing the return value. Calling the function a second time with an empty list tests the other path.</p>
+<p>Older code may write <code>Optional[str]</code> for <code>str | None</code> and <code>Union[int, str]</code> for <code>int | str</code>. An argument that accepts <code>None</code> is not automatically optional to pass. You need a default to let callers leave it out, for example <code>owner: str | None = None</code>.</p>
+<h2 id="s4">Pass a function as an argument</h2><p>You can use one reporting process with different styles by passing a formatting function. <code>Callable[[int], str]</code> describes something you can call with one integer to get text back. The inner brackets list parameter types; the type after the comma describes the result. In the example, pass <code>order_count</code> without parentheses to hand the function itself to <code>render()</code>.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> collections.abc <span class="k">import</span> Callable
+
+<span class="k">def</span> render(count: int, format_count: Callable[[int], str]) -&gt; str:
+    <span class="k">return</span> format_count(count)
+
+<span class="k">def</span> order_count(count: int) -&gt; str:
+    <span class="k">return</span> <span class="s">f&quot;{count} orders&quot;</span>
+
+print(render(7, order_count))</code></pre><div class="out"><b>Output</b><pre tabindex="0">7 orders</pre></div></div>
+<p>Some older projects import <code>Callable</code> from <code>typing</code>. You may also see <code>Any</code>, which tells the checker not to enforce many type rules for that value. Keep that region small. For data that arrives without a declared shape, validate it at the boundary instead of annotating all your functions with <code>Any</code>.</p>
+<h2 id="s5">Run a static check and validate the input</h2><p>A static check reads the program for problems without running your report. mypy is an optional tool that can flag a return statement that does not match the annotation. Python itself still returns the string in the next example. The printed type helps you see the difference between a promise in the signature and the real result.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> collected_count() -&gt; int:
+    <span class="k">return</span> <span class="s">&quot;9&quot;</span>
+
+print(type(collected_count()).__name__)</code></pre><div class="out"><b>Output</b><pre tabindex="0">str</pre></div></div>
+<p>The mismatch is deliberate. If the function should return a count, return the integer <code>9</code>. If it should preserve the original input, change its annotation and check each caller. With workplace approval, install mypy in a project virtual environment, an isolated place for packages. Save the example as <code>check_types.py</code> before running the commands below.</p>
+<div class="code"><header><span>Terminal</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>python -m pip install mypy
+python -m mypy check_types.py</code></pre></div>
+<div class="box"><strong class="label">Note</strong><p>For values from a form or CSV, the program must still handle missing rows, nonnumeric text, and numbers outside the expected range. Use type hints to explain how validated data moves through your program. Use checks at runtime to decide whether the external data is acceptable.</p></div>
+<h2 id="mistakes">Common mistakes</h2><h3>Expect hints to convert values</h3><p>If external input should be an integer, validate it and convert it with <code>int()</code> where appropriate.</p><h3>Treat <code>Optional</code> as permission to omit an argument</h3><p>Accepting <code>None</code> and providing a default value solve different problems.</p><h3>Use <code>Any</code> to hide a warning</h3><p>Check whether the type or the code is wrong before relaxing a rule.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="0"><h3>1. Can a caller omit <code>name</code> if its annotation is <code>str | None</code> and there is no default?</h3><div class="choices"><button type="button">No. Pass text or <code>None</code>.</button><button type="button">Yes. Python fills in <code>None</code>.</button><button type="button">Yes. Python fills in an empty string.</button></div><p class="fb" role="status"></p><template class="hint">Hint: What values you accept and what arguments you require are separate.</template><template class="why">The caller must supply the argument, even when its value is <code>None</code>.</template><noscript><details><summary>Show the answer</summary><p>No. Pass text or <code>None</code>.. The caller must supply the argument, even when its value is <code>None</code>.</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>2. Which annotation describes department names mapped to integer counts?</h3><div class="choices"><button type="button"><code>list[int]</code></button><button type="button"><code>dict[str, int]</code></button><button type="button"><code>dict[int, str]</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Dictionary annotations put the key type first.</template><template class="why">Use strings as keys and integers as values.</template><noscript><details><summary>Show the answer</summary><p><code>dict[str, int]</code>. Use strings as keys and integers as values.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. What do ordinary function annotations do?</h3><div class="choices"><button type="button">They convert every argument.</button><button type="button">They reject all mismatched arguments at runtime.</button><button type="button">They tell readers and static checkers what types to expect.</button></div><p class="fb" role="status"></p><template class="hint">Hint: Recall the example that returned the wrong type.</template><template class="why">They express the expected type without automatically validating a call.</template><noscript><details><summary>Show the answer</summary><p>They tell readers and static checkers what types to expect.. They express the expected type without automatically validating a call.</p></details></noscript></section>
+<section class="q"><h3>4. Annotate <code>label()</code> so it accepts a location name and a Boolean closed status. It returns text in the form <code>North office : closed</code> (name, space, colon, space, then <code>closed</code> or <code>open</code>). Print the label for the North office when it is closed.</h3><details><summary>Show a hint</summary><p>Use <code>str</code> for the location and <code>bool</code> for the status.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> label(shop: str, closed: bool) -&gt; str:
+    state = <span class="s">&quot;closed&quot;</span> <span class="k">if</span> closed <span class="k">else</span> <span class="s">&quot;open&quot;</span>
+    <span class="k">return</span> <span class="s">f&quot;{shop} : {state}&quot;</span>
+
+print(label(<span class="s">&quot;North office&quot;</span>, <span class="k">True</span>))</code></pre><div class="out"><b>Output</b><pre tabindex="0">North office : closed</pre></div></div><p>The conditional expression selects one of the status strings.</p></details></section>
+<section class="q"><h3>5. Annotate an average function. Call it with <code>[6, 9]</code> and an empty list.</h3><details><summary>Show a hint</summary><p>The result can have one of two types.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> mean_minutes(values: list[int]) -&gt; float | <span class="k">None</span>:
+    <span class="k">if</span> <span class="k">not</span> values:
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">return</span> sum(values) / len(values)
+
+print(mean_minutes([6, 9]))
+print(mean_minutes([]))</code></pre><div class="out"><b>Output</b><pre tabindex="0">7.5
+None</pre></div></div><p>The function returns a number for the first list and <code>None</code> for an empty list.</p></details></section>
+<section class="q"><h3>6. Write <code>check()</code> to accept text and a validation function. Return whether the text still contains a character after stripping spaces. Test a label and a string containing only spaces.</h3><details><summary>Show a hint</summary><p>Use <code>Callable[[str], bool]</code> for the function parameter.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> collections.abc <span class="k">import</span> Callable
+
+<span class="k">def</span> check(text: str, rule: Callable[[str], bool]) -&gt; bool:
+    <span class="k">return</span> rule(text)
+
+<span class="k">def</span> has_text(value: str) -&gt; bool:
+    <span class="k">return</span> bool(value.strip())
+
+print(check(<span class="s">&quot; review &quot;</span>, has_text))
+print(check(<span class="s">&quot;   &quot;</span>, has_text))</code></pre><div class="out"><b>Output</b><pre tabindex="0">True
+False</pre></div></div><p><code>strip()</code> removes surrounding spaces, and <code>bool()</code> tests whether any text remains.</p></details></section>
+<h2>Use it at work</h2><p>Use hints to document a department report and note what a missing value means. Review the data validation rules with a colleague and test with fictional input before using a real export.</p>
+<h2>Check yourself</h2><ul><li>I can annotate parameters, results, and container items.</li><li>I can explain why accepting <code>None</code> does not make an argument optional to pass.</li><li>I know why a static checker cannot validate the contents of a CSV.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/library/typing.html" rel="noopener" target="_blank">typing — Support for type hints</a></li><li><a href="https://peps.python.org/pep-0585/" rel="noopener" target="_blank">PEP 585 — Type Hinting Generics In Standard Collections</a></li><li><a href="https://peps.python.org/pep-0604/" rel="noopener" target="_blank">PEP 604 — Allow writing union types as X | Y</a></li><li><a href="https://mypy.readthedocs.io/en/stable/getting_started.html" rel="noopener" target="_blank">mypy: Getting started</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="file-reading-writing-csv-json.html" rel="prev">← Bonus B: Read and write files</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

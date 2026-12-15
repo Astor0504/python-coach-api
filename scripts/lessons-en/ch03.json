@@ -1,0 +1,280 @@
+{
+  "id": 2,
+  "title": "Variables, types, and expressions",
+  "slug": "variables-and-types",
+  "seo_title": "Python variables and types: convert text to numbers",
+  "description": "Keep the zeros in an order ID, turn text into a count, and use Python to work out how many boxes you can fill and how many items remain.",
+  "goal": "Build a packing slip that preserves the order ID and separates full boxes from loose items.",
+  "analogy": "Imagine a board with a card for each number. Two arrows can point to the same card. Moving the arrow labeled ready leaves the arrow labeled ordered in place.",
+  "sections": [
+    {
+      "h": "Show the item count",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Order 0027 calls for 27 mugs. Those two numbers look alike on your screen. But the label printer needs all four digits of the order ID, while the packing team needs a number it can divide. Start with the count. Run each example on its own."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "items = 27\nprint(items)",
+          "expect": "27"
+        },
+        {
+          "type": "p",
+          "text": "The first line gives a value a name. Python reads the right side of `=` first, then makes the name on the left refer to that value. This step is called assignment. The name `items` is a variable. You can use it anywhere you need the count. Saving a value in a script does not display it. The second line uses `print()` to show you what the name refers to."
+        }
+      ]
+    },
+    {
+      "h": "Keep the original order count",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two mugs have chipped handles. You need the original count for the invoice and a smaller count for the driver. Before you run this code, predict whether the last line shows the same number twice."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "ordered = 27\nready = ordered\nready = ready - 2\nprint(ordered, ready)",
+          "expect": "27 25"
+        },
+        {
+          "type": "p",
+          "text": "At first, both names refer to the same number. On the third line, Python finds the current value of `ready`, subtracts two, and assigns the result to `ready`. It does not change the number 27 or move the other arrow. The comma tells `print()` to display two values. By default, it puts a space between them."
+        },
+        {
+          "type": "p",
+          "text": "Choose names that tell your team what to measure. Does `b` mean boxes or mugs per box? Try `box_size` instead. Start with a letter or an underscore. You can add digits after that. Avoid spaces and hyphens. Python reserves some words, such as `for`, for its own use. Capital letters matter: `Items` and `items` are different names."
+        }
+      ]
+    },
+    {
+      "h": "Find out what kind of value you have",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Python treats each piece of data as an object. Its type tells Python what it can do with that object. Naming a variable `order_id` does not make the value text. Put quotes around the digits to make a string, a sequence of characters that keeps the zeros at the front."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Field",
+            "Value",
+            "Type and purpose"
+          ],
+          "rows": [
+            [
+              "Order ID",
+              "`\"0027\"`",
+              "`str` stores text."
+            ],
+            [
+              "Mugs",
+              "`27`",
+              "`int` stores an integer, a whole number."
+            ],
+            [
+              "Weight in kilograms",
+              "`4.5`",
+              "`float` stores a number that can have a fractional part."
+            ],
+            [
+              "Checked",
+              "`False`",
+              "`bool` stores a Boolean value: `True` or `False`."
+            ],
+            [
+              "Delivery time",
+              "`None`",
+              "`NoneType` has one value, `None`. We use it for missing data."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "An unknown delivery time is different from a wait of zero minutes. Here `None` is the value, not the type name. Use `type()` to find the type of each value. The part after the dot, `__name__`, gives you its short name."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "order_id = \"0027\"\nitems = 27\nweight = 4.5\nchecked = False\ndelivery_time = None\nprint(type(order_id).__name__, type(items).__name__)\nprint(type(weight).__name__, type(checked).__name__)\nprint(type(delivery_time).__name__)",
+          "expect": "str int\nfloat bool\nNoneType"
+        }
+      ]
+    },
+    {
+      "h": "Convert the counts before adding them",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The warehouse sends two counts as text. The plus sign joins strings end to end but adds integers. Look at the first result below. Would you want the shipping label to say you packed that many mugs?"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "first = \"20\"\nsecond = \"7\"\nprint(first + second)\nitems = int(first) + int(second)\nprint(items)\nprint(\"Total: \" + str(items) + \" mugs\")",
+          "expect": "207\n27\nTotal: 27 mugs"
+        },
+        {
+          "type": "p",
+          "text": "Use `int()` on each count before you add them. To build the label, `str(items)` gives you a text version of the total. It does not change `items`. Watch the difference between `int(4.5)` and `int(\"4.5\")`. The first drops the fraction and returns `4`. The second raises `ValueError`, a notice that the text does not represent an integer. To read the weight, use `float()` instead."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "weight_text = \"4.5\"\nweight = float(weight_text)\nprint(weight + 0.5)",
+          "expect": "5.0"
+        },
+        {
+          "type": "note",
+          "text": "Many decimal values have only approximate representations as floats. If your invoice uses whole dollars, you can count those dollars with integers. For amounts that include cents, you can keep the total in whole cents."
+        }
+      ]
+    },
+    {
+      "h": "Count full boxes and loose mugs",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The driver has space for three boxes. Each box holds eight mugs. Can all 25 mugs go in this load? An expression is a piece of code that gives you a value. Try three expressions with the same two numbers."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "ready = 25\nbox_size = 8\nprint(ready / box_size)\nprint(ready // box_size)\nprint(ready % box_size)",
+          "expect": "3.125\n3\n1"
+        },
+        {
+          "type": "p",
+          "text": "Division with `/` tells you how many boxes the mugs take up in theory. Floor division with `//` rounds the result down to give you three full boxes. The remainder operator `%` counts what is left. Check by multiplying with `*`: `3 * 8 + 1` gives 25. You need a fourth box for the last mug, so the driver needs more space."
+        },
+        {
+          "type": "p",
+          "text": "Python handles multiplication and division before addition and subtraction. Use parentheses in `(27 - 2) // 8` to subtract the damaged mugs first. Two stars mean a power. For a square label with sides of six inches, `6 ** 2` gives an area of 36 square inches."
+        },
+        {
+          "type": "note",
+          "text": "Rounding down differs from dropping a fraction. On a number line, `-5 // 2` goes down to `-3`, while `int(-2.5)` goes toward zero to `-2`. For packing, check that the count is not negative and the box size is positive."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "The label loses two zeros",
+      "text": "Once you convert `\"0027\"` to an integer, Python has no record of the original width. Converting back gives `\"27\"`. Keep the ID as text."
+    },
+    {
+      "title": "Adding one raises `TypeError`",
+      "text": "`\"27\" + 1` mixes types that do not work together here. For arithmetic, use `int(\"27\") + 1`. For a label, try `print(\"Mugs:\", 27)`."
+    },
+    {
+      "title": "The count includes a decimal point",
+      "text": "`int(\"4.5\")` fails. If this is a weight, try `float(\"4.5\")`. If it counts mugs, check the entry instead of throwing away the fraction."
+    },
+    {
+      "title": "A box holds zero mugs",
+      "text": "All three division operations raise `ZeroDivisionError` with a divisor of zero. Find the real box size before you try again."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which assignment keeps all four digits of order 0085?",
+      "hint": "Does the ID need arithmetic?",
+      "why": "Both integer versions lose the leading zeros.",
+      "choices": [
+        "`order_id = 85`",
+        "`order_id = \"0085\"`",
+        "`order_id = int(\"0085\")`"
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "choice",
+      "q": "Which variable name can you use?",
+      "hint": "Look at the first character and the punctuation.",
+      "why": "A digit cannot come first. A hyphen means subtraction.",
+      "choices": [
+        "`box_2`",
+        "`2box`",
+        "`box-2`"
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "Run `paid = 12`, `saved = paid`, then `paid = paid + 3`. What does `saved` refer to?",
+      "hint": "Which name appears on the left in the last step?",
+      "why": "Only `paid` moves to 15.",
+      "choices": [
+        "15",
+        "3",
+        "12"
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "code",
+      "q": "Store the task `\"Count mugs\"`, a count of 9, and a completion flag of `False`. Print their three type names on one line.",
+      "hint": "Use `type(value).__name__` for each value.",
+      "why": "The last value is a Boolean. Writing `\"False\"` would make it text.",
+      "run": true,
+      "code": "task = \"Count mugs\"\nitems = 9\nfinished = False\nprint(type(task).__name__, type(items).__name__, type(finished).__name__)",
+      "expect": "str int bool"
+    },
+    {
+      "kind": "code",
+      "q": "Two warehouses report `\"18\"` and `\"6\"`. Add them and print `Ready:24` without spaces.",
+      "hint": "Convert both counts before adding. Convert the sum back for the label.",
+      "why": "Joining the strings first would give 186.",
+      "run": true,
+      "code": "east = \"18\"\nwest = \"6\"\ntotal = int(east) + int(west)\nprint(\"Ready:\" + str(total))",
+      "expect": "Ready:24"
+    },
+    {
+      "kind": "code",
+      "q": "Order `\"0051\"` lists `\"51\"` mugs. Three break. Each box holds seven. Print the ID, full boxes, and loose mugs with one space between values.",
+      "hint": "Convert only the count. Subtract before you divide.",
+      "why": "Six boxes hold 42 of the 48 good mugs, leaving six loose.",
+      "run": true,
+      "code": "order_id = \"0051\"\nordered = \"51\"\nready = int(ordered) - 3\nbox_size = 7\nprint(order_id, ready // box_size, ready % box_size)",
+      "expect": "0051 6 6"
+    }
+  ],
+  "workplace": "Keep the original order count on the packing slip. Add the quantity ready to ship, the number of full boxes, and the loose count. Your team can check the math before the driver arrives.",
+  "checklist": [
+    "I can explain why changing one name leaves the other count alone.",
+    "I can use `type()` to tell text from an integer.",
+    "I can keep the order ID intact and check the packing totals."
+  ],
+  "sources": [
+    {
+      "title": "3. Data model",
+      "url": "https://docs.python.org/3/reference/datamodel.html"
+    },
+    {
+      "title": "2. Lexical analysis",
+      "url": "https://docs.python.org/3/reference/lexical_analysis.html"
+    },
+    {
+      "title": "Built-in functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    },
+    {
+      "title": "Built-in Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "title": "7. Simple statements",
+      "url": "https://docs.python.org/3/reference/simple_stmts.html"
+    }
+  ]
+}

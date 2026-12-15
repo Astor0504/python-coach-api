@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python for and while loops with range and lists</title>
+<meta name="description" content="List incoming files, count through batches, and set a stopping rule. Learn how to skip items and collect matching file names without changing the original list.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/for-and-while-loops.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/for-and-while-loops.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/for-and-while-loops.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/for-and-while-loops.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python for and while loops with range and lists">
+<meta property="og:description" content="List incoming files, count through batches, and set a stopping rule. Learn how to skip items and collect matching file names without changing the original list.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/for-and-while-loops.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python for and while loops with range and lists", "description": "List incoming files, count through batches, and set a stopping rule. Learn how to skip items and collect matching file names without changing the original list.", "url": "https://python-coach-api.vercel.app/en/lessons/for-and-while-loops.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/for-and-while-loops.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 8</p><h1>Repeat office tasks with loops</h1>
+<div class="goal"><strong>By the end</strong><p>Plan a file review with a loop that stops predictably.</p></div>
+<p>A checklist can tell you to visit each folder once or to keep going until the pending tray is empty.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Print each name in order</a></li><li><a href="#s2">Give each batch a number</a></li><li><a href="#s3">Repeat until the queue is empty</a></li><li><a href="#s4">Skip one item or stop looking</a></li><li><a href="#s5">Save matches in a new list</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Print each name in order</h2><p>You receive a few files before the end of the week and need a checklist for the handoff. Put the names in a list. A <code>for</code> loop takes one item at a time and runs the same actions for it. Each pass through the body of a loop is called an iteration. Run this example by itself and look for the action that happens after the loop finishes.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>files = [<span class="s">&#x27;schedule_a.csv&#x27;</span>, <span class="s">&#x27;schedule_b.csv&#x27;</span>]
+<span class="k">for</span> filename <span class="k">in</span> files:
+    print(<span class="s">f&#x27;Review: {filename}&#x27;</span>)
+    print(<span class="s">&#x27;Check the columns&#x27;</span>)
+print(<span class="s">&#x27;End of list&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Review: schedule_a.csv
+Check the columns
+Review: schedule_b.csv
+Check the columns
+End of list</pre></div></div>
+<p>At the start of each pass, <code>filename</code> refers to the current list item. The first print uses an f-string, which puts the value of <code>filename</code> inside the message at the braces. Both indented lines run each time. The last print is not indented and runs once when there are no more items. If the list is empty, that final line still runs. This code displays a plan and never reads a file.</p>
+<h2 id="s2">Give each batch a number</h2><p>You can use <code>range()</code> to supply a series of integers without writing a list of them yourself. Use a start and a stop to show batch numbers. The stop is not included: <code>range(2, 6)</code> gives two through five.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">for</span> batch <span class="k">in</span> range(2, 6):
+    print(<span class="s">f&#x27;Batch {batch}&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Batch 2
+Batch 3
+Batch 4
+Batch 5</pre></div></div>
+<p>With one argument, the start is zero. <code>range(3)</code> gives zero, one, and two. If your printed labels start at one, use <code>range(1, 4)</code> instead. A third argument is the step, or the amount the number changes each time. <code>range(2, 8, 2)</code> gives two, four, and six. A step cannot be zero. Count down with <code>range(3, 0, -1)</code> to get three, two, and one. The stop still does not appear.</p>
+<p>Before you run a batch loop, write down three things: the first label you expect, the last label you expect, and the total count of labels. Try <code>range(2, 6)</code> and then <code>range(2, 5)</code>. Compare the two outputs. Both begin with batch two, but only the first gets to batch five. A correct first label cannot tell you whether the stop is right.</p>
+<h2 id="s3">Repeat until the queue is empty</h2><p>Use a <code>while</code> loop when a condition should control how long you keep going. You can use it with or without a list. For example, you might stop after a fixed number of files even when the list has more. Python checks the condition before every pass, including the first. This queue can handle at most two items per pass. <code>min()</code> returns the smaller argument, so the last pass will not remove two when only one remains.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>pending = 5
+<span class="k">while</span> pending &gt; 0:
+    finished = min(2, pending)
+    pending = pending - finished
+    print(<span class="s">f&#x27;Remaining: {pending}&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Remaining: 3
+Remaining: 1
+Remaining: 0</pre></div></div>
+<p>Trace the count by hand: five drops to three, then one, then zero. Python checks the condition again at zero and does not enter the loop. If zero is the starting count, there is no output. If the count never changes, the loop may never finish. Stop a stuck run with Ctrl+C in a terminal, or use your online runner&#x27;s stop control. Then check which line should move the count toward zero.</p>
+<h2 id="s4">Skip one item or stop looking</h2><p>To find the first file name ending in lowercase <code>.csv</code>, use <code>endswith()</code> to test each name. When you reach a name that does not qualify, <code>continue</code> skips the rest of that pass. When you find a match, <code>break</code> ends the loop. The code checks names only. It cannot tell whether a file exists or contains valid data.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>files = [<span class="s">&#x27;notes.txt&#x27;</span>, <span class="s">&#x27;stock.csv&#x27;</span>, <span class="s">&#x27;returns.csv&#x27;</span>]
+<span class="k">for</span> filename <span class="k">in</span> files:
+    <span class="k">if</span> <span class="k">not</span> filename.endswith(<span class="s">&#x27;.csv&#x27;</span>):
+        <span class="k">continue</span>
+    print(<span class="s">f&#x27;First match: {filename}&#x27;</span>)
+    <span class="k">break</span>
+print(<span class="s">&#x27;Search ended&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">First match: stock.csv
+Search ended</pre></div></div>
+<p>If all names end in <code>.txt</code>, the final message still appears. It says that the search ended, not that it succeeded. To report success, set a Boolean flag before the loop and update it after a match. To process all matches, leave <code>break</code> out. Be careful with <code>continue</code> in a <code>while</code> loop. If it skips the line that updates the condition, the loop can get stuck.</p>
+<h2 id="s5">Save matches in a new list</h2><p>A list comprehension is a compact way to build a list from another collection. Read this one from the middle: for each name in <code>files</code>, keep it if its lowercase form ends in <code>.csv</code>. The first <code>name</code> tells Python to store the original text, not the lowercase copy.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>files = [<span class="s">&#x27;stock.CSV&#x27;</span>, <span class="s">&#x27;notes.txt&#x27;</span>, <span class="s">&#x27;arrivals.csv&#x27;</span>]
+csv_files = [name <span class="k">for</span> name <span class="k">in</span> files <span class="k">if</span> name.lower().endswith(<span class="s">&#x27;.csv&#x27;</span>)]
+print(csv_files)
+print(len(files))</code></pre><div class="out"><b>Output</b><pre tabindex="0">[&#x27;stock.CSV&#x27;, &#x27;arrivals.csv&#x27;]
+3</pre></div></div>
+<p>The new list keeps the order of the matches. The source list still has three entries. Use a regular loop when you need several actions per item, such as logging why you skipped a file and counting each reason.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>Include the last number</h3><p>Make the stop one higher than the last number when counting up by one.</p><h3>Update inside the loop</h3><p>Check whether a <code>continue</code> can skip the update.</p><h3>Skip without stopping</h3><p>Use <code>continue</code> rather than <code>break</code> to keep checking later items.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. Which range gives 4, 5, and 6?</h3><div class="choices"><button type="button"><code>range(4, 6)</code></button><button type="button"><code>range(4, 7)</code></button><button type="button"><code>range(3, 7)</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: The stop is excluded.</template><template class="why">Stop before seven.</template><noscript><details><summary>Show the answer</summary><p><code>range(4, 7)</code>. Stop before seven.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Which keyword skips the current item but keeps the loop going?</h3><div class="choices"><button type="button"><code>continue</code></button><button type="button"><code>break</code></button><button type="button"><code>range</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Only skip this pass.</template><template class="why"><code>break</code> ends the loop.</template><noscript><details><summary>Show the answer</summary><p><code>continue</code>. <code>break</code> ends the loop.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. How many times does the body of <code>while pending &gt; 0</code> run if <code>pending</code> starts at zero?</h3><div class="choices"><button type="button">Once</button><button type="button">Forever</button><button type="button">Zero times</button></div><p class="fb" role="status"></p><template class="hint">Hint: The condition is checked first.</template><template class="why">Zero does not pass the check.</template><noscript><details><summary>Show the answer</summary><p>Zero times. Zero does not pass the check.</p></details></noscript></section>
+<section class="q"><h3>4. Print checkpoints 3, 6, and 9, one per line, using <code>range()</code>.</h3><details><summary>Show a hint</summary><p>Use a step of three.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">for</span> checkpoint <span class="k">in</span> range(3, 10, 3):
+    print(checkpoint)</code></pre><div class="out"><b>Output</b><pre tabindex="0">3
+6
+9</pre></div></div><p>The loop stops before ten.</p></details></section>
+<section class="q"><h3>5. Start with four pending tasks. Finish one per pass and print the remaining count each time.</h3><details><summary>Show a hint</summary><p>Subtract before printing.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>pending = 4
+<span class="k">while</span> pending &gt; 0:
+    pending = pending - 1
+    print(pending)</code></pre><div class="out"><b>Output</b><pre tabindex="0">3
+2
+1
+0</pre></div></div><p>The count reaches zero.</p></details></section>
+<section class="q"><h3>6. Print a new list with only the CSV names from <code>plan.xlsx</code>, <code>receipts.CSV</code>, <code>notes.txt</code>, and <code>claims.csv</code>. Keep the original spelling.</h3><details><summary>Show a hint</summary><p>Use lowercase only in the test.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>files = [<span class="s">&#x27;plan.xlsx&#x27;</span>, <span class="s">&#x27;receipts.CSV&#x27;</span>, <span class="s">&#x27;notes.txt&#x27;</span>, <span class="s">&#x27;claims.csv&#x27;</span>]
+selected = [name <span class="k">for</span> name <span class="k">in</span> files <span class="k">if</span> name.lower().endswith(<span class="s">&#x27;.csv&#x27;</span>)]
+print(selected)</code></pre><div class="out"><b>Output</b><pre tabindex="0">[&#x27;receipts.CSV&#x27;, &#x27;claims.csv&#x27;]</pre></div></div><p>The output still holds the original names.</p></details></section>
+<h2>Use it at work</h2><p>Before a handoff, list the CSV reports you plan to check and note which files the filter skips. Verify the names before adding file operations. Skipping a file does not mean deleting it.</p>
+<h2>Check yourself</h2><ul><li>I can loop through a list and pick a range stop.</li><li>I can tell when a while loop ends.</li><li>I can skip one item and save matches in a new list.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">More Control Flow Tools</a></li><li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener" target="_blank">Data Structures</a></li><li><a href="https://docs.python.org/3/reference/compound_stmts.html" rel="noopener" target="_blank">Compound statements</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="mutable-and-immutable-objects.html" rel="prev">← Chapter 7: Share or copy a Python object</a><a href="turtle-graphics.html" rel="next">Chapter 9: Draw a floor plan with Turtle →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

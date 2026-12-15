@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python classes and objects: build a reusable report</title>
+<meta name="description" content="Build a report class in Python, store data in separate objects, add a summary method, and learn when inheritance helps with a related report format.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/classes-and-objects-for-reports.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/classes-and-objects-for-reports.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/classes-and-objects-for-reports.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/classes-and-objects-for-reports.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python classes and objects: build a reusable report">
+<meta property="og:description" content="Build a report class in Python, store data in separate objects, add a summary method, and learn when inheritance helps with a related report format.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/classes-and-objects-for-reports.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python classes and objects: build a reusable report", "description": "Build a report class in Python, store data in separate objects, add a summary method, and learn when inheritance helps with a related report format.", "url": "https://python-coach-api.vercel.app/en/lessons/classes-and-objects-for-reports.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/classes-and-objects-for-reports.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 12</p><h1>Group report data with classes</h1>
+<div class="goal"><strong>By the end</strong><p>Create separate report objects that can format their own summary without sharing their review lists.</p></div>
+<p>Imagine a blank paper report and two copies filled in by different teams. The copies have the same fields, but one team&#x27;s notes do not appear on the other copy.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Start with a class and two objects</a></li><li><a href="#s2">Give each report a method</a></li><li><a href="#s3">Make a separate review list for each report</a></li><li><a href="#s4">Use inheritance when one rule changes</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Start with a class and two objects</h2><p>The operations desk handles weekly reports about inventory and shipping. Each report has a title, and later you will add a count and a review list. A class describes what these reports have in common. An object made from the class is called an instance. Each instance is a report you can work with on its own.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, title):
+        self.title = title
+
+stock = Report(<span class="s">&#x27;Weekly inventory&#x27;</span>)
+orders = Report(<span class="s">&#x27;Weekly shipping&#x27;</span>)
+print(stock.title)
+print(orders.title)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Weekly inventory
+Weekly shipping</pre></div></div>
+<p>The line <code>class Report:</code> begins the class definition. Calling <code>Report(&#x27;Weekly inventory&#x27;)</code> creates a report and runs <code>__init__</code> to set it up. In that call, <code>self</code> refers to the new report. The assignment <code>self.title = title</code> saves the supplied title on the report, as an attribute. An attribute is a named value or operation that you access after a dot.</p>
+<p>The two instances use the same class, but the title of one does not change the title of the other. To see which report you are checking, use <code>stock.title</code> for stock or <code>orders.title</code> for shipping. The class does not need a special variable for each team. It describes one pattern that both objects follow.</p>
+<h2 id="s2">Give each report a method</h2><p>A method is a function you call through an object. The <code>summary()</code> method below reads the title and row count for the report that received the call. It returns a string. The object does not open a file or count any rows on its own. You pass in a count that another part of your program already knows.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, title, rows):
+        self.title = title
+        self.rows = rows
+
+    <span class="k">def</span> summary(self):
+        <span class="k">return</span> <span class="s">f&#x27;{self.title}: {self.rows} rows&#x27;</span>
+
+report = Report(<span class="s">&#x27;Payment details&#x27;</span>, 14)
+print(report.summary())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Payment details: 14 rows</pre></div></div>
+<p>Inside <code>summary</code>, <code>self</code> refers to <code>report</code> because you called <code>report.summary()</code>. Python supplies that first argument for you. Do not write <code>report.summary(report)</code>. Try creating another report with a different count and calling its method. The same instructions produce a new message because they read a different object&#x27;s attributes.</p>
+<h2 id="s3">Make a separate review list for each report</h2><p>Each review may have a different set of items to check. Create the empty list inside <code>__init__</code>. Python creates a new empty list each time <code>Review()</code> runs. If you place <code>items = []</code> directly below the class line instead, the instances can find the same list. Adding an item could then make it appear on both reviews.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> Review:
+    <span class="k">def</span> __init__(self, title):
+        self.title = title
+        self.items = []
+
+    <span class="k">def</span> add_item(self, name):
+        self.items.append(name)
+
+preview = Review(<span class="s">&#x27;Preview&#x27;</span>)
+monthly = Review(<span class="s">&#x27;Monthly report&#x27;</span>)
+preview.add_item(<span class="s">&#x27;Currency&#x27;</span>)
+print(preview.items)
+print(monthly.items)</code></pre><div class="out"><b>Output</b><pre tabindex="0">[&#x27;Currency&#x27;]
+[]</pre></div></div>
+<p>The method <code>append()</code> adds one entry to the end of the list. Calling it through <code>self.items</code> changes the list of the current instance. The first output shows Currency on the preview list. The empty brackets on the next line show that the monthly report has no items. Try adding a separate item to <code>monthly</code> and confirm that the preview list stays the same.</p>
+<h2 id="s4">Use inheritance when one rule changes</h2><p>Inheritance lets one class start with behavior from another. Use it when the new class is a specialized version of the old one. A preview report still has a file name, but its label should say Preview. Put the common setup in <code>Report</code>. Define <code>PreviewReport(Report)</code> to reuse it and change only <code>label()</code>.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, filename):
+        self.filename = filename
+
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> self.filename
+
+<span class="k">class</span> PreviewReport(Report):
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> <span class="s">f&#x27;Preview: {self.filename}&#x27;</span>
+
+print(Report(<span class="s">&#x27;charges.csv&#x27;</span>).label())
+print(PreviewReport(<span class="s">&#x27;charges.csv&#x27;</span>).label())</code></pre><div class="out"><b>Output</b><pre tabindex="0">charges.csv
+Preview: charges.csv</pre></div></div>
+<p>The new class inherits <code>__init__</code> because it does not supply its own. It defines a method named <code>label</code>, so it uses that method rather than the method on <code>Report</code>. Providing your own version of a method this way is called overriding. Each <code>label()</code> call still receives the current object as <code>self</code>.</p>
+<p>Avoid making a new class for every heading in a spreadsheet. If only the title changes, pass it in as data. A specialized class is more useful if it needs its own lasting rule. Nothing in this code opens or changes <code>charges.csv</code>. Compare both output lines before deciding which label belongs in your report.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>The report forgets its title</h3><p>Save <code>self.title = title</code> during setup so methods can read it later.</p><h3>A method gets too many arguments</h3><p>Use <code>report.summary()</code> rather than passing the report again.</p><h3>Another object gets the same review item</h3><p>Create the list in <code>__init__</code> so each review gets its own copy.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. Which line saves a new instance&#x27;s file name?</h3><div class="choices"><button type="button"><code>filename = filename</code></button><button type="button"><code>self.filename = filename</code></button><button type="button"><code>return filename</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Look for an attribute on <code>self</code>.</template><template class="why">The value belongs to the current object.</template><noscript><details><summary>Show the answer</summary><p><code>self.filename = filename</code>. The value belongs to the current object.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. In <code>report.summary()</code>, what does <code>self</code> refer to?</h3><div class="choices"><button type="button"><code>report</code></button><button type="button"><code>Report</code></button><button type="button">The row count</button></div><p class="fb" role="status"></p><template class="hint">Hint: Look before the dot.</template><template class="why">Python passes the current report.</template><noscript><details><summary>Show the answer</summary><p><code>report</code>. Python passes the current report.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. Where should you create an independent empty list for each report?</h3><div class="choices"><button type="button">Above the class</button><button type="button">Directly under <code>class</code></button><button type="button">In <code>__init__</code> on <code>self</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: It must be created once per instance.</template><template class="why">Setup creates a separate list each time.</template><noscript><details><summary>Show the answer</summary><p>In <code>__init__</code> on <code>self</code>. Setup creates a separate list each time.</p></details></noscript></section>
+<section class="q"><h3>4. Create a <code>Report</code> class that stores a file name. Add an <code>export()</code> method that returns <code>Ready to export: </code> followed by the file name. Create a report for <code>expenses.csv</code> and print the message. The method should not create a file.</h3><details><summary>Show a hint</summary><p>Store the file name on <code>self</code> and return text.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, filename):
+        self.filename = filename
+
+    <span class="k">def</span> export(self):
+        <span class="k">return</span> <span class="s">f&quot;Ready to export: {self.filename}&quot;</span>
+
+sheet = Report(<span class="s">&quot;expenses.csv&quot;</span>)
+print(sheet.export())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Ready to export: expenses.csv</pre></div></div><p>The result is a message, not a file.</p></details></section>
+<section class="q"><h3>5. Make two reviews. Add Review tax to the first only. Print the item count of the second.</h3><details><summary>Show a hint</summary><p>Create a list each time <code>Review()</code> runs.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> Review:
+    <span class="k">def</span> __init__(self):
+        self.items = []
+
+    <span class="k">def</span> add(self, item):
+        self.items.append(item)
+
+first = Review()
+second = Review()
+first.add(<span class="s">&quot;Review tax&quot;</span>)
+print(len(second.items))</code></pre><div class="out"><b>Output</b><pre tabindex="0">0</pre></div></div><p>The second review still has zero items.</p></details></section>
+<section class="q"><h3>6. Make <code>DraftNotice</code> a subclass of <code>Notice</code> that overrides <code>label()</code> to put <code>Draft: </code> before the title. Print the label for a draft notice titled <code>Afternoon handoff</code>.</h3><details><summary>Show a hint</summary><p>Override <code>label()</code> and reuse the parent&#x27;s setup.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> Notice:
+    <span class="k">def</span> __init__(self, title):
+        self.title = title
+
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> self.title
+
+<span class="k">class</span> DraftNotice(Notice):
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> <span class="s">f&quot;Draft: {self.title}&quot;</span>
+
+print(DraftNotice(<span class="s">&quot;Afternoon handoff&quot;</span>).label())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Draft: Afternoon handoff</pre></div></div><p>The draft uses the inherited title and its own label rule.</p></details></section>
+<h2>Use it at work</h2><p>When reports need the same fields and repeated actions, give them a common class. Compare two instances to check that editing one list leaves the other untouched.</p>
+<h2>Check yourself</h2><ul><li>I can tell a class from an instance.</li><li>I can use <code>self</code> to read or assign attributes.</li><li>I can explain which method an instance calls when a subclass overrides it.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/classes.html" rel="noopener" target="_blank">9. Classes</a></li><li><a href="https://docs.python.org/3/reference/datamodel.html#object.__init__" rel="noopener" target="_blank">3. Data model: object.__init__</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="decorators-for-work-routines.html" rel="prev">← Chapter 11: Wrap work routines with decorators</a><a href="python-vscode-venv-setup.html" rel="next">Chapter 13: Set Up Your Python Workspace →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python variables and types: convert text to numbers</title>
+<meta name="description" content="Keep the zeros in an order ID, turn text into a count, and use Python to work out how many boxes you can fill and how many items remain.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/variables-and-types.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/variables-and-types.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/variables-and-types.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/variables-and-types.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python variables and types: convert text to numbers">
+<meta property="og:description" content="Keep the zeros in an order ID, turn text into a count, and use Python to work out how many boxes you can fill and how many items remain.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/variables-and-types.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python variables and types: convert text to numbers", "description": "Keep the zeros in an order ID, turn text into a count, and use Python to work out how many boxes you can fill and how many items remain.", "url": "https://python-coach-api.vercel.app/en/lessons/variables-and-types.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/variables-and-types.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 3</p><h1>Variables, types, and expressions</h1>
+<div class="goal"><strong>By the end</strong><p>Build a packing slip that preserves the order ID and separates full boxes from loose items.</p></div>
+<p>Imagine a board with a card for each number. Two arrows can point to the same card. Moving the arrow labeled ready leaves the arrow labeled ordered in place.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Show the item count</a></li><li><a href="#s2">Keep the original order count</a></li><li><a href="#s3">Find out what kind of value you have</a></li><li><a href="#s4">Convert the counts before adding them</a></li><li><a href="#s5">Count full boxes and loose mugs</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Show the item count</h2><p>Order 0027 calls for 27 mugs. Those two numbers look alike on your screen. But the label printer needs all four digits of the order ID, while the packing team needs a number it can divide. Start with the count. Run each example on its own.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>items = 27
+print(items)</code></pre><div class="out"><b>Output</b><pre tabindex="0">27</pre></div></div>
+<p>The first line gives a value a name. Python reads the right side of <code>=</code> first, then makes the name on the left refer to that value. This step is called assignment. The name <code>items</code> is a variable. You can use it anywhere you need the count. Saving a value in a script does not display it. The second line uses <code>print()</code> to show you what the name refers to.</p>
+<h2 id="s2">Keep the original order count</h2><p>Two mugs have chipped handles. You need the original count for the invoice and a smaller count for the driver. Before you run this code, predict whether the last line shows the same number twice.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>ordered = 27
+ready = ordered
+ready = ready - 2
+print(ordered, ready)</code></pre><div class="out"><b>Output</b><pre tabindex="0">27 25</pre></div></div>
+<p>At first, both names refer to the same number. On the third line, Python finds the current value of <code>ready</code>, subtracts two, and assigns the result to <code>ready</code>. It does not change the number 27 or move the other arrow. The comma tells <code>print()</code> to display two values. By default, it puts a space between them.</p>
+<p>Choose names that tell your team what to measure. Does <code>b</code> mean boxes or mugs per box? Try <code>box_size</code> instead. Start with a letter or an underscore. You can add digits after that. Avoid spaces and hyphens. Python reserves some words, such as <code>for</code>, for its own use. Capital letters matter: <code>Items</code> and <code>items</code> are different names.</p>
+<h2 id="s3">Find out what kind of value you have</h2><p>Python treats each piece of data as an object. Its type tells Python what it can do with that object. Naming a variable <code>order_id</code> does not make the value text. Put quotes around the digits to make a string, a sequence of characters that keeps the zeros at the front.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Type and purpose</th></tr></thead><tbody><tr><td>Order ID</td><td><code>&quot;0027&quot;</code></td><td><code>str</code> stores text.</td></tr><tr><td>Mugs</td><td><code>27</code></td><td><code>int</code> stores an integer, a whole number.</td></tr><tr><td>Weight in kilograms</td><td><code>4.5</code></td><td><code>float</code> stores a number that can have a fractional part.</td></tr><tr><td>Checked</td><td><code>False</code></td><td><code>bool</code> stores a Boolean value: <code>True</code> or <code>False</code>.</td></tr><tr><td>Delivery time</td><td><code>None</code></td><td><code>NoneType</code> has one value, <code>None</code>. We use it for missing data.</td></tr></tbody></table></div>
+<p>An unknown delivery time is different from a wait of zero minutes. Here <code>None</code> is the value, not the type name. Use <code>type()</code> to find the type of each value. The part after the dot, <code>__name__</code>, gives you its short name.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>order_id = <span class="s">&quot;0027&quot;</span>
+items = 27
+weight = 4.5
+checked = <span class="k">False</span>
+delivery_time = <span class="k">None</span>
+print(type(order_id).__name__, type(items).__name__)
+print(type(weight).__name__, type(checked).__name__)
+print(type(delivery_time).__name__)</code></pre><div class="out"><b>Output</b><pre tabindex="0">str int
+float bool
+NoneType</pre></div></div>
+<h2 id="s4">Convert the counts before adding them</h2><p>The warehouse sends two counts as text. The plus sign joins strings end to end but adds integers. Look at the first result below. Would you want the shipping label to say you packed that many mugs?</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>first = <span class="s">&quot;20&quot;</span>
+second = <span class="s">&quot;7&quot;</span>
+print(first + second)
+items = int(first) + int(second)
+print(items)
+print(<span class="s">&quot;Total: &quot;</span> + str(items) + <span class="s">&quot; mugs&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">207
+27
+Total: 27 mugs</pre></div></div>
+<p>Use <code>int()</code> on each count before you add them. To build the label, <code>str(items)</code> gives you a text version of the total. It does not change <code>items</code>. Watch the difference between <code>int(4.5)</code> and <code>int(&quot;4.5&quot;)</code>. The first drops the fraction and returns <code>4</code>. The second raises <code>ValueError</code>, a notice that the text does not represent an integer. To read the weight, use <code>float()</code> instead.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>weight_text = <span class="s">&quot;4.5&quot;</span>
+weight = float(weight_text)
+print(weight + 0.5)</code></pre><div class="out"><b>Output</b><pre tabindex="0">5.0</pre></div></div>
+<div class="box"><strong class="label">Note</strong><p>Many decimal values have only approximate representations as floats. If your invoice uses whole dollars, you can count those dollars with integers. For amounts that include cents, you can keep the total in whole cents.</p></div>
+<h2 id="s5">Count full boxes and loose mugs</h2><p>The driver has space for three boxes. Each box holds eight mugs. Can all 25 mugs go in this load? An expression is a piece of code that gives you a value. Try three expressions with the same two numbers.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>ready = 25
+box_size = 8
+print(ready / box_size)
+print(ready // box_size)
+print(ready % box_size)</code></pre><div class="out"><b>Output</b><pre tabindex="0">3.125
+3
+1</pre></div></div>
+<p>Division with <code>/</code> tells you how many boxes the mugs take up in theory. Floor division with <code>//</code> rounds the result down to give you three full boxes. The remainder operator <code>%</code> counts what is left. Check by multiplying with <code>*</code>: <code>3 * 8 + 1</code> gives 25. You need a fourth box for the last mug, so the driver needs more space.</p>
+<p>Python handles multiplication and division before addition and subtraction. Use parentheses in <code>(27 - 2) // 8</code> to subtract the damaged mugs first. Two stars mean a power. For a square label with sides of six inches, <code>6 ** 2</code> gives an area of 36 square inches.</p>
+<div class="box"><strong class="label">Note</strong><p>Rounding down differs from dropping a fraction. On a number line, <code>-5 // 2</code> goes down to <code>-3</code>, while <code>int(-2.5)</code> goes toward zero to <code>-2</code>. For packing, check that the count is not negative and the box size is positive.</p></div>
+<h2 id="mistakes">Common mistakes</h2><h3>The label loses two zeros</h3><p>Once you convert <code>&quot;0027&quot;</code> to an integer, Python has no record of the original width. Converting back gives <code>&quot;27&quot;</code>. Keep the ID as text.</p><h3>Adding one raises <code>TypeError</code></h3><p><code>&quot;27&quot; + 1</code> mixes types that do not work together here. For arithmetic, use <code>int(&quot;27&quot;) + 1</code>. For a label, try <code>print(&quot;Mugs:&quot;, 27)</code>.</p><h3>The count includes a decimal point</h3><p><code>int(&quot;4.5&quot;)</code> fails. If this is a weight, try <code>float(&quot;4.5&quot;)</code>. If it counts mugs, check the entry instead of throwing away the fraction.</p><h3>A box holds zero mugs</h3><p>All three division operations raise <code>ZeroDivisionError</code> with a divisor of zero. Find the real box size before you try again.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. Which assignment keeps all four digits of order 0085?</h3><div class="choices"><button type="button"><code>order_id = 85</code></button><button type="button"><code>order_id = &quot;0085&quot;</code></button><button type="button"><code>order_id = int(&quot;0085&quot;)</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Does the ID need arithmetic?</template><template class="why">Both integer versions lose the leading zeros.</template><noscript><details><summary>Show the answer</summary><p><code>order_id = &quot;0085&quot;</code>. Both integer versions lose the leading zeros.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Which variable name can you use?</h3><div class="choices"><button type="button"><code>box_2</code></button><button type="button"><code>2box</code></button><button type="button"><code>box-2</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Look at the first character and the punctuation.</template><template class="why">A digit cannot come first. A hyphen means subtraction.</template><noscript><details><summary>Show the answer</summary><p><code>box_2</code>. A digit cannot come first. A hyphen means subtraction.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. Run <code>paid = 12</code>, <code>saved = paid</code>, then <code>paid = paid + 3</code>. What does <code>saved</code> refer to?</h3><div class="choices"><button type="button">15</button><button type="button">3</button><button type="button">12</button></div><p class="fb" role="status"></p><template class="hint">Hint: Which name appears on the left in the last step?</template><template class="why">Only <code>paid</code> moves to 15.</template><noscript><details><summary>Show the answer</summary><p>12. Only <code>paid</code> moves to 15.</p></details></noscript></section>
+<section class="q"><h3>4. Store the task <code>&quot;Count mugs&quot;</code>, a count of 9, and a completion flag of <code>False</code>. Print their three type names on one line.</h3><details><summary>Show a hint</summary><p>Use <code>type(value).__name__</code> for each value.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>task = <span class="s">&quot;Count mugs&quot;</span>
+items = 9
+finished = <span class="k">False</span>
+print(type(task).__name__, type(items).__name__, type(finished).__name__)</code></pre><div class="out"><b>Output</b><pre tabindex="0">str int bool</pre></div></div><p>The last value is a Boolean. Writing <code>&quot;False&quot;</code> would make it text.</p></details></section>
+<section class="q"><h3>5. Two warehouses report <code>&quot;18&quot;</code> and <code>&quot;6&quot;</code>. Add them and print <code>Ready:24</code> without spaces.</h3><details><summary>Show a hint</summary><p>Convert both counts before adding. Convert the sum back for the label.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>east = <span class="s">&quot;18&quot;</span>
+west = <span class="s">&quot;6&quot;</span>
+total = int(east) + int(west)
+print(<span class="s">&quot;Ready:&quot;</span> + str(total))</code></pre><div class="out"><b>Output</b><pre tabindex="0">Ready:24</pre></div></div><p>Joining the strings first would give 186.</p></details></section>
+<section class="q"><h3>6. Order <code>&quot;0051&quot;</code> lists <code>&quot;51&quot;</code> mugs. Three break. Each box holds seven. Print the ID, full boxes, and loose mugs with one space between values.</h3><details><summary>Show a hint</summary><p>Convert only the count. Subtract before you divide.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>order_id = <span class="s">&quot;0051&quot;</span>
+ordered = <span class="s">&quot;51&quot;</span>
+ready = int(ordered) - 3
+box_size = 7
+print(order_id, ready // box_size, ready % box_size)</code></pre><div class="out"><b>Output</b><pre tabindex="0">0051 6 6</pre></div></div><p>Six boxes hold 42 of the 48 good mugs, leaving six loose.</p></details></section>
+<h2>Use it at work</h2><p>Keep the original order count on the packing slip. Add the quantity ready to ship, the number of full boxes, and the loose count. Your team can check the math before the driver arrives.</p>
+<h2>Check yourself</h2><ul><li>I can explain why changing one name leaves the other count alone.</li><li>I can use <code>type()</code> to tell text from an integer.</li><li>I can keep the order ID intact and check the packing totals.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/reference/datamodel.html" rel="noopener" target="_blank">3. Data model</a></li><li><a href="https://docs.python.org/3/reference/lexical_analysis.html" rel="noopener" target="_blank">2. Lexical analysis</a></li><li><a href="https://docs.python.org/3/library/functions.html" rel="noopener" target="_blank">Built-in functions</a></li><li><a href="https://docs.python.org/3/library/stdtypes.html" rel="noopener" target="_blank">Built-in Types</a></li><li><a href="https://docs.python.org/3/reference/simple_stmts.html" rel="noopener" target="_blank">7. Simple statements</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="from-procedure-to-python.html" rel="prev">← Chapter 2: Turn a work routine into a Python program</a><a href="input-print-and-string-cleanup.html" rel="next">Chapter 4: Read input and clean up text →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

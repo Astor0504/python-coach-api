@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Modules: How to Import and Reuse Functions</title>
+<meta name="description" content="Learn how Python imports work, use math, date, and sampling tools from the standard library, and share one report function across two scripts.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/python-modules.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/python-modules.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/python-modules.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/python-modules.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Modules: How to Import and Reuse Functions">
+<meta property="og:description" content="Learn how Python imports work, use math, date, and sampling tools from the standard library, and share one report function across two scripts.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/python-modules.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python Modules: How to Import and Reuse Functions", "description": "Learn how Python imports work, use math, date, and sampling tools from the standard library, and share one report function across two scripts.", "url": "https://python-coach-api.vercel.app/en/lessons/python-modules.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/python-modules.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 14</p><h1>Reuse Code with Python Modules</h1>
+<div class="goal"><strong>By the end</strong><p>Choose an import style and place a shared report function in its own module.</p></div>
+<p>A module is a labeled toolbox. You can keep the label when you reach for a tool, or put a particular tool on your desk and call it by name.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Round up when packing documents</a></li><li><a href="#s2">Choose a name that shows where a function comes from</a></li><li><a href="#s3">Check a sample without choosing the expected result</a></li><li><a href="#s4">Put a shared function in its own file</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Round up when packing documents</h2><p>A module groups reusable Python definitions. Most modules you write are files ending in <code>.py</code>. Python also comes with modules you can use without installing extra packages. Together they form part of its standard library. For a first example, imagine that the mailroom packs 25 copies and each box holds ten. Dividing gives 2.5, but a half-filled box still counts as a box. The math module gives you a function for this case.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> math
+copies = 25
+capacity = 10
+print(math.ceil(copies / capacity))</code></pre><div class="out"><b>Output</b><pre tabindex="0">3</pre></div></div>
+<p>The line <code>import math</code> makes the module available under the name <code>math</code>. In <code>math.ceil</code>, the dot says to find <code>ceil</code> inside that module. The function returns the smallest integer at least as large as the number you pass in. Try changing <code>copies</code> to 20. You should get two, because there is no remainder. Using <code>int()</code> on 2.5 drops the fraction and would count one box too few. You can verify this result by counting boxes on paper first. The function handles the rounding, while the rest of the script can record what each box holds.</p>
+<h2 id="s2">Choose a name that shows where a function comes from</h2><p>Keeping the prefix <code>math.</code> helps a person reading the script tell which module provides the function. When you use one particular function many times, another option is to import that name directly. Then you write <code>ceil()</code> instead of <code>math.ceil()</code>. The next example shows this style for labels. It works on its own because it imports the function again.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> math <span class="k">import</span> ceil
+labels = 41
+per_sheet = 20
+pages = ceil(labels / per_sheet)
+print(<span class="s">f&quot;Need {pages} label sheets&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Need 3 label sheets</pre></div></div>
+<p>If a module name is long or it conflicts with another name in your script, <code>as</code> gives it a local name. In the next block, <code>dates</code> is the alias for <code>datetime</code>. It does not rename the library for anyone else. You still use the dot to access the <code>date</code> object provided by the module.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> datetime <span class="k">as</span> dates
+run_date = dates.date(2027, 1, 6)
+print(<span class="s">f&quot;schedule_{run_date.isoformat()}.csv&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">schedule_2027-01-06.csv</pre></div></div>
+<p>The resulting string uses the standard year-month-day order so file names sort by year first. The code uses January 6, 2027 as a known date and formats it with <code>isoformat()</code>. It does not ask the computer for the current date or create a file. If you switch to <code>dates.date.today()</code> later, expect the printed file name to vary from day to day.</p>
+<h2 id="s3">Check a sample without choosing the expected result</h2><p>A reviewer can sample one field from a checklist with <code>random.choice()</code>. It picks from a nonempty sequence such as a list. If you run the code twice, the selected fields may match or differ. For this practice, you want to know that the selection is valid, not which particular field appears. The test uses <code>in</code> to check membership and prints the result.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> random
+tasks = [<span class="s">&quot;Title&quot;</span>, <span class="s">&quot;Date&quot;</span>, <span class="s">&quot;Total&quot;</span>]
+selected = random.choice(tasks)
+print(selected <span class="k">in</span> tasks)</code></pre><div class="out"><b>Output</b><pre tabindex="0">True</pre></div></div>
+<p>When you need reproducible test data, a separate <code>random.Random</code> instance can start from a fixed seed, which is a starting value for the generated sequence. Here the membership check avoids depending on the exact sequence. Do not use this module for passwords, login codes, or other security secrets. The goal of this example is to vary a routine check, not to protect a secret.</p>
+<h2 id="s4">Put a shared function in its own file</h2><p>The warehouse and support teams need status lines with the same format. If both copy a function, someone has to remember to update two versions later. Save the first block as <code>handoff_tools.py</code> and the second as <code>show_notes.py</code> in the same folder. Use the exact names so the import can find the file. These blocks are shown separately because each file has a different job.</p>
+<div class="code"><header><span>Python (run this on your computer)</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> review_note(team, checked):
+    <span class="k">return</span> <span class="s">f&quot;{team}: checked {checked} rows&quot;</span></code></pre></div>
+<div class="code"><header><span>Python (run this on your computer)</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> handoff_tools <span class="k">import</span> review_note
+
+print(review_note(<span class="s">&quot;Warehouse&quot;</span>, 18))
+print(review_note(<span class="s">&quot;Support&quot;</span>, 7))</code></pre></div>
+<p>Run <code>show_notes.py</code> from that folder. It prints <code>Warehouse: checked 18 rows</code> and <code>Support: checked 7 rows</code>. Notice that <code>import</code> does not include <code>.py</code>. Top-level statements, which sit outside a function, run on the first import in a typical session. Leave report writes or notifications out of that area. The next block shows a guard that only prints a label when you run the file directly. Python sets <code>__name__</code> to <code>&quot;__main__&quot;</code> when you run a file itself, and to the module name when another file imports it, so the line under the <code>if</code> is skipped on import.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> handoff_label():
+    <span class="k">return</span> <span class="s">&quot;Afternoon handoff&quot;</span>
+
+<span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:
+    print(handoff_label())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Afternoon handoff</pre></div></div>
+<p>Avoid giving a new file the name of a standard module, such as <code>random.py</code>. Python may find the local file first, which means that the import can pick up the wrong code. Choose a distinctive name that describes its role. Before sharing, move both practice files into a new test folder and confirm that the main script still runs.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>An import sends a message or changes a file</h3><p>Define tools in a shared module. Put the action in a function and call it only when the main script needs it.</p><h3><code>math</code> is not defined</h3><p>After <code>from math import ceil</code>, call <code>ceil()</code>. To call <code>math.ceil()</code>, bind the module with <code>import math</code>.</p><h3>An import picks up the wrong file</h3><p>Rename your file if it shares a name with a standard module. Keep custom helper files beside the script that needs them.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. How many groups do 14 sheets need if each group holds four?</h3><div class="choices"><button type="button">3</button><button type="button">4</button><button type="button">14</button></div><p class="fb" role="status"></p><template class="hint">Hint: A group can contain fewer than four sheets.</template><template class="why">Round 3.5 up to four groups.</template><noscript><details><summary>Show the answer</summary><p>4. Round 3.5 up to four groups.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Which name works after <code>import datetime as dates</code>?</h3><div class="choices"><button type="button"><code>dates.date</code></button><button type="button"><code>datetime.date</code></button><button type="button"><code>date.date</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Look at the name after <code>as</code>.</template><template class="why">The statement binds the module to <code>dates</code> in this script.</template><noscript><details><summary>Show the answer</summary><p><code>dates.date</code>. The statement binds the module to <code>dates</code> in this script.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. Which action belongs at the top level of a shared helper module?</h3><div class="choices"><button type="button">Overwrite the current report on import</button><button type="button">Notify every reviewer on import</button><button type="button">Define a function that returns a status line</button></div><p class="fb" role="status"></p><template class="hint">Hint: People may import the file without running your report.</template><template class="why">A function definition does not run the function body.</template><noscript><details><summary>Show the answer</summary><p>Define a function that returns a status line. A function definition does not run the function body.</p></details></noscript></section>
+<section class="q"><h3>4. Print the number of eight-label pages required for 39 labels.</h3><details><summary>Show a hint</summary><p>Use <code>math.ceil()</code> after dividing.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> math
+print(math.ceil(39 / 8))</code></pre><div class="out"><b>Output</b><pre tabindex="0">5</pre></div></div><p>There are seven labels left after four pages.</p></details></section>
+<section class="q"><h3>5. Use <code>date</code> to print <code>staff_2027-02-03.csv</code> for February 3, 2027.</h3><details><summary>Show a hint</summary><p>Use <code>isoformat()</code> to create the date part.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> datetime <span class="k">import</span> date
+day = date(2027, 2, 3)
+print(<span class="s">f&quot;staff_{day.isoformat()}.csv&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">staff_2027-02-03.csv</pre></div></div><p>Formatting a known date does not create a file.</p></details></section>
+<section class="q"><h3>6. Choose one of two fields and show that it belongs to the list.</h3><details><summary>Show a hint</summary><p>Check the result with <code>in</code>.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> random <span class="k">import</span> choice
+fields = [<span class="s">&quot;Amount&quot;</span>, <span class="s">&quot;Currency&quot;</span>]
+print(choice(fields) <span class="k">in</span> fields)</code></pre><div class="out"><b>Output</b><pre tabindex="0">True</pre></div></div><p>Membership matters even when the selected field changes.</p></details></section>
+<h2>Use it at work</h2><p>Put shared number formatting for daily summaries in one helper file. Have two team scripts call it with invented inputs. When you change the format later, check both scripts with the same samples before using real reports.</p>
+<h2>Check yourself</h2><ul><li>I can choose between importing a module and importing a name.</li><li>I can use a stable local alias.</li><li>I can share a helper without running the main workflow on import.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/modules.html" rel="noopener" target="_blank">Python modules tutorial</a></li><li><a href="https://docs.python.org/3/library/math.html" rel="noopener" target="_blank">Python math module</a></li><li><a href="https://docs.python.org/3/library/datetime.html" rel="noopener" target="_blank">Python datetime module</a></li><li><a href="https://docs.python.org/3/library/random.html" rel="noopener" target="_blank">Python random module</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="python-vscode-venv-setup.html" rel="prev">← Chapter 13: Set Up Your Python Workspace</a><a href="errors-and-tests.html" rel="next">Chapter 15: Handle Errors and Test Your Code →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

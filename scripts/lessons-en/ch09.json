@@ -1,0 +1,196 @@
+{
+  "id": 8,
+  "title": "Draw a floor plan with Turtle",
+  "slug": "turtle-graphics",
+  "seo_title": "Python Turtle graphics: draw shapes with simple loops",
+  "description": "Draw a sketch of a receiving area with Python Turtle. Move and turn the pen, repeat a shape with a loop, and mark a second spot without a line between them.",
+  "goal": "Sketch a receiving station by moving a pen in a window and lifting it between separate shapes.",
+  "analogy": "Imagine a marker on a rolling stand. Tell it how far to roll, which way to face, and when to lift the marker off the paper.",
+  "sections": [
+    {
+      "h": "Start with one test line",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "At work, you might sketch a receiving station to show where deliveries go. Make that sketch with Python, without using real dimensions. First tell Python to load a module, a collection of tools you can use in your own code. The line `import turtle` loads the drawing tools. The call `turtle.Turtle()` makes a pen you can move. Store that pen as `pen`. Every later line that starts with `pen.` controls the same pen."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "Turtle needs a desktop display and a Python installation with Tk support.",
+          "code": "import turtle\npen = turtle.Turtle()\npen.forward(70)\nturtle.done()"
+        },
+        {
+          "type": "p",
+          "text": "Run the full example in desktop Python with Tk, the software that opens the drawing window. The pen starts at the center of the window and faces right. You should see a line from the center toward the right. `turtle.done()` lets the window keep responding until you close it. Nothing prints in your terminal, the window where you type commands."
+        },
+        {
+          "type": "note",
+          "text": "A code runner embedded in a web page may not have access to a drawing window. If you have no display or no Tk support, try the text examples first. Turtle comes with Python, but your Python installation still needs working Tk."
+        }
+      ]
+    },
+    {
+      "h": "Tell the pen how far to move and turn",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Two commands can use the same number for different jobs. A number in `forward()` tells the pen how far to move. A number in `left()` tells it how many degrees to turn. A full turn is 360 degrees. One quarter of a turn is 90 degrees. Before you run the code, trace the route on paper."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "Turtle moves the pen in a desktop window.",
+          "code": "import turtle\npen = turtle.Turtle()\npen.forward(80)\npen.left(90)\npen.forward(50)\npen.backward(20)\nturtle.done()"
+        },
+        {
+          "type": "p",
+          "text": "The pen first goes right, then turns left to face up. It goes up for 50 drawing units and backs down the same line for 20. A pen that moves backward still faces the same way. Try replacing `backward(20)` with `right(90)`. The second command turns the pen but draws no line by itself."
+        }
+      ]
+    },
+    {
+      "h": "Repeat the same move to draw a box",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Draw the outline of a cart zone. A loop repeats a set of instructions. Use `range(4)` to repeat a line and a right turn four times. The name `_` receives a number on each pass through the loop, but we do not use it. Notice that both the move and the turn sit inside the loop, with four spaces at the start of each line."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "This drawing needs a desktop window.",
+          "code": "import turtle\npen = turtle.Turtle()\nfor _ in range(4):\n    pen.forward(58)\n    pen.right(90)\nturtle.done()"
+        },
+        {
+          "type": "p",
+          "text": "Think about the last turn, after the fourth line. You are already back where you started, but the turn points the pen in its original direction. To draw six equal sides, turn by one sixth of a full turn after each move. This is the outside angle, the amount the pen changes direction, not the angle measured inside the shape."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "sides = 6\nturn = 360 / sides\nheading = 0\nfor _ in range(sides):\n    heading = (heading - turn) % 360\n    print(int(heading))",
+          "expect": "300\n240\n180\n120\n60\n0"
+        },
+        {
+          "type": "p",
+          "text": "The text example starts with a direction of 0, which points right. Subtracting 60 turns right. The `% 360` part keeps the direction in the range from 0 to less than 360 degrees. The first result, 300, describes the same direction as a turn of 60 degrees to the right from zero. After six turns, the direction is 0 again."
+        }
+      ]
+    },
+    {
+      "h": "Lift the pen before moving to the next mark",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "To mark a second station, move the pen without leaving a line. Give `goto()` two coordinates, a horizontal and a vertical position measured from the center. A positive first number goes right. A negative second number goes down. Lift the pen with `penup()` before calling `goto()` and lower it with `pendown()` afterward."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "Review this result in a desktop drawing window.",
+          "code": "import turtle\npen = turtle.Turtle()\nfor _ in range(4):\n    pen.forward(52)\n    pen.right(90)\n\npen.penup()\npen.goto(100, -35)\npen.pendown()\npen.circle(18)\nturtle.done()"
+        },
+        {
+          "type": "p",
+          "text": "The circle starts at the current pen position. That position sits on the edge of the circle, not at its center. A positive radius draws to the left of the direction the pen faces. For your first sketch, check that the box and the circle are separate. If you need an exact layout later, begin by writing down which positions mean the center and which mean the edge."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "The window disappears",
+      "text": "Place `turtle.done()` at the end. If Python reports that it cannot open a window, check Tk and your desktop setup."
+    },
+    {
+      "title": "A diagonal line joins the shapes",
+      "text": "Lift the pen before you move. Lower it after you reach the new position."
+    },
+    {
+      "title": "The six sides overlap",
+      "text": "Turn by 60 degrees, not the inside angle of 120 degrees."
+    },
+    {
+      "title": "Python imports the wrong module",
+      "text": "Do not name your file `turtle.py`. Choose a name such as `receiving_map.py`."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "A pen faces right. What does `left(90)` do?",
+      "hint": "The command turns but does not move the pen.",
+      "why": "It now faces up.",
+      "choices": [
+        "Faces down",
+        "Faces up",
+        "Moves right"
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "choice",
+      "q": "What outside angle gives six equal turns in one full turn?",
+      "hint": "Divide 360 by six.",
+      "why": "Six turns of 60 degrees add to 360.",
+      "choices": [
+        "60 degrees",
+        "90 degrees",
+        "120 degrees"
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "How do you move to a new position without a mark?",
+      "hint": "Lift the pen before you travel.",
+      "why": "`penup()` keeps the pen off the drawing until you lower it.",
+      "choices": [
+        "Move, lift, lower",
+        "Lower, move, lift",
+        "Lift, move, lower"
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "code",
+      "q": "Show the number of degrees to turn for five equal sides, as a whole number (72, not 72.0).",
+      "hint": "Divide the full turn by the number of sides.",
+      "why": "Five turns of 72 degrees make one full turn.",
+      "run": true,
+      "code": "sides = 5\nprint(360 // sides)",
+      "expect": "72"
+    },
+    {
+      "kind": "code",
+      "q": "Start at `0, 0`. Move right 60, up 40, then down 10. Print the two final coordinates.",
+      "hint": "Keep a number for each axis.",
+      "why": "The last two movements affect only the vertical coordinate.",
+      "run": true,
+      "code": "x = 0\ny = 0\nx += 60\ny += 40\ny -= 10\nprint(x, y)",
+      "expect": "60 30"
+    }
+  ],
+  "workplace": "Use rough shapes to discuss a layout at a shift meeting. Label it as a sketch, not a floor plan to scale.",
+  "checklist": [
+    "I can tell a move from a turn.",
+    "I can make a loop that draws equal sides.",
+    "I can move a lifted pen without drawing."
+  ],
+  "sources": [
+    {
+      "title": "Turtle graphics",
+      "url": "https://docs.python.org/3/library/turtle.html"
+    },
+    {
+      "title": "More control flow tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    }
+  ]
+}

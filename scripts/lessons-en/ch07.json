@@ -1,0 +1,222 @@
+{
+  "id": 6,
+  "slug": "mutable-and-immutable-objects",
+  "title": "Share or copy a Python object",
+  "seo_title": "Python assignment, identity, and shallow or deep copies",
+  "description": "Find out why changes to a draft list also show up in the original. Check object identity and choose a copy that keeps your preview separate.",
+  "goal": "Make a report preview without changing the approved version.",
+  "analogy": "Two labels can point to one tray. Changing the tray affects everyone who uses it, but moving one label does not move the other.",
+  "sections": [
+    {
+      "h": "See where two names point",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You are preparing a preview of the files in a report. You want to add a test file to the preview but leave the approved list alone. Before you run this code, predict which files you will see in the original. The examples here only print values. They do not open or change any files on your computer."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "original = ['shift_summary.csv']\ndraft = original\ndraft.append('test.csv')\nprint(original)",
+          "expect": "['shift_summary.csv', 'test.csv']"
+        },
+        {
+          "type": "p",
+          "text": "A name refers to an object, such as a list. Assignment with `=` does not copy the object. Here both names refer to the same list. Calling `append()` changes that list in place, which means it changes the object without making a replacement. You can see that change through either name. Lists, dictionaries, and sets are mutable, which means their contents can change in place."
+        },
+        {
+          "type": "p",
+          "text": "Now replace the append line with `draft = ['test.csv']`. This assignment makes `draft` refer to a different list. It does not change the object that `original` still refers to. By contrast, `draft[0] = 'test.csv'` updates a position in the current list. Check what is on the left of `=` to see whether you are naming an object or changing an item inside it."
+        }
+      ]
+    },
+    {
+      "h": "Give an immutable value a new name",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Strings are immutable. You cannot change the letters inside the original string object. You can create another string from it, and you can change which string a name refers to. Compare the labels in this example."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "label = 'North'\npreview = label\npreview = preview + ' Office'\nprint(label)\nprint(preview)",
+          "expect": "North\nNorth Office"
+        },
+        {
+          "type": "p",
+          "text": "The expression to the right of `=` makes a string that includes the extra text. The assignment then changes where `preview` points. `label` still points to the old value. The same idea applies to `total = total + 1`: Python makes a new integer value available and assigns it to `total`. A tuple is also immutable, though a list inside a tuple can still change."
+        }
+      ]
+    },
+    {
+      "h": "Compare values and identity",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The names of two files can have equal text even if the list that holds one name is not the list that holds the other. `==` checks equality. For lists, it compares the items in order. `is` checks identity, which means whether both expressions point to the exact same object."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "listed = ['Review']\nalias = listed\nseparate = ['Review']\nprint(listed == separate)\nprint(listed is separate)\nprint(id(listed) == id(alias))",
+          "expect": "True\nFalse\nTrue"
+        },
+        {
+          "type": "p",
+          "text": "`id()` gives an integer that identifies a live object within a run. The integer is not an invoice number or a stable key for your spreadsheet. This example compares identity values instead of printing a number that may differ on another run. Use `==` for text and numbers. Python may reuse an object for some equal values, so `is` is not a test you should depend on for equal text."
+        }
+      ]
+    },
+    {
+      "h": "Copy the layers you need to edit",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "For a flat list of strings, use `copy()` to make a new list. This is a shallow copy because only the outer list is new. Its entries still point to the same strings, but that is fine because strings cannot change in place."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "original = ['schedule.xlsx']\npreview = original.copy()\npreview.append('backup.xlsx')\nprint(original)\nprint(preview)",
+          "expect": "['schedule.xlsx']\n['schedule.xlsx', 'backup.xlsx']"
+        },
+        {
+          "type": "p",
+          "text": "A dictionary can hold a list as one of its values. A shallow copy of that dictionary still shares the inner list. For plain nested collections like the one below, `deepcopy()` can also copy inner containers. The `import` line makes that tool available from Python's standard library, the collection of tools that ships with Python."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from copy import deepcopy\noriginal = {'tasks': ['Review']}\nshallow = original.copy()\ndeep = deepcopy(original)\nshallow['tasks'].append('Stage')\ndeep['tasks'].append('Trial')\nprint(original['tasks'])\nprint(deep['tasks'])",
+          "expect": "['Review', 'Stage']\n['Review', 'Trial']"
+        },
+        {
+          "type": "p",
+          "text": "To change only an outer field such as a folder name, a shallow copy can be enough. If you need to edit one shared inner list, you can copy that list alone. Choose which data must be separate before you choose the tool."
+        }
+      ]
+    },
+    {
+      "h": "Follow the name inside a function",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A function is a piece of code you can call to do a task. When you give it a list, its parameter is a local name that refers to the same list. The function can append to the shared list, and the caller sees the change. Assigning a new list to the parameter only changes the function's local name. It does not change where the caller's name points. If you need a safe preview, edit a copy and return it to the caller."
+        },
+        {
+          "type": "p",
+          "text": "For example, a report function can accept a list of approved totals, copy the list, and add a sample total to the copy. The next report can still use the original totals."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Check assignments before editing",
+      "text": "`draft = original` does not separate the two lists."
+    },
+    {
+      "title": "Use real record IDs",
+      "text": "An object identity is not a business key."
+    },
+    {
+      "title": "Check the inner lists",
+      "text": "A shallow copy can still share nested mutable objects."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "After `work = approved`, you append an item through `work`. What will `approved` show?",
+      "choices": [
+        "The added item",
+        "Only the old items",
+        "A different list"
+      ],
+      "correct": 0,
+      "hint": "Did assignment copy the list?",
+      "why": "Both names refer to the same list."
+    },
+    {
+      "kind": "choice",
+      "q": "After `draft = label` and `draft = draft + ' ready'`, what is `label` if it started as `Order`?",
+      "choices": [
+        "`'Order ready'`",
+        "`None`",
+        "`'Order'`"
+      ],
+      "correct": 2,
+      "hint": "Only one name was reassigned.",
+      "why": "The old string does not change."
+    },
+    {
+      "kind": "choice",
+      "q": "How do you test whether two lists contain the same items in order?",
+      "choices": [
+        "`is`",
+        "`==`",
+        "`=`"
+      ],
+      "correct": 1,
+      "hint": "Compare values.",
+      "why": "`==` compares content."
+    },
+    {
+      "kind": "code",
+      "q": "Copy a list containing `jan.pdf`. Append `feb.pdf` to the copy. Print the original length, then the copy length.",
+      "run": true,
+      "code": "report = ['jan.pdf']\npreview = report.copy()\npreview.append('feb.pdf')\nprint(len(report))\nprint(len(preview))",
+      "expect": "1\n2",
+      "hint": "Copy before appending.",
+      "why": "The lists are separate."
+    },
+    {
+      "kind": "code",
+      "q": "Build two lists separately, each with the integer 7. Print whether their contents match, then whether they are the same object.",
+      "run": true,
+      "code": "first = [7]\nsecond = [7]\nprint(first == second)\nprint(first is second)",
+      "expect": "True\nFalse",
+      "hint": "Use two list expressions.",
+      "why": "The values match but the objects differ."
+    },
+    {
+      "kind": "code",
+      "q": "Copy `{'formats': ['csv']}` so you can add `pdf` to the preview's format list. Print the original list, then the preview list.",
+      "run": true,
+      "code": "from copy import deepcopy\nsettings = {'formats': ['csv']}\npreview = deepcopy(settings)\npreview['formats'].append('pdf')\nprint(settings['formats'])\nprint(preview['formats'])",
+      "expect": "['csv']\n['csv', 'pdf']",
+      "hint": "The list is inside the dictionary.",
+      "why": "The preview has its own inner list."
+    }
+  ],
+  "workplace": "Before you change the columns of a monthly report, copy the configuration you will edit. Print both versions and confirm that the approved one can still be used for export.",
+  "checklist": [
+    "I can distinguish assignment from in-place changes.",
+    "I can compare equality and identity.",
+    "I can decide when a shallow copy is enough."
+  ],
+  "sources": [
+    {
+      "url": "https://docs.python.org/3/reference/datamodel.html",
+      "title": "Data model"
+    },
+    {
+      "url": "https://docs.python.org/3/library/functions.html#id",
+      "title": "Built-in functions: id"
+    },
+    {
+      "url": "https://docs.python.org/3/library/copy.html",
+      "title": "Shallow and deep copying"
+    },
+    {
+      "url": "https://docs.python.org/3/faq/programming.html#how-do-i-write-a-function-with-output-parameters-call-by-reference",
+      "title": "Programming FAQ: argument passing"
+    }
+  ]
+}

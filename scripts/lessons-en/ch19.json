@@ -1,0 +1,254 @@
+{
+  "id": 18,
+  "title": "Type hints for workplace Python",
+  "slug": "type-hints-and-mypy-at-work",
+  "seo_title": "Python type hints for functions and data validation",
+  "description": "Use Python type hints for a function, a container, or an absent value. See what mypy checks and where your program still needs to validate input.",
+  "goal": "Annotate a function that can return an average or an absent value, and explain what type checks can and cannot do.",
+  "analogy": "A type hint is like a label on a form that tells you how to fill a field. It helps the reader, but the label does not prevent a bad entry.",
+  "sections": [
+    {
+      "h": "Describe what goes in and comes out",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A packing report uses a department name and a count. Someone reading a function call may not know whether that count is a number or a string from a form. A type hint puts that expectation next to the name. You can annotate a variable with `count: int = 4`. In a function, put a colon after a parameter and put the return type after the arrow."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def report_line(shop: str, count: int) -> str:\n    return f\"{shop} : {count} records\"\n\nbranch: str = \"West office\"\ncount: int = 4\nprint(report_line(branch, count))",
+          "expect": "West office : 4 records"
+        },
+        {
+          "type": "p",
+          "text": "`str` means text, `int` an integer, `float` a floating-point number such as `3.5`, and `bool` a true or false value. The annotation `count: int` says the caller should pass an integer. The return type `str` says callers can expect text. An editor that understands these hints can show them while you type a call."
+        }
+      ]
+    },
+    {
+      "h": "Describe what goes inside a container",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A container holds a group of values. A list of counts and a list of file names support different operations even though both use `list`. Put the item type in brackets. A dictionary uses one type for its keys and another for its values. A tuple can list the type of each position. These brackets describe the contents; they do not look up an item."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Hint",
+            "What it describes"
+          ],
+          "rows": [
+            [
+              "`list[int]`",
+              "A list of integers."
+            ],
+            [
+              "`dict[str, int]`",
+              "Text keys and integer values."
+            ],
+            [
+              "`tuple[int, str]`",
+              "Two values in order: an integer and text."
+            ],
+            [
+              "`set[float]`",
+              "A set of floating-point numbers."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "counts: dict[str, int] = {\"dispatch\": 6, \"reception\": 9}\nrecord: tuple[int, str] = (counts[\"dispatch\"], \"confirmed\")\nprint(record[0])\nprint(record[1])",
+          "expect": "6\nconfirmed"
+        },
+        {
+          "type": "p",
+          "text": "Python 3.9 introduced forms such as `list[int]`. Older code may import `List`, `Dict`, and `Tuple` from `typing`. Use Python 3.10 or later for this chapter, which also uses the vertical bar to offer more than one type. A hint does not convert a file name to a number or ensure that a list has the right contents."
+        }
+      ]
+    },
+    {
+      "h": "Say when a result can be missing",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A report with zero minutes is not the same as a report with no entries. A function can return `None` when it has nothing to average. The annotation `float | None` means an average is either a number or absent. Check which case you have before formatting the result as a number."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def average(values: list[int]) -> float | None:\n    if not values:\n        return None\n    return sum(values) / len(values)\n\nresult = average([80, 100])\nif result is not None:\n    print(f\"Mean {result:.1f}\")\nprint(average([]) is None)",
+          "expect": "Mean 90.0\nTrue"
+        },
+        {
+          "type": "p",
+          "text": "The empty-list check exits before the division, so the code never divides by zero. When there are values, `sum()` adds them and `len()` counts them. The format `:.1f` displays one decimal place without changing the return value. Calling the function a second time with an empty list tests the other path."
+        },
+        {
+          "type": "p",
+          "text": "Older code may write `Optional[str]` for `str | None` and `Union[int, str]` for `int | str`. An argument that accepts `None` is not automatically optional to pass. You need a default to let callers leave it out, for example `owner: str | None = None`."
+        }
+      ]
+    },
+    {
+      "h": "Pass a function as an argument",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You can use one reporting process with different styles by passing a formatting function. `Callable[[int], str]` describes something you can call with one integer to get text back. The inner brackets list parameter types; the type after the comma describes the result. In the example, pass `order_count` without parentheses to hand the function itself to `render()`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from collections.abc import Callable\n\ndef render(count: int, format_count: Callable[[int], str]) -> str:\n    return format_count(count)\n\ndef order_count(count: int) -> str:\n    return f\"{count} orders\"\n\nprint(render(7, order_count))",
+          "expect": "7 orders"
+        },
+        {
+          "type": "p",
+          "text": "Some older projects import `Callable` from `typing`. You may also see `Any`, which tells the checker not to enforce many type rules for that value. Keep that region small. For data that arrives without a declared shape, validate it at the boundary instead of annotating all your functions with `Any`."
+        }
+      ]
+    },
+    {
+      "h": "Run a static check and validate the input",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A static check reads the program for problems without running your report. mypy is an optional tool that can flag a return statement that does not match the annotation. Python itself still returns the string in the next example. The printed type helps you see the difference between a promise in the signature and the real result."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def collected_count() -> int:\n    return \"9\"\n\nprint(type(collected_count()).__name__)",
+          "expect": "str"
+        },
+        {
+          "type": "p",
+          "text": "The mismatch is deliberate. If the function should return a count, return the integer `9`. If it should preserve the original input, change its annotation and check each caller. With workplace approval, install mypy in a project virtual environment, an isolated place for packages. Save the example as `check_types.py` before running the commands below."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "skip_reason": "This block requires a separate practice environment and is not run by the checker.",
+          "code": "python -m pip install mypy\npython -m mypy check_types.py"
+        },
+        {
+          "type": "note",
+          "text": "For values from a form or CSV, the program must still handle missing rows, nonnumeric text, and numbers outside the expected range. Use type hints to explain how validated data moves through your program. Use checks at runtime to decide whether the external data is acceptable."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Expect hints to convert values",
+      "text": "If external input should be an integer, validate it and convert it with `int()` where appropriate."
+    },
+    {
+      "title": "Treat `Optional` as permission to omit an argument",
+      "text": "Accepting `None` and providing a default value solve different problems."
+    },
+    {
+      "title": "Use `Any` to hide a warning",
+      "text": "Check whether the type or the code is wrong before relaxing a rule."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Can a caller omit `name` if its annotation is `str | None` and there is no default?",
+      "choices": [
+        "No. Pass text or `None`.",
+        "Yes. Python fills in `None`.",
+        "Yes. Python fills in an empty string."
+      ],
+      "correct": 0,
+      "hint": "What values you accept and what arguments you require are separate.",
+      "why": "The caller must supply the argument, even when its value is `None`."
+    },
+    {
+      "kind": "choice",
+      "q": "Which annotation describes department names mapped to integer counts?",
+      "choices": [
+        "`list[int]`",
+        "`dict[str, int]`",
+        "`dict[int, str]`"
+      ],
+      "correct": 1,
+      "hint": "Dictionary annotations put the key type first.",
+      "why": "Use strings as keys and integers as values."
+    },
+    {
+      "kind": "choice",
+      "q": "What do ordinary function annotations do?",
+      "choices": [
+        "They convert every argument.",
+        "They reject all mismatched arguments at runtime.",
+        "They tell readers and static checkers what types to expect."
+      ],
+      "correct": 2,
+      "hint": "Recall the example that returned the wrong type.",
+      "why": "They express the expected type without automatically validating a call."
+    },
+    {
+      "kind": "code",
+      "q": "Annotate `label()` so it accepts a location name and a Boolean closed status. It returns text in the form `North office : closed` (name, space, colon, space, then `closed` or `open`). Print the label for the North office when it is closed.",
+      "hint": "Use `str` for the location and `bool` for the status.",
+      "run": true,
+      "code": "def label(shop: str, closed: bool) -> str:\n    state = \"closed\" if closed else \"open\"\n    return f\"{shop} : {state}\"\n\nprint(label(\"North office\", True))",
+      "expect": "North office : closed",
+      "why": "The conditional expression selects one of the status strings."
+    },
+    {
+      "kind": "code",
+      "q": "Annotate an average function. Call it with `[6, 9]` and an empty list.",
+      "hint": "The result can have one of two types.",
+      "run": true,
+      "code": "def mean_minutes(values: list[int]) -> float | None:\n    if not values:\n        return None\n    return sum(values) / len(values)\n\nprint(mean_minutes([6, 9]))\nprint(mean_minutes([]))",
+      "expect": "7.5\nNone",
+      "why": "The function returns a number for the first list and `None` for an empty list."
+    },
+    {
+      "kind": "code",
+      "q": "Write `check()` to accept text and a validation function. Return whether the text still contains a character after stripping spaces. Test a label and a string containing only spaces.",
+      "hint": "Use `Callable[[str], bool]` for the function parameter.",
+      "run": true,
+      "code": "from collections.abc import Callable\n\ndef check(text: str, rule: Callable[[str], bool]) -> bool:\n    return rule(text)\n\ndef has_text(value: str) -> bool:\n    return bool(value.strip())\n\nprint(check(\" review \", has_text))\nprint(check(\"   \", has_text))",
+      "expect": "True\nFalse",
+      "why": "`strip()` removes surrounding spaces, and `bool()` tests whether any text remains."
+    }
+  ],
+  "workplace": "Use hints to document a department report and note what a missing value means. Review the data validation rules with a colleague and test with fictional input before using a real export.",
+  "checklist": [
+    "I can annotate parameters, results, and container items.",
+    "I can explain why accepting `None` does not make an argument optional to pass.",
+    "I know why a static checker cannot validate the contents of a CSV."
+  ],
+  "sources": [
+    {
+      "title": "typing — Support for type hints",
+      "url": "https://docs.python.org/3/library/typing.html"
+    },
+    {
+      "title": "PEP 585 — Type Hinting Generics In Standard Collections",
+      "url": "https://peps.python.org/pep-0585/"
+    },
+    {
+      "title": "PEP 604 — Allow writing union types as X | Y",
+      "url": "https://peps.python.org/pep-0604/"
+    },
+    {
+      "title": "mypy: Getting started",
+      "url": "https://mypy.readthedocs.io/en/stable/getting_started.html"
+    }
+  ]
+}

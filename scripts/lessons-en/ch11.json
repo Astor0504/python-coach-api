@@ -1,0 +1,207 @@
+{
+  "id": 10,
+  "title": "Wrap work routines with decorators",
+  "slug": "decorators-for-work-routines",
+  "seo_title": "Python decorators: wrap functions and keep their results",
+  "description": "Learn how Python decorators add a log message to a report function. Start with a wrapper, then pass along arguments and keep the original function name.",
+  "goal": "Add shared logging to a report preview without changing what the report function returns.",
+  "analogy": "Think about a sign at the copy room. The sign-in sheet records who uses the room. It does not decide what goes into the report.",
+  "sections": [
+    {
+      "h": "Treat a function as a value",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your monthly report has a count step and a preview step. You want each step to write a message before it runs. Before adding that behavior, look at how Python handles the function itself. A name can refer to a function, much as a name can refer to a number or string. You can pass a function into another function without running the original one first."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def count_rows():\n    return 18\n\njob = count_rows\nprint(job())",
+          "expect": "18"
+        },
+        {
+          "type": "p",
+          "text": "The line `job = count_rows` assigns a new name to the function. It does not copy the result or run the body. Later, `job()` runs that same function. The parentheses matter. If you write `job = count_rows()`, then `job` holds the number 18 and is no longer something you can call."
+        }
+      ]
+    },
+    {
+      "h": "Make a wrapper by hand",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A wrapper is a function that runs another function and adds a step around it. In this example, `with_log()` takes a job and returns a new function called `run`. That inner function records a start, calls the job, and records a successful finish. It also gives the caller the original result."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def with_log(job):\n    def run():\n        print('Checking report')\n        result = job()\n        print('Check finished')\n        return result\n    return run\n\ndef count_rows():\n    return 18\n\nwrapped_count = with_log(count_rows)\nprint(wrapped_count())",
+          "expect": "Checking report\nCheck finished\n18"
+        },
+        {
+          "type": "p",
+          "text": "The outer return hands back the function itself, not the result of calling it. The inner `run` still has access to the `job` it received after `with_log()` has finished. When you call `wrapped_count()`, the three steps in `run` happen in order. The last `print()` outside the wrapper shows the result, 18."
+        },
+        {
+          "type": "p",
+          "text": "The finish message appears only if `job()` returns without raising an exception, which is Python's way of reporting that a step failed. If a report fails to open, you should not tell the next team it passed. Do not change the message to claim a successful check before you have one."
+        }
+      ]
+    },
+    {
+      "h": "Use the decorator form",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A decorator takes a function and supplies what Python should use in its place. Write `@with_log` on the line directly above `def` to apply the wrapper when Python defines the function. With one decorator, the effect is like defining `preview_export` and then assigning `preview_export = with_log(preview_export)`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def with_log(job):\n    def run():\n        print('Preparing export preview')\n        return job()\n    return run\n\n@with_log\ndef preview_export():\n    return 'summary.pdf'\n\nprint(preview_export())",
+          "expect": "Preparing export preview\nsummary.pdf"
+        },
+        {
+          "type": "p",
+          "text": "After applying the decorator, the name `preview_export` refers to the wrapper. Calling it runs the added message and then the previous function body. The result is a file name in this example. It does not create a PDF or send a report. The decorator runs at definition time, but the preview itself runs only on a call."
+        }
+      ]
+    },
+    {
+      "h": "Pass the original inputs along",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Not every job takes zero arguments. A preview may need a report name and an optional layout. In the wrapper, `*args` collects positional arguments, the values given in order. `**kwargs` collects keyword arguments, the values written with a name. The call `job(*args, **kwargs)` passes both groups to the original function."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from functools import wraps\n\ndef log_preview(job):\n    @wraps(job)\n    def run(*args, **kwargs):\n        print('Preview started')\n        return job(*args, **kwargs)\n    return run\n\n@log_preview\ndef preview(report, layout='Brief'):\n    return f'{report}: {layout}'\n\nprint(preview('Purchase report', layout='Full'))\nprint(preview.__name__)",
+          "expect": "Preview started\nPurchase report: Full\npreview"
+        },
+        {
+          "type": "p",
+          "text": "`wraps()` is a helper from the standard library, the collection of modules shipped with Python. The line `@wraps(job)` copies information such as the original function name and docstring onto the wrapper. This makes a function easier to identify while debugging. It does not pass the arguments for you. The call inside `run` still needs both groups."
+        }
+      ]
+    },
+    {
+      "h": "Keep the extra step honest",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A wrapper can reuse a check, but a line like `print('Access approved')` proves nothing about permission. These examples only show local report previews. Use no private data for the examples. Avoid printing passwords or full private reports in a log."
+        },
+        {
+          "type": "note",
+          "text": "Keep the wrapper small enough that the next reader can tell what it adds. If different reports have very different failure rules, a separate step in each routine may be clearer."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "The job runs before the wrapper",
+      "text": "Pass the name `count_rows` without parentheses."
+    },
+    {
+      "title": "The result becomes `None`",
+      "text": "Return the result of calling the job from inside the wrapper."
+    },
+    {
+      "title": "A decorated call refuses the arguments",
+      "text": "Collect both kinds of arguments and forward them to the job."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "What does `job = count_rows` do?",
+      "hint": "Look for parentheses.",
+      "why": "It assigns the function itself.",
+      "choices": [
+        "Runs the job",
+        "Stores the function",
+        "Stores 18"
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "choice",
+      "q": "Which reassignment matches `@with_log` on `preview`?",
+      "hint": "Give the decorator the function itself.",
+      "why": "The name now points to the wrapper.",
+      "choices": [
+        "`preview = with_log(preview)`",
+        "`preview = with_log(preview())`",
+        "`preview = with_log`"
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "How does the caller receive the original result?",
+      "hint": "A log is not a return value.",
+      "why": "The wrapper must return it.",
+      "choices": [
+        "Print it.",
+        "Skip it.",
+        "Return it."
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "code",
+      "q": "Wrap a preview by hand. Print Start, then display Draft.",
+      "hint": "Call the wrapper factory with the function name.",
+      "why": "The returned function calls the preview.",
+      "run": true,
+      "code": "def track(work):\n    def wrapped():\n        print(\"Start\")\n        return work()\n    return wrapped\n\ndef preview():\n    return \"Draft\"\n\nready = track(preview)\nprint(ready())",
+      "expect": "Start\nDraft"
+    },
+    {
+      "kind": "code",
+      "q": "Use decorator syntax to show Start, Review title, and Finish in order.",
+      "hint": "Put the messages before and after the call.",
+      "why": "The original body supplies the middle line.",
+      "run": true,
+      "code": "def track(work):\n    def wrapped():\n        print(\"Start\")\n        result = work()\n        print(\"Finish\")\n        return result\n    return wrapped\n\n@track\ndef check():\n    print(\"Review title\")\n\ncheck()",
+      "expect": "Start\nReview title\nFinish"
+    },
+    {
+      "kind": "code",
+      "q": "Write a wrapper that prints `Estimate` and then returns the original result. Wrap a function that multiplies units by rate, call it with four units at a rate of five dollars, and print the returned value.",
+      "hint": "Pass along both kinds of arguments.",
+      "why": "The result is 20, even with logging.",
+      "run": true,
+      "code": "def track(work):\n    def wrapped(*args, **kwargs):\n        print(\"Estimate\")\n        return work(*args, **kwargs)\n    return wrapped\n\n@track\ndef quote(units, rate=3):\n    return units * rate\n\nprint(quote(4, rate=5))",
+      "expect": "Estimate\n20"
+    }
+  ],
+  "workplace": "Use a shared wrapper to announce a preview if several routines need the same message. Keep the report results available to the caller.",
+  "checklist": [
+    "I can pass a function without calling it.",
+    "I can write a wrapper and apply it as a decorator.",
+    "I can forward arguments and return the original result."
+  ],
+  "sources": [
+    {
+      "title": "8. Compound statements: function definitions",
+      "url": "https://docs.python.org/3/reference/compound_stmts.html#function-definitions"
+    },
+    {
+      "title": "Glossary: decorator",
+      "url": "https://docs.python.org/3/glossary.html#term-decorator"
+    },
+    {
+      "title": "functools.wraps",
+      "url": "https://docs.python.org/3/library/functools.html#functools.wraps"
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "id": 13,
+  "title": "Reuse Code with Python Modules",
+  "slug": "python-modules",
+  "seo_title": "Python Modules: How to Import and Reuse Functions",
+  "description": "Learn how Python imports work, use math, date, and sampling tools from the standard library, and share one report function across two scripts.",
+  "goal": "Choose an import style and place a shared report function in its own module.",
+  "analogy": "A module is a labeled toolbox. You can keep the label when you reach for a tool, or put a particular tool on your desk and call it by name.",
+  "sections": [
+    {
+      "h": "Round up when packing documents",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A module groups reusable Python definitions. Most modules you write are files ending in `.py`. Python also comes with modules you can use without installing extra packages. Together they form part of its standard library. For a first example, imagine that the mailroom packs 25 copies and each box holds ten. Dividing gives 2.5, but a half-filled box still counts as a box. The math module gives you a function for this case."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import math\ncopies = 25\ncapacity = 10\nprint(math.ceil(copies / capacity))",
+          "expect": "3"
+        },
+        {
+          "type": "p",
+          "text": "The line `import math` makes the module available under the name `math`. In `math.ceil`, the dot says to find `ceil` inside that module. The function returns the smallest integer at least as large as the number you pass in. Try changing `copies` to 20. You should get two, because there is no remainder. Using `int()` on 2.5 drops the fraction and would count one box too few. You can verify this result by counting boxes on paper first. The function handles the rounding, while the rest of the script can record what each box holds."
+        }
+      ]
+    },
+    {
+      "h": "Choose a name that shows where a function comes from",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Keeping the prefix `math.` helps a person reading the script tell which module provides the function. When you use one particular function many times, another option is to import that name directly. Then you write `ceil()` instead of `math.ceil()`. The next example shows this style for labels. It works on its own because it imports the function again."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from math import ceil\nlabels = 41\nper_sheet = 20\npages = ceil(labels / per_sheet)\nprint(f\"Need {pages} label sheets\")",
+          "expect": "Need 3 label sheets"
+        },
+        {
+          "type": "p",
+          "text": "If a module name is long or it conflicts with another name in your script, `as` gives it a local name. In the next block, `dates` is the alias for `datetime`. It does not rename the library for anyone else. You still use the dot to access the `date` object provided by the module."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import datetime as dates\nrun_date = dates.date(2027, 1, 6)\nprint(f\"schedule_{run_date.isoformat()}.csv\")",
+          "expect": "schedule_2027-01-06.csv"
+        },
+        {
+          "type": "p",
+          "text": "The resulting string uses the standard year-month-day order so file names sort by year first. The code uses January 6, 2027 as a known date and formats it with `isoformat()`. It does not ask the computer for the current date or create a file. If you switch to `dates.date.today()` later, expect the printed file name to vary from day to day."
+        }
+      ]
+    },
+    {
+      "h": "Check a sample without choosing the expected result",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A reviewer can sample one field from a checklist with `random.choice()`. It picks from a nonempty sequence such as a list. If you run the code twice, the selected fields may match or differ. For this practice, you want to know that the selection is valid, not which particular field appears. The test uses `in` to check membership and prints the result."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import random\ntasks = [\"Title\", \"Date\", \"Total\"]\nselected = random.choice(tasks)\nprint(selected in tasks)",
+          "expect": "True"
+        },
+        {
+          "type": "p",
+          "text": "When you need reproducible test data, a separate `random.Random` instance can start from a fixed seed, which is a starting value for the generated sequence. Here the membership check avoids depending on the exact sequence. Do not use this module for passwords, login codes, or other security secrets. The goal of this example is to vary a routine check, not to protect a secret."
+        }
+      ]
+    },
+    {
+      "h": "Put a shared function in its own file",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The warehouse and support teams need status lines with the same format. If both copy a function, someone has to remember to update two versions later. Save the first block as `handoff_tools.py` and the second as `show_notes.py` in the same folder. Use the exact names so the import can find the file. These blocks are shown separately because each file has a different job."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "This example needs the local files, package, or desktop described in the text. It is not run by the page.",
+          "code": "def review_note(team, checked):\n    return f\"{team}: checked {checked} rows\""
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "This example needs the local files, package, or desktop described in the text. It is not run by the page.",
+          "code": "from handoff_tools import review_note\n\nprint(review_note(\"Warehouse\", 18))\nprint(review_note(\"Support\", 7))"
+        },
+        {
+          "type": "p",
+          "text": "Run `show_notes.py` from that folder. It prints `Warehouse: checked 18 rows` and `Support: checked 7 rows`. Notice that `import` does not include `.py`. Top-level statements, which sit outside a function, run on the first import in a typical session. Leave report writes or notifications out of that area. The next block shows a guard that only prints a label when you run the file directly. Python sets `__name__` to `\"__main__\"` when you run a file itself, and to the module name when another file imports it, so the line under the `if` is skipped on import."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def handoff_label():\n    return \"Afternoon handoff\"\n\nif __name__ == \"__main__\":\n    print(handoff_label())",
+          "expect": "Afternoon handoff"
+        },
+        {
+          "type": "p",
+          "text": "Avoid giving a new file the name of a standard module, such as `random.py`. Python may find the local file first, which means that the import can pick up the wrong code. Choose a distinctive name that describes its role. Before sharing, move both practice files into a new test folder and confirm that the main script still runs."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "An import sends a message or changes a file",
+      "text": "Define tools in a shared module. Put the action in a function and call it only when the main script needs it."
+    },
+    {
+      "title": "`math` is not defined",
+      "text": "After `from math import ceil`, call `ceil()`. To call `math.ceil()`, bind the module with `import math`."
+    },
+    {
+      "title": "An import picks up the wrong file",
+      "text": "Rename your file if it shares a name with a standard module. Keep custom helper files beside the script that needs them."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "How many groups do 14 sheets need if each group holds four?",
+      "choices": [
+        "3",
+        "4",
+        "14"
+      ],
+      "correct": 1,
+      "hint": "A group can contain fewer than four sheets.",
+      "why": "Round 3.5 up to four groups."
+    },
+    {
+      "kind": "choice",
+      "q": "Which name works after `import datetime as dates`?",
+      "choices": [
+        "`dates.date`",
+        "`datetime.date`",
+        "`date.date`"
+      ],
+      "correct": 0,
+      "hint": "Look at the name after `as`.",
+      "why": "The statement binds the module to `dates` in this script."
+    },
+    {
+      "kind": "choice",
+      "q": "Which action belongs at the top level of a shared helper module?",
+      "choices": [
+        "Overwrite the current report on import",
+        "Notify every reviewer on import",
+        "Define a function that returns a status line"
+      ],
+      "correct": 2,
+      "hint": "People may import the file without running your report.",
+      "why": "A function definition does not run the function body."
+    },
+    {
+      "kind": "code",
+      "q": "Print the number of eight-label pages required for 39 labels.",
+      "hint": "Use `math.ceil()` after dividing.",
+      "run": true,
+      "code": "import math\nprint(math.ceil(39 / 8))",
+      "expect": "5",
+      "why": "There are seven labels left after four pages."
+    },
+    {
+      "kind": "code",
+      "q": "Use `date` to print `staff_2027-02-03.csv` for February 3, 2027.",
+      "hint": "Use `isoformat()` to create the date part.",
+      "run": true,
+      "code": "from datetime import date\nday = date(2027, 2, 3)\nprint(f\"staff_{day.isoformat()}.csv\")",
+      "expect": "staff_2027-02-03.csv",
+      "why": "Formatting a known date does not create a file."
+    },
+    {
+      "kind": "code",
+      "q": "Choose one of two fields and show that it belongs to the list.",
+      "hint": "Check the result with `in`.",
+      "run": true,
+      "code": "from random import choice\nfields = [\"Amount\", \"Currency\"]\nprint(choice(fields) in fields)",
+      "expect": "True",
+      "why": "Membership matters even when the selected field changes."
+    }
+  ],
+  "workplace": "Put shared number formatting for daily summaries in one helper file. Have two team scripts call it with invented inputs. When you change the format later, check both scripts with the same samples before using real reports.",
+  "checklist": [
+    "I can choose between importing a module and importing a name.",
+    "I can use a stable local alias.",
+    "I can share a helper without running the main workflow on import."
+  ],
+  "sources": [
+    {
+      "title": "Python modules tutorial",
+      "url": "https://docs.python.org/3/tutorial/modules.html"
+    },
+    {
+      "title": "Python math module",
+      "url": "https://docs.python.org/3/library/math.html"
+    },
+    {
+      "title": "Python datetime module",
+      "url": "https://docs.python.org/3/library/datetime.html"
+    },
+    {
+      "title": "Python random module",
+      "url": "https://docs.python.org/3/library/random.html"
+    }
+  ]
+}

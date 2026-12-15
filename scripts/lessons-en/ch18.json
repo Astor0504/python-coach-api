@@ -1,0 +1,252 @@
+{
+  "id": 17,
+  "title": "Read and write files",
+  "slug": "file-reading-writing-csv-json",
+  "seo_title": "Python file handling for text, CSV, and JSON",
+  "description": "Read and write text, CSV, and JSON with Python. Keep source files intact, preserve leading zeros in IDs, and handle file encodings.",
+  "goal": "Write a sample file and verify that the program can read it back without overwriting the source.",
+  "analogy": "A variable is like a note you hold while you work. A file is a note you place in a named folder. Pick the folder and decide whether you need a new page before you open it.",
+  "sections": [
+    {
+      "h": "Write a new file and read it back",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Save a short reminder for a shipping review. The code creates its own temporary folder in the current working directory. Nothing depends on an earlier example. Leave your real files out of the temporary folder. The outer `with` removes the folder and its contents when the block ends, so copy any example output you want to keep into an approved location before building your own version."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"review.txt\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        f.write(\"Review the shipping total\\n\")\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        print(f.read().rstrip(\"\\n\"))",
+          "expect": "Review the shipping total"
+        },
+        {
+          "type": "p",
+          "text": "`path.open()` opens the file at the selected path. The inner `with` closes the file when its block ends, even if the code raises an exception. `as f` gives the open file a name for that block. In this example the second block starts after the first file closes, so you can read the saved content. The `encoding` setting tells Python how to represent text as bytes."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Mode",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "`r`",
+              "Read an existing file. A missing file causes an error."
+            ],
+            [
+              "`x`",
+              "Create a new file. Stop if that name already exists."
+            ],
+            [
+              "`w`",
+              "Create a file or clear its existing contents at open time."
+            ],
+            [
+              "`a`",
+              "Add to the end. Create a file if necessary."
+            ],
+            [
+              "`rb` and `wb`",
+              "Read and write bytes without a text encoding. `wb` clears an existing file."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For a new export, give the output a distinct path and use `x`. If a file already exists, investigate rather than switch to `w`. The latter does not give you a second chance to confirm before replacing the old contents."
+        }
+      ]
+    },
+    {
+      "h": "Read one line at a time",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`read()` takes all the text left from the current position. `readline()` takes the next line. `readlines()` returns the remaining lines as a list. To process a large file, iterate over the open file with `for line in f`. You can check a line, write a result, and move on without keeping the whole input in memory."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"steps.txt\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        f.writelines([\"Collect the report\\n\", \"Compare fees\\n\", \"Record results\\n\"])\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        print(f.readline().rstrip(\"\\n\"))\n        for line in f:\n            print(line.rstrip(\"\\n\"))",
+          "expect": "Collect the report\nCompare fees\nRecord results"
+        },
+        {
+          "type": "p",
+          "text": "Put `\\n` at the end of each string you want on its own line. `writelines()` does not add it for you. `rstrip(\"\\n\")` removes trailing newline characters without stripping spaces. After the first `readline()` call, the loop starts on the second line. Open the file again if you need to restart at the first line."
+        },
+        {
+          "type": "p",
+          "text": "`Path(folder) / \"steps.txt\"` joins a folder and file name. The slash is an operator on the path object; it is not a request to divide two values. Older code may use `os.path.join()` and get a string. A relative path is relative to where the program runs, not necessarily the folder where you saved the script."
+        }
+      ]
+    },
+    {
+      "h": "Use CSV for rows with named fields",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A CSV file holds fields such as a product code, label, and count. A label can include a comma, so splitting each line at commas can create extra fields. The standard library's `csv` module handles quoted fields. Open the file with `newline=\"\"` so CSV can handle line endings itself."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"check.csv\"\n    with path.open(\"x\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"code\", \"label\", \"quantity\"])\n        writer.writerow([\"0012\", \"Label, spare\", 3])\n    with path.open(\"r\", encoding=\"utf-8\", newline=\"\") as f:\n        rows = list(csv.reader(f))\n        print(len(rows[1]))\n        print(rows[1][1])\n        print(int(rows[1][2]) + 1)",
+          "expect": "3\nLabel, spare\n4"
+        },
+        {
+          "type": "p",
+          "text": "The reader returns strings by default. Convert the quantity with `int()` before adding to it, but leave the code as text to preserve leading zeros. The example uses `list()` because the input is short. For a large export, read the header first and process the remaining rows in a loop."
+        },
+        {
+          "type": "p",
+          "text": "If your team uses a separate data analysis package, check how it reads text IDs and whether it infers a number. A spreadsheet may interpret an ID when you open the CSV, so check the exported text before assuming the zeros were lost. For a known UTF-8 file with a byte order mark, read it with `utf-8-sig`; for a confirmed older Windows cp1252 export, use `cp1252`. Do not assume that every Windows export uses that encoding."
+        }
+      ]
+    },
+    {
+      "h": "Save nested settings with JSON",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Settings may include a yes-or-no option and a list of fields to review. JSON can preserve those separate types together. Use `json.dump()` and `json.load()` when you are writing to and reading from an open file. Use `dumps()` and `loads()` to work with strings instead."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"settings.json\"\n    settings = {\"notify\": True, \"items\": [\"currency\", \"amount\"]}\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        json.dump(settings, f, ensure_ascii=False, indent=2)\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        result = json.load(f)\n    print(result[\"items\"][0])\n    text = json.dumps({\"rows\": 4})\n    print(json.loads(text)[\"rows\"])",
+          "expect": "currency\n4"
+        },
+        {
+          "type": "p",
+          "text": "`indent=2` makes the saved structure easier to read without changing its values. When names contain accents, UTF-8 with `ensure_ascii=False` lets you see those characters instead of escape sequences. Keep one top-level value in a JSON file. Appending a second object to the end does not produce a valid JSON document."
+        }
+      ]
+    },
+    {
+      "h": "Check paths, encodings, and existing files",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If you see `FileNotFoundError`, check the current working directory, the exact file name, and the file extension. For `UnicodeDecodeError`, check which text encoding the source used. Ask for a UTF-8 export if you cannot identify the encoding. Ignoring undecodable text can hide data loss."
+        },
+        {
+          "type": "p",
+          "text": "If `x` raises `FileExistsError`, keep the existing output and choose a different name. Test first with fictional records or a copy and write into a separate folder."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Protect source files from overwrites",
+      "text": "Read the source and choose a separate output path. Use exclusive creation when you expect a new file."
+    },
+    {
+      "title": "Splitting CSV rows on commas",
+      "text": "A quoted field may contain a comma. Let the CSV reader handle it."
+    },
+    {
+      "title": "Ignoring an encoding error",
+      "text": "Check the file and ask how it was exported instead of skipping text that does not decode."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which mode rejects an existing path without replacing it?",
+      "choices": [
+        "`w`",
+        "`x`",
+        "`a`"
+      ],
+      "correct": 1,
+      "hint": "Look for exclusive creation.",
+      "why": "`x` creates a file only if it does not exist."
+    },
+    {
+      "kind": "choice",
+      "q": "Which option iterates over a large file without reading it all first?",
+      "choices": [
+        "`f.readlines()`",
+        "`f.read()`",
+        "`for line in f`"
+      ],
+      "correct": 2,
+      "hint": "Work on each line as it arrives.",
+      "why": "The loop reads and processes the lines in order."
+    },
+    {
+      "kind": "choice",
+      "q": "Which function turns a JSON string into Python data?",
+      "choices": [
+        "`json.loads()`",
+        "`json.load()`",
+        "`json.dumps()`"
+      ],
+      "correct": 0,
+      "hint": "There is no file to open.",
+      "why": "`loads()` takes the string; `load()` takes an open file."
+    },
+    {
+      "kind": "code",
+      "q": "Write three handoff steps, Receive, Match, and Archive, one per line. Read and print them without their saved line endings.",
+      "hint": "Add a newline to each string before writing.",
+      "run": true,
+      "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"handoff.txt\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        f.writelines([\"Receive\\n\", \"Match\\n\", \"Archive\\n\"])\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            print(line.rstrip(\"\\n\"))",
+      "expect": "Receive\nMatch\nArchive",
+      "why": "The loop prints each stored line once."
+    },
+    {
+      "kind": "code",
+      "q": "Write a CSV record with the label Sample, North and count 9. Read it back and print the full label.",
+      "hint": "Let the writer quote the field that contains a comma.",
+      "run": true,
+      "code": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"orders.csv\"\n    with path.open(\"x\", encoding=\"utf-8\", newline=\"\") as f:\n        csv.writer(f).writerow([\"Sample, North\", 9])\n    with path.open(\"r\", encoding=\"utf-8\", newline=\"\") as f:\n        for row in csv.reader(f):\n            print(row[0])",
+      "expect": "Sample, North",
+      "why": "The reader restores the quoted field as one value."
+    },
+    {
+      "kind": "code",
+      "q": "Store `{'approved': False}` in a JSON file and print the field after you read it back.",
+      "hint": "Write to the file with `dump()` and read it with `load()`.",
+      "run": true,
+      "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"decision.json\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        json.dump({\"approved\": False}, f)\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        data = json.load(f)\n    print(data[\"approved\"])",
+      "expect": "False",
+      "why": "The value you read is a Boolean, not text."
+    }
+  ],
+  "workplace": "Read a monthly export without changing it. Write a new copy for review and verify the row count, column count, and IDs before sharing.",
+  "checklist": [
+    "I can explain what the four common text file modes do.",
+    "I can use `with` and preserve commas inside CSV fields.",
+    "I know which JSON operations take a file and which use a string."
+  ],
+  "sources": [
+    {
+      "title": "Input and Output",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html"
+    },
+    {
+      "title": "csv — CSV File Reading and Writing",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "json — JSON encoder and decoder",
+      "url": "https://docs.python.org/3/library/json.html"
+    },
+    {
+      "title": "pathlib — Object-oriented filesystem paths",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "os.path — Common pathname manipulations",
+      "url": "https://docs.python.org/3/library/os.path.html"
+    }
+  ]
+}

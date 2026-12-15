@@ -1,0 +1,208 @@
+{
+  "id": 15,
+  "title": "Build an Offline Parser and a Keyboard Game",
+  "slug": "offline-crawler-and-game-projects",
+  "seo_title": "Two Python Projects: Offline HTML Parsing and a Game",
+  "description": "Practice reading HTML from a local sample, then build score logic for a keyboard game. Check both projects without contacting a live website.",
+  "goal": "Extract notice titles from an invented page and test a game rule before adding a window.",
+  "analogy": "Picture a mailroom with a receiving shelf and a sorting table. The first handles intake, and the second extracts useful details. A game benefits from the same split between receiving a key press and changing the score.",
+  "sections": [
+    {
+      "h": "Separate getting a response from reading it",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A program that reads web pages normally has at least two jobs. It obtains a response, then looks inside it for the data it needs. If the goal is a list of notice titles, invent a small page first. Give the page both titles and notes. That mix gives you evidence that the program can keep the right text and ignore the rest. A crawler can follow links to discover pages; this chapter practices only the local extraction step."
+        },
+        {
+          "type": "p",
+          "text": "Requests is an optional package that works with HTTP responses. HTTP is the protocol, or set of rules, used to exchange data on the web. Beautiful Soup is another optional package. It organizes text written in HTML, the markup that gives a web page its structure. The next block uses a dictionary to represent a sample response in memory, without a connection. You can read the code without installing anything."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "response = {\"status\": 200, \"body\": \"No new notices\"}\nprint(response[\"status\"])\nprint(response[\"body\"])",
+          "expect": "200\nNo new notices"
+        },
+        {
+          "type": "p",
+          "text": "A successful response status does not mean the response contains the information you expect. For instance, a page can return successfully and show a notice that its list is empty. Keep separate records for a failed response, a valid empty list, and text in an unexpected format. That makes later review possible."
+        }
+      ]
+    },
+    {
+      "h": "Check your parser with a fixed sample",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A parser reads the structure of a document so a program can use parts of it. The next block uses fixed HTML with level-two headings and a paragraph. In Beautiful Soup, `find_all` can select headings and `get_text(strip=True)` trims each result. This block uses a known sample and counts its two exact opening tags, without third-party tools. Counting an exact string is not a general way to parse HTML."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "page = \"<h2> Morning equipment check </h2>\"\npage += \"<p>Ignore this note</p>\"\npage += \"<h2> Evening form review </h2>\"\nprint(page.count(\"<h2>\"))",
+          "expect": "2"
+        },
+        {
+          "type": "p",
+          "text": "You can practice with Python's built-in `HTMLParser` without that package. The parser calls different methods when it sees a start tag, an end tag, and text. A flag is a value that is true or false. Here it lets the text method know whether it is inside a heading. The call to `feed()` gives the parser the local sample string."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from html.parser import HTMLParser\n\nclass Titles(HTMLParser):\n    in_title = False\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.in_title = True\n\n    def handle_endtag(self, tag):\n        if tag == \"h2\":\n            self.in_title = False\n\n    def handle_data(self, data):\n        title = data.strip()\n        if self.in_title and title != \"\":\n            print(title)\n\npage = \"<h2>Inventory briefing</h2><p>Body text</p>\"\nparser = Titles()\nparser.feed(page)\nparser.close()",
+          "expect": "Inventory briefing"
+        },
+        {
+          "type": "p",
+          "text": "This short version prints each text piece as it arrives. It is enough for a plain title like `Inventory briefing`. With formatting inside a heading, the parser may receive pieces separately. A larger version should collect those pieces and join them when the closing tag arrives. Add a sample with no headings and check how your report accounts for it."
+        }
+      ]
+    },
+    {
+      "h": "Look for a better data source first",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If your work calls for real data, prefer an official download, export, or public API that allows the intended use. An API is an interface designed for programs. If page collection is necessary and permitted, check the site's terms and `robots.txt` guidance. A visible page does not automatically grant permission to collect, retain, or redistribute its contents. Do not collect private pages or personal information for this exercise."
+        },
+        {
+          "type": "p",
+          "text": "If authorized, start with a small dataset and respect any published limits. Work from a permitted saved sample rather than making a new request for every code change. If access is refused, stop and resolve the restriction rather than trying another way around it. All examples here use invented inputs with no network calls."
+        }
+      ]
+    },
+    {
+      "h": "Separate keyboard events, scoring, and drawing",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An event tells the program that something happened, such as a key press. The state holds the current values, such as the score. Build the scoring function first: confirmation adds one point, and cancellation leaves the score the same. By typing a list of invented events, you can check the rule without a display or keyboard handler."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def update_score(score, action):\n    if action == \"confirm\":\n        return score + 1\n    return score\n\nscore = 0\nfor action in [\"confirm\", \"cancel\", \"confirm\"]:\n    score = update_score(score, action)\nprint(score)",
+          "expect": "2"
+        },
+        {
+          "type": "p",
+          "text": "A GUI is an interface with a window and controls. Pygame is an optional package for drawing and receiving window events. A Pygame loop would check its event queue for a close request or space bar input, update the score, paint the window, and limit how often this repeats. The block below uses a list of named events to simulate the same order without a window. In it, `score += 1` is shorthand for `score = score + 1`. The final event should not add a point because it comes after the close request."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "score = 0\nfor event in [\"space\", \"space\", \"close\", \"space\"]:\n    if event == \"close\":\n        break\n    if event == \"space\":\n        score += 1\nprint(score)",
+          "expect": "2"
+        },
+        {
+          "type": "p",
+          "text": "If the number is wrong, capture a few example events as text and run them through the scoring function. That tells you whether the problem is in the rule or in the code that receives the key press or displays the number. A close request should end the loop before it draws another frame."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "A missing title becomes a count of zero",
+      "text": "First determine whether the expected structure is present. A broken parser should not be reported as an empty list."
+    },
+    {
+      "title": "Every revision reads the real website again",
+      "text": "Use invented samples or a permitted saved file while changing parsing rules."
+    },
+    {
+      "title": "The game cannot close",
+      "text": "Set the running flag to false on the close event, then leave the outer loop and free the resources."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "What input helps you test repeated changes to a parser?",
+      "choices": [
+        "Fresh site requests after each edit",
+        "A fixed local sample without personal data",
+        "A private list copied after sign-in"
+      ],
+      "correct": 1,
+      "hint": "Changing the parser does not require a new input.",
+      "why": "An invented sample stays the same across runs and does not contact a service."
+    },
+    {
+      "kind": "choice",
+      "q": "What tasks do Requests and Beautiful Soup normally support?",
+      "choices": [
+        "Getting a response and then reading its HTML",
+        "Drawing and then closing a game window",
+        "Checking the data and then signing into a site"
+      ],
+      "correct": 0,
+      "hint": "Getting a document is different from finding fields in it.",
+      "why": "Receiving a successful response does not prove that the HTML holds the expected data."
+    },
+    {
+      "kind": "choice",
+      "q": "What should happen when the user closes the game window?",
+      "choices": [
+        "Reset the score and keep painting",
+        "Skip the current event and keep looping",
+        "Stop the loop and release the window resources"
+      ],
+      "correct": 2,
+      "hint": "Closing should stop the outer loop.",
+      "why": "A false running flag lets the program reach its cleanup step."
+    },
+    {
+      "kind": "code",
+      "q": "Count the level-two heading tags in a local string without extracting title text.",
+      "hint": "Increase the count in `handle_starttag` when the tag is `h2`.",
+      "run": true,
+      "code": "from html.parser import HTMLParser\n\nclass SectionCounter(HTMLParser):\n    count = 0\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.count += 1\n\npage = \"<h2>Receiving</h2><p>Stock check</p><h2>Shipping</h2>\"\nparser = SectionCounter()\nparser.feed(page)\nparser.close()\nprint(parser.count)",
+      "expect": "2",
+      "why": "The two headings count as one each. The paragraph does not count."
+    },
+    {
+      "kind": "code",
+      "q": "Add two points per confirmation. Test three confirms and one ignored event.",
+      "hint": "Pass the events to a function without opening a window.",
+      "run": true,
+      "code": "def update_score(score, action):\n    if action == \"confirm\":\n        return score + 2\n    return score\n\nscore = 0\nfor action in [\"confirm\", \"ignore\", \"confirm\", \"confirm\"]:\n    score = update_score(score, action)\nprint(score)",
+      "expect": "6",
+      "why": "Only the three confirmation events add points, for a total of six."
+    }
+  ],
+  "workplace": "Use a fictional team notice page to test a title list, then hand the team a score demo that does not depend on any notice system. Keep the sample and results in the practice folder. Neither task needs access to a private site.",
+  "checklist": [
+    "I can separate receiving data from reading it.",
+    "I can verify a parser with fixed local HTML.",
+    "I can explain the order of events, state updates, and drawing."
+  ],
+  "sources": [
+    {
+      "title": "Python HTMLParser",
+      "url": "https://docs.python.org/3/library/html.parser.html"
+    },
+    {
+      "title": "Requests quickstart",
+      "url": "https://requests.readthedocs.io/en/latest/user/quickstart/"
+    },
+    {
+      "title": "Beautiful Soup documentation",
+      "url": "https://www.crummy.com/software/BeautifulSoup/bs4/doc/"
+    },
+    {
+      "title": "Pygame events",
+      "url": "https://www.pygame.org/docs/ref/event.html"
+    },
+    {
+      "title": "Pygame clock and timing",
+      "url": "https://www.pygame.org/docs/ref/time.html"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "id": 3,
+  "title": "Read input and clean up text",
+  "slug": "input-print-and-string-cleanup",
+  "seo_title": "Python input and strings: strip, split, and format text",
+  "description": "Build a shift reminder from keyboard input. Remove stray spaces, check for empty fields, replace a task name, and preview the result with a Python f-string.",
+  "goal": "Turn two lines of input into a clear reminder without changing the spaces inside a name.",
+  "analogy": "Think of a printed form with two blank lines. The labels tell the writer what to enter. The words on the lines belong in the final message, but the labels do not.",
+  "sections": [
+    {
+      "h": "Ask for one task",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "At the front desk, the morning team leaves a different note for the evening team each day. Before you build a whole list, ask one person for one task. Run the example. When you see `Task:`, type `restock labels` and press Enter."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "work = input(\"Task: \")\nprint(work)",
+          "expect": "Task: restock labels",
+          "stdin": "restock labels\n"
+        },
+        {
+          "type": "p",
+          "text": "The text inside `input()` is a prompt, a short request that tells you what to type. Python displays the prompt and waits. When you press Enter, `input()` returns the line as a string. It leaves out the final line break. The `=` sign gives that string the name `work`. Only the next line tells Python to display what it received."
+        },
+        {
+          "type": "note",
+          "text": "The expected output here counts what the program displays, not the keys you press. The prompt ends with a space and no line break, so the result shows the task beside the prompt. In a terminal, a window where you can type commands, you may see your own typing as well. That copy of what you type is called an echo. It does not mean the program ran twice."
+        }
+      ]
+    },
+    {
+      "h": "Join words into a sentence",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The task is now part of a reminder. The `+` sign joins strings exactly as you write them. It adds no spaces. By contrast, when you put commas between values inside `print()`, Python normally adds one space between each pair. Look closely at the period in the second line of output."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "work = \"restock labels\"\nprint(\"Please \" + work + \".\")\nprint(\"Please\", work, \".\")",
+          "expect": "Please restock labels.\nPlease restock labels ."
+        },
+        {
+          "type": "p",
+          "text": "The first version puts a space inside the quotes after Please. The second version adds a space even before the period. For a longer message, try a formatted string, also called an f-string. Put `f` before the opening quote. Write the sentence as you want it to appear and put the names of the values inside braces."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "name = \"Sam\"\nwork = \"restock labels\"\ncount = 12\nprint(f\"{name}, please {work} for {count} bins.\")",
+          "expect": "Sam, please restock labels for 12 bins."
+        },
+        {
+          "type": "p",
+          "text": "Notice that `count` is an integer. An f-string handles that number inside braces. To join the same parts with `+`, you would need `str(count)` first. In both versions, the number stays available for later calculations."
+        }
+      ]
+    },
+    {
+      "h": "Remove spaces without changing the meaning",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A team code copied from a spreadsheet may have spaces on both ends. Sometimes two people use different capital letters for the same team. A method is an operation that a value provides. To use a string method, type a dot after the string, followed by the method name and parentheses."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "raw = \"  wc 07  \"\nclean = raw.strip()\nprint(f\"Before: [{raw}]\")\nprint(f\"After: [{clean}]\")\nprint(clean.upper())\nprint(clean.lower())",
+          "expect": "Before: [  wc 07  ]\nAfter: [wc 07]\nWC 07\nwc 07"
+        },
+        {
+          "type": "p",
+          "text": "Here the square brackets are part of the message. They help you see the edges. With no extra instructions, `strip()` removes spaces and other blank characters from both ends. The space inside `wc 07` stays. In this example, `upper()` and `lower()` change the letters but leave the digits alone. None of these methods changes the original string. Give the result a name if you need it again."
+        }
+      ]
+    },
+    {
+      "h": "Split a line into fields",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your team uses a vertical bar, `|`, between the team code and the task. That bar is a separator. The method `split(\"|\")` returns a list of the parts in order. Display the full list before you decide which part to use. What changes when a coworker enters an extra bar?"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "row = \"wc07|restock labels\"\nprint(row.split(\"|\"))\nprint(\"wc07||restock labels\".split(\"|\"))",
+          "expect": "['wc07', 'restock labels']\n['wc07', '', 'restock labels']"
+        },
+        {
+          "type": "p",
+          "text": "With a specific separator, Python keeps the empty field between two bars. The two quotes with nothing between them show an empty string. Calling `split()` without a separator works differently. It groups runs of spaces or other blank characters together and ignores them at both ends."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "row = \"  wc07   restock labels  \"\nprint(row.split())",
+          "expect": "['wc07', 'restock', 'labels']"
+        },
+        {
+          "type": "note",
+          "text": "The result has three parts. The space inside the task made Python split it into two words. If your team needs the whole task in one field, stick to the agreed separator. For a CSV file, a table stored as text with commas between fields, use a CSV reader. A comma inside a quoted field may belong to the text."
+        }
+      ]
+    },
+    {
+      "h": "Replace a task name and preview the draft",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The front desk now calls stickers labels. Use `replace(old, new)` to swap one piece of text for another. By default, it replaces every match, even inside a longer word. It cannot tell which changes make sense. Apply the method to the task alone and read the draft before you use it."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "name = input(\"Name: \").strip()\nwork = input(\"Task: \").strip()\nlabel = work.replace(\"stickers\", \"labels\")\nprint(f\"{name}, please {label} before your shift ends.\")",
+          "expect": "Name: Task: Sam, please restock labels before your shift ends.",
+          "stdin": " Sam \n restock stickers \n"
+        },
+        {
+          "type": "p",
+          "text": "Putting `.strip()` after `input()` cleans each line as soon as Python receives it. Enter ` Sam ` and ` restock stickers ` with spaces at both ends. Check the space before the comma and the word after restock. You have a draft on your screen. This code sends nothing."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Eight plus two gives 82",
+      "text": "`input()` returns strings. Adding `\"8\"` and `\"2\"` joins the digits. If both entries represent whole numbers, convert each with `int()` before adding."
+    },
+    {
+      "title": "The draft shows `{name}`",
+      "text": "Check that `f` comes before the first quote. A regular string leaves the braces and the name in place."
+    },
+    {
+      "title": "The extra spaces remain",
+      "text": "Calling `raw.strip()` and then printing `raw` shows the original. Store the result with `clean = raw.strip()` and display `clean`."
+    },
+    {
+      "title": "A blank name still produces a draft",
+      "text": "If you enter only spaces, `strip()` returns an empty string. Hold back any draft without a name. Chapter 5 shows how to check a condition."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "You type `008` and press Enter. What does `input()` return?",
+      "hint": "Did you ask for a number?",
+      "why": "The string keeps both leading zeros.",
+      "choices": [
+        "The string `\"008\"`",
+        "The integer `8`",
+        "The float `8.0`"
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "What does `\"  A  B  \".strip()` return?",
+      "hint": "Check the middle separately from the edges.",
+      "why": "Both spaces between the letters remain.",
+      "choices": [
+        "`\"AB\"` (no space)",
+        "`\"A B\"` (one space)",
+        "`\"A  B\"` (two spaces)"
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "choice",
+      "q": "How many items does `\"A||C\".split(\"|\")` produce?",
+      "hint": "Look between the two bars.",
+      "why": "The list contains A, an empty string, and C.",
+      "choices": [
+        "Two",
+        "Three",
+        "One"
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "code",
+      "q": "Use the prompt `Team: ` to read ` ab09 `. Remove spaces at the ends and display the code in capital letters.",
+      "hint": "Use `strip()` before `upper()`.",
+      "why": "Neither method changes the digits.",
+      "run": true,
+      "code": "team = input(\"Team: \").strip()\nprint(team.upper())",
+      "expect": "Team: AB09",
+      "stdin": " ab09 \n"
+    },
+    {
+      "kind": "code",
+      "q": "Replace both instances of `stickers` in `stickers, stickers` with `labels`. Display the result.",
+      "hint": "One call to `replace()` can handle both matches.",
+      "why": "The comma and space are outside the matches.",
+      "run": true,
+      "code": "tasks = \"stickers, stickers\"\nprint(tasks.replace(\"stickers\", \"labels\"))",
+      "expect": "labels, labels"
+    },
+    {
+      "kind": "code",
+      "q": "Use the prompts `Name: ` and `Task: ` to read ` Alex ` and ` check the list `. Trim the ends and use an f-string to display `Alex, please check the list today.`",
+      "hint": "Clean both entries. Keep punctuation outside the braces.",
+      "why": "The prompts count as output. Only the cleaned text goes into the message.",
+      "run": true,
+      "code": "name = input(\"Name: \").strip()\nwork = input(\"Task: \").strip()\nprint(f\"{name}, please {work} today.\")",
+      "expect": "Name: Task: Alex, please check the list today.",
+      "stdin": " Alex \n check the list \n"
+    }
+  ],
+  "workplace": "Before sharing a shift note, compare the original team code with the cleaned version. Look for spaces inside codes and names. Check the task wording separately so a change to one field does not affect another.",
+  "checklist": [
+    "I can tell the prompt, typed input, and program output apart.",
+    "I can clean, split, and replace parts of a string.",
+    "I can use an f-string to make a draft."
+  ],
+  "sources": [
+    {
+      "title": "Built-in functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    },
+    {
+      "title": "Built-in Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "title": "7. Input and output",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html"
+    }
+  ]
+}

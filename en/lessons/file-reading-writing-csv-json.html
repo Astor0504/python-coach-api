@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python file handling for text, CSV, and JSON</title>
+<meta name="description" content="Read and write text, CSV, and JSON with Python. Keep source files intact, preserve leading zeros in IDs, and handle file encodings.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/file-reading-writing-csv-json.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/file-reading-writing-csv-json.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/file-reading-writing-csv-json.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/file-reading-writing-csv-json.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python file handling for text, CSV, and JSON">
+<meta property="og:description" content="Read and write text, CSV, and JSON with Python. Keep source files intact, preserve leading zeros in IDs, and handle file encodings.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/file-reading-writing-csv-json.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python file handling for text, CSV, and JSON", "description": "Read and write text, CSV, and JSON with Python. Keep source files intact, preserve leading zeros in IDs, and handle file encodings.", "url": "https://python-coach-api.vercel.app/en/lessons/file-reading-writing-csv-json.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/file-reading-writing-csv-json.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Bonus B</p><h1>Read and write files</h1>
+<div class="goal"><strong>By the end</strong><p>Write a sample file and verify that the program can read it back without overwriting the source.</p></div>
+<p>A variable is like a note you hold while you work. A file is a note you place in a named folder. Pick the folder and decide whether you need a new page before you open it.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Write a new file and read it back</a></li><li><a href="#s2">Read one line at a time</a></li><li><a href="#s3">Use CSV for rows with named fields</a></li><li><a href="#s4">Save nested settings with JSON</a></li><li><a href="#s5">Check paths, encodings, and existing files</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Write a new file and read it back</h2><p>Save a short reminder for a shipping review. The code creates its own temporary folder in the current working directory. Nothing depends on an earlier example. Leave your real files out of the temporary folder. The outer <code>with</code> removes the folder and its contents when the block ends, so copy any example output you want to keep into an approved location before building your own version.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;review.txt&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        f.write(<span class="s">&quot;Review the shipping total\n&quot;</span>)
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        print(f.read().rstrip(<span class="s">&quot;\n&quot;</span>))</code></pre><div class="out"><b>Output</b><pre tabindex="0">Review the shipping total</pre></div></div>
+<p><code>path.open()</code> opens the file at the selected path. The inner <code>with</code> closes the file when its block ends, even if the code raises an exception. <code>as f</code> gives the open file a name for that block. In this example the second block starts after the first file closes, so you can read the saved content. The <code>encoding</code> setting tells Python how to represent text as bytes.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Mode</th><th scope="col">What happens</th></tr></thead><tbody><tr><td><code>r</code></td><td>Read an existing file. A missing file causes an error.</td></tr><tr><td><code>x</code></td><td>Create a new file. Stop if that name already exists.</td></tr><tr><td><code>w</code></td><td>Create a file or clear its existing contents at open time.</td></tr><tr><td><code>a</code></td><td>Add to the end. Create a file if necessary.</td></tr><tr><td><code>rb</code> and <code>wb</code></td><td>Read and write bytes without a text encoding. <code>wb</code> clears an existing file.</td></tr></tbody></table></div>
+<p>For a new export, give the output a distinct path and use <code>x</code>. If a file already exists, investigate rather than switch to <code>w</code>. The latter does not give you a second chance to confirm before replacing the old contents.</p>
+<h2 id="s2">Read one line at a time</h2><p><code>read()</code> takes all the text left from the current position. <code>readline()</code> takes the next line. <code>readlines()</code> returns the remaining lines as a list. To process a large file, iterate over the open file with <code>for line in f</code>. You can check a line, write a result, and move on without keeping the whole input in memory.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;steps.txt&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        f.writelines([<span class="s">&quot;Collect the report\n&quot;</span>, <span class="s">&quot;Compare fees\n&quot;</span>, <span class="s">&quot;Record results\n&quot;</span>])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        print(f.readline().rstrip(<span class="s">&quot;\n&quot;</span>))
+        <span class="k">for</span> line <span class="k">in</span> f:
+            print(line.rstrip(<span class="s">&quot;\n&quot;</span>))</code></pre><div class="out"><b>Output</b><pre tabindex="0">Collect the report
+Compare fees
+Record results</pre></div></div>
+<p>Put <code>\n</code> at the end of each string you want on its own line. <code>writelines()</code> does not add it for you. <code>rstrip(&quot;\n&quot;)</code> removes trailing newline characters without stripping spaces. After the first <code>readline()</code> call, the loop starts on the second line. Open the file again if you need to restart at the first line.</p>
+<p><code>Path(folder) / &quot;steps.txt&quot;</code> joins a folder and file name. The slash is an operator on the path object; it is not a request to divide two values. Older code may use <code>os.path.join()</code> and get a string. A relative path is relative to where the program runs, not necessarily the folder where you saved the script.</p>
+<h2 id="s3">Use CSV for rows with named fields</h2><p>A CSV file holds fields such as a product code, label, and count. A label can include a comma, so splitting each line at commas can create extra fields. The standard library&#x27;s <code>csv</code> module handles quoted fields. Open the file with <code>newline=&quot;&quot;</code> so CSV can handle line endings itself.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> csv
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;check.csv&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        writer = csv.writer(f)
+        writer.writerow([<span class="s">&quot;code&quot;</span>, <span class="s">&quot;label&quot;</span>, <span class="s">&quot;quantity&quot;</span>])
+        writer.writerow([<span class="s">&quot;0012&quot;</span>, <span class="s">&quot;Label, spare&quot;</span>, 3])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        rows = list(csv.reader(f))
+        print(len(rows[1]))
+        print(rows[1][1])
+        print(int(rows[1][2]) + 1)</code></pre><div class="out"><b>Output</b><pre tabindex="0">3
+Label, spare
+4</pre></div></div>
+<p>The reader returns strings by default. Convert the quantity with <code>int()</code> before adding to it, but leave the code as text to preserve leading zeros. The example uses <code>list()</code> because the input is short. For a large export, read the header first and process the remaining rows in a loop.</p>
+<p>If your team uses a separate data analysis package, check how it reads text IDs and whether it infers a number. A spreadsheet may interpret an ID when you open the CSV, so check the exported text before assuming the zeros were lost. For a known UTF-8 file with a byte order mark, read it with <code>utf-8-sig</code>; for a confirmed older Windows cp1252 export, use <code>cp1252</code>. Do not assume that every Windows export uses that encoding.</p>
+<h2 id="s4">Save nested settings with JSON</h2><p>Settings may include a yes-or-no option and a list of fields to review. JSON can preserve those separate types together. Use <code>json.dump()</code> and <code>json.load()</code> when you are writing to and reading from an open file. Use <code>dumps()</code> and <code>loads()</code> to work with strings instead.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> json
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;settings.json&quot;</span>
+    settings = {<span class="s">&quot;notify&quot;</span>: <span class="k">True</span>, <span class="s">&quot;items&quot;</span>: [<span class="s">&quot;currency&quot;</span>, <span class="s">&quot;amount&quot;</span>]}
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        json.dump(settings, f, ensure_ascii=<span class="k">False</span>, indent=2)
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        result = json.load(f)
+    print(result[<span class="s">&quot;items&quot;</span>][0])
+    text = json.dumps({<span class="s">&quot;rows&quot;</span>: 4})
+    print(json.loads(text)[<span class="s">&quot;rows&quot;</span>])</code></pre><div class="out"><b>Output</b><pre tabindex="0">currency
+4</pre></div></div>
+<p><code>indent=2</code> makes the saved structure easier to read without changing its values. When names contain accents, UTF-8 with <code>ensure_ascii=False</code> lets you see those characters instead of escape sequences. Keep one top-level value in a JSON file. Appending a second object to the end does not produce a valid JSON document.</p>
+<h2 id="s5">Check paths, encodings, and existing files</h2><p>If you see <code>FileNotFoundError</code>, check the current working directory, the exact file name, and the file extension. For <code>UnicodeDecodeError</code>, check which text encoding the source used. Ask for a UTF-8 export if you cannot identify the encoding. Ignoring undecodable text can hide data loss.</p>
+<p>If <code>x</code> raises <code>FileExistsError</code>, keep the existing output and choose a different name. Test first with fictional records or a copy and write into a separate folder.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>Protect source files from overwrites</h3><p>Read the source and choose a separate output path. Use exclusive creation when you expect a new file.</p><h3>Splitting CSV rows on commas</h3><p>A quoted field may contain a comma. Let the CSV reader handle it.</p><h3>Ignoring an encoding error</h3><p>Check the file and ask how it was exported instead of skipping text that does not decode.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. Which mode rejects an existing path without replacing it?</h3><div class="choices"><button type="button"><code>w</code></button><button type="button"><code>x</code></button><button type="button"><code>a</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Look for exclusive creation.</template><template class="why"><code>x</code> creates a file only if it does not exist.</template><noscript><details><summary>Show the answer</summary><p><code>x</code>. <code>x</code> creates a file only if it does not exist.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. Which option iterates over a large file without reading it all first?</h3><div class="choices"><button type="button"><code>f.readlines()</code></button><button type="button"><code>f.read()</code></button><button type="button"><code>for line in f</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Work on each line as it arrives.</template><template class="why">The loop reads and processes the lines in order.</template><noscript><details><summary>Show the answer</summary><p><code>for line in f</code>. The loop reads and processes the lines in order.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>3. Which function turns a JSON string into Python data?</h3><div class="choices"><button type="button"><code>json.loads()</code></button><button type="button"><code>json.load()</code></button><button type="button"><code>json.dumps()</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: There is no file to open.</template><template class="why"><code>loads()</code> takes the string; <code>load()</code> takes an open file.</template><noscript><details><summary>Show the answer</summary><p><code>json.loads()</code>. <code>loads()</code> takes the string; <code>load()</code> takes an open file.</p></details></noscript></section>
+<section class="q"><h3>4. Write three handoff steps, Receive, Match, and Archive, one per line. Read and print them without their saved line endings.</h3><details><summary>Show a hint</summary><p>Add a newline to each string before writing.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;handoff.txt&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        f.writelines([<span class="s">&quot;Receive\n&quot;</span>, <span class="s">&quot;Match\n&quot;</span>, <span class="s">&quot;Archive\n&quot;</span>])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        <span class="k">for</span> line <span class="k">in</span> f:
+            print(line.rstrip(<span class="s">&quot;\n&quot;</span>))</code></pre><div class="out"><b>Output</b><pre tabindex="0">Receive
+Match
+Archive</pre></div></div><p>The loop prints each stored line once.</p></details></section>
+<section class="q"><h3>5. Write a CSV record with the label Sample, North and count 9. Read it back and print the full label.</h3><details><summary>Show a hint</summary><p>Let the writer quote the field that contains a comma.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> csv
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;orders.csv&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        csv.writer(f).writerow([<span class="s">&quot;Sample, North&quot;</span>, 9])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        <span class="k">for</span> row <span class="k">in</span> csv.reader(f):
+            print(row[0])</code></pre><div class="out"><b>Output</b><pre tabindex="0">Sample, North</pre></div></div><p>The reader restores the quoted field as one value.</p></details></section>
+<section class="q"><h3>6. Store <code>{&#x27;approved&#x27;: False}</code> in a JSON file and print the field after you read it back.</h3><details><summary>Show a hint</summary><p>Write to the file with <code>dump()</code> and read it with <code>load()</code>.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> json
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;decision.json&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        json.dump({<span class="s">&quot;approved&quot;</span>: <span class="k">False</span>}, f)
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        data = json.load(f)
+    print(data[<span class="s">&quot;approved&quot;</span>])</code></pre><div class="out"><b>Output</b><pre tabindex="0">False</pre></div></div><p>The value you read is a Boolean, not text.</p></details></section>
+<h2>Use it at work</h2><p>Read a monthly export without changing it. Write a new copy for review and verify the row count, column count, and IDs before sharing.</p>
+<h2>Check yourself</h2><ul><li>I can explain what the four common text file modes do.</li><li>I can use <code>with</code> and preserve commas inside CSV fields.</li><li>I know which JSON operations take a file and which use a string.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/inputoutput.html" rel="noopener" target="_blank">Input and Output</a></li><li><a href="https://docs.python.org/3/library/csv.html" rel="noopener" target="_blank">csv — CSV File Reading and Writing</a></li><li><a href="https://docs.python.org/3/library/json.html" rel="noopener" target="_blank">json — JSON encoder and decoder</a></li><li><a href="https://docs.python.org/3/library/pathlib.html" rel="noopener" target="_blank">pathlib — Object-oriented filesystem paths</a></li><li><a href="https://docs.python.org/3/library/os.path.html" rel="noopener" target="_blank">os.path — Common pathname manipulations</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="git-version-history-and-branches.html" rel="prev">← Bonus A: Git history and branches</a><a href="type-hints-and-mypy-at-work.html" rel="next">Bonus C: Type hints for workplace Python →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

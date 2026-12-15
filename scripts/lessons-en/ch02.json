@@ -1,0 +1,266 @@
+{
+  "id": 1,
+  "title": "Turn a work routine into a Python program",
+  "slug": "from-procedure-to-python",
+  "seo_title": "How to number a checklist with a Python for loop",
+  "description": "Use a closing checklist to learn how lists and loops work. Add numbers with enumerate and test what happens when you move a task or start with an empty list.",
+  "goal": "Turn a written procedure into a list of tasks that Python numbers for you, even when the order changes.",
+  "analogy": "Picture a stack of task cards and a roll of numbered stickers. Put the cards in order first. Hand out the stickers as you read the cards, not when you write them.",
+  "sections": [
+    {
+      "h": "Write one line of the closing checklist",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The evening team at a community center checks each room before closing. Your supervisor often adds a task in the middle of the checklist. Every time that happens, you have to change all the numbers below it. Start by deciding how one line should look."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "print(1, \"Count keys\")",
+          "expect": "1 Count keys"
+        },
+        {
+          "type": "p",
+          "text": "The comma inside `print()` separates two values. Python shows them with one space in between. Type the number without quotes. Put the words in quotes to show that they are text. This line produces the right result today. But if you move this task to the end tomorrow, the number stays at one."
+        }
+      ]
+    },
+    {
+      "h": "Separate the tasks from the numbering rule",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A program is a set of instructions that a computer can follow. Before you write the instructions, ask two questions. How do you organize the information? That arrangement is the data structure. How do you get the result you need? A clear set of steps that finishes the job in a finite number of steps is an algorithm."
+        },
+        {
+          "type": "p",
+          "text": "For the checklist, order matters. The same task might even appear twice, once before a delivery and once after it. A Python list keeps items in order and allows repeats. Put the tasks in square brackets and separate them with commas. The `=` sign gives this list the name `steps` so you can use it again on the next line."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "steps = [\"Count keys\", \"Check windows\", \"Pass on the logbook\"]\nprint(steps)",
+          "expect": "['Count keys', 'Check windows', 'Pass on the logbook']"
+        },
+        {
+          "type": "p",
+          "text": "Look at the brackets and quotes in the result. They help you see where one task ends and the next begins. That is useful for checking the input, but the evening team wants one task per line, with numbers starting at one. Now you need an algorithm."
+        }
+      ]
+    },
+    {
+      "h": "Follow a flowchart without drawing it",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A flowchart shows the route through a job. An oval often marks the start or end. A rectangle describes an action. A diamond holds a question with different paths for different answers. Arrows point to the next step. Use the last column below in place of arrows. Start at the top and follow the directions."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Step",
+            "What to do",
+            "Where to go"
+          ],
+          "rows": [
+            [
+              "Start",
+              "Get the list. Set the number to one.",
+              "Check"
+            ],
+            [
+              "Check",
+              "Is there another task?",
+              "Yes: Display. No: End."
+            ],
+            [
+              "Display",
+              "Take the next task. Show its number and text.",
+              "Update"
+            ],
+            [
+              "Update",
+              "Add one to the number.",
+              "Check"
+            ],
+            [
+              "End",
+              "Leave the list alone.",
+              "Stop here."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Trace the route with your finger. You show the keys first, then the windows, then the logbook. After the logbook, you still visit Check once more. This time the answer is no. Three tasks mean four visits to Check. Now try the route with no tasks. You go from Start to Check to End without showing a single number."
+        }
+      ]
+    },
+    {
+      "h": "Write a plan a coworker can read",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pseudocode is a rough plan for a program in words. It lets you check the logic before you worry about Python spelling or punctuation. See if someone on the evening team can follow this plan without asking you a question."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start the next number at one.",
+            "Read each task in order. Stop when no tasks remain.",
+            "For each task, show the current number and the task. Then increase the number by one."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Reading a task does not remove it from the list. Think of sliding a bookmark down the page. Now imagine a paper checklist where each task has its number written in front, such as \"2. Check windows\". If you move that line to the top, it still says 2, so the number is stuck to the task. Keep the numbers out of the task text and follow the plan again."
+        }
+      ]
+    },
+    {
+      "h": "Display one task at a time",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A loop repeats a group of instructions. Read `for step in steps:` as “take each task in order and call the current one `step`.” End that line with a colon. On the next line, insert four spaces before `print`. Those spaces form an indent that tells Python which instruction belongs inside the loop."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "steps = [\"Count keys\", \"Check windows\", \"Pass on the logbook\"]\nfor step in steps:\n    print(step)",
+          "expect": "Count keys\nCheck windows\nPass on the logbook"
+        },
+        {
+          "type": "p",
+          "text": "The tasks now appear on separate lines. To add numbers, use `enumerate()`. It gives you a pair each time: a number and a task. The first name, `number`, gets the number. The second, `step`, gets the task. Set `start=1` to begin at one. Python handles the increase for you."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "steps = [\"Count keys\", \"Check windows\", \"Pass on the logbook\"]\nfor number, step in enumerate(steps, start=1):\n    print(number, step)",
+          "expect": "1 Count keys\n2 Check windows\n3 Pass on the logbook"
+        },
+        {
+          "type": "note",
+          "text": "Insert `\"Check radios\",` right after the opening square bracket. Run the whole example again. Count keys now appears at number two, even though you did not change the loop."
+        }
+      ]
+    },
+    {
+      "h": "What runs your instructions?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Python is the language you write in. An interpreter is the program that runs your instructions. One common version, CPython, first translates your code into smaller instructions called bytecode. This translation step is called compilation. The interpreter then runs those instructions. A language can use both steps."
+        },
+        {
+          "type": "p",
+          "text": "Try to spot two different kinds of mistakes. If you leave out the colon on the loop line, you break a rule of the language. Python reports a syntax error before it starts running the script, even if the first line looks fine. If you leave out `start=1`, the script runs but starts at zero. Only a check against your team’s request catches that mistake."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "The first number is zero",
+      "text": "The default for `enumerate(steps)` is zero. Add `start=1` inside the parentheses after the list and a comma."
+    },
+    {
+      "title": "Python reports `IndentationError`",
+      "text": "Move the loop action to the next line and put four spaces before it. Avoid mixing tabs and spaces."
+    },
+    {
+      "title": "The entire list appears three times",
+      "text": "Inside the loop, display `step` for the current task, not `steps` for the whole list."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which plan keeps numbers separate from tasks?",
+      "hint": "Imagine adding a task at the top.",
+      "why": "Numbering at display time keeps all the task names intact.",
+      "choices": [
+        "Type a number into each task name.",
+        "Change the numbers by hand.",
+        "Store task names and number them as you display them."
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "choice",
+      "q": "What happens with an empty list in the flowchart?",
+      "hint": "Which step comes before Display?",
+      "why": "Check sends you to End before the first task.",
+      "choices": [
+        "One check and no tasks appear.",
+        "The number one appears alone.",
+        "An empty list appears repeatedly."
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "What is pseudocode for?",
+      "hint": "Who can follow the steps before you have a program?",
+      "why": "You can discuss the plan without using the rules of a programming language.",
+      "choices": [
+        "Running a Python file",
+        "Checking a plan with a coworker",
+        "Showing the final output"
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "code",
+      "q": "Store Read, Sort, and Export in a list. Display one word per line without numbers.",
+      "hint": "Print the current item inside a loop.",
+      "why": "Printing one item at a time keeps the brackets out of the result.",
+      "run": true,
+      "code": "steps = [\"Read\", \"Sort\", \"Export\"]\nfor step in steps:\n    print(step)",
+      "expect": "Read\nSort\nExport"
+    },
+    {
+      "kind": "code",
+      "q": "Page one already has two tasks. Display Count supplies and Lock cabinet on page two, starting at three.",
+      "hint": "Change the starting number in `enumerate()`.",
+      "why": "The starting number changes the count. It does not skip any tasks.",
+      "run": true,
+      "code": "steps = [\"Count supplies\", \"Lock cabinet\"]\nfor number, step in enumerate(steps, start=3):\n    print(number, step)",
+      "expect": "3 Count supplies\n4 Lock cabinet"
+    }
+  ],
+  "workplace": "When the supervisor changes the closing order, move the tasks in the list. Check the first and last lines and look for missing steps before you share the new checklist.",
+  "checklist": [
+    "I can tell the data structure apart from the numbering rule.",
+    "I can follow the flowchart with tasks and without them.",
+    "I can explain the plan in words and use Python to number each task."
+  ],
+  "sources": [
+    {
+      "title": "2. Using the Python Interpreter",
+      "url": "https://docs.python.org/3/tutorial/interpreter.html"
+    },
+    {
+      "title": "3. An Informal Introduction to Python",
+      "url": "https://docs.python.org/3/tutorial/introduction.html"
+    },
+    {
+      "title": "4. More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    },
+    {
+      "title": "Glossary",
+      "url": "https://docs.python.org/3/glossary.html"
+    },
+    {
+      "title": "Built-in functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    }
+  ]
+}

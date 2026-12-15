@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python lists, tuples, sets, and dictionaries</title>
+<meta name="description" content="Keep file names in order, count distinct visitors, and look up export settings by name. Choose a Python collection based on the work you need to do.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/list-tuple-set-dict-at-work.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/list-tuple-set-dict-at-work.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/list-tuple-set-dict-at-work.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/list-tuple-set-dict-at-work.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python lists, tuples, sets, and dictionaries">
+<meta property="og:description" content="Keep file names in order, count distinct visitors, and look up export settings by name. Choose a Python collection based on the work you need to do.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/list-tuple-set-dict-at-work.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python lists, tuples, sets, and dictionaries", "description": "Keep file names in order, count distinct visitors, and look up export settings by name. Choose a Python collection based on the work you need to do.", "url": "https://python-coach-api.vercel.app/en/lessons/list-tuple-set-dict-at-work.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/list-tuple-set-dict-at-work.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 6</p><h1>Choose a collection for your data</h1>
+<div class="goal"><strong>By the end</strong><p>Use four kinds of collections to organize a meeting and its reports.</p></div>
+<p>Use a line for arrival order, a form for fixed fields, a tally for distinct badges, and a labeled drawer for each setting.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Keep arrival order in a list</a></li><li><a href="#s2">Keep a fixed order in a tuple</a></li><li><a href="#s3">Count distinct visitors in a set</a></li><li><a href="#s4">Look up named settings in a dictionary</a></li><li><a href="#s5">Combine collections when a job needs them</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Keep arrival order in a list</h2><p>A collection holds several values together. Start with a list of files that you need to send in order. Put the file names in square brackets and separate them with commas. A list has numbered positions. These position numbers are called indexes. Python starts at zero, so <code>files[0]</code> is the first item. The next item is at index one, unlike a spreadsheet whose first row is numbered one.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>files = [<span class="s">&#x27;agenda.pdf&#x27;</span>, <span class="s">&#x27;map.pdf&#x27;</span>]
+print(files[0])
+files.append(<span class="s">&#x27;notes.pdf&#x27;</span>)
+files[1] = <span class="s">&#x27;updated_map.pdf&#x27;</span>
+print(files)</code></pre><div class="out"><b>Output</b><pre tabindex="0">agenda.pdf
+[&#x27;agenda.pdf&#x27;, &#x27;updated_map.pdf&#x27;, &#x27;notes.pdf&#x27;]</pre></div></div>
+<p>The <code>append()</code> method adds one item at the end. Assigning to <code>files[1]</code> replaces the second item and leaves the length unchanged. This list can keep two copies of the same name. An office may receive two forms with identical text from different people, so keeping both records can be important.</p>
+<p>Use <code>files.pop(0)</code> if you need to take the first item out of a working list. It returns the item and also removes it. After that, the item formerly at index one moves to index zero. Do not remove items from your only copy if you need the arrival history for an audit.</p>
+<h2 id="s2">Keep a fixed order in a tuple</h2><p>A tuple looks like a list, but you cannot add, remove, or replace its own entries. It works well for the layout of a report. For example, your export always places the account, team, and amount in that order. You can read a tuple by index and count its items with <code>len()</code>.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>columns = (<span class="s">&#x27;Account&#x27;</span>, <span class="s">&#x27;Team&#x27;</span>, <span class="s">&#x27;Amount&#x27;</span>)
+print(columns[1])
+print(len(columns))
+print(len((<span class="s">&#x27;Account&#x27;</span>,)))</code></pre><div class="out"><b>Output</b><pre tabindex="0">Team
+3
+1</pre></div></div>
+<p>A tuple with one item needs a comma after that item. Without the comma, <code>(&#x27;Account&#x27;)</code> is a string inside parentheses. The parentheses group the expression but do not create a tuple. Choose a tuple to express a fixed set of positions, not because it is always faster than a list.</p>
+<p>A tuple does not freeze an object inside it. If an entry points to a list, code can still edit that list. What stays fixed is which object the tuple entry points to. For a fixed report layout, use text names as the entries so the labels cannot change in place.</p>
+<h2 id="s3">Count distinct visitors in a set</h2><p>If one guest scans a badge twice, the staff may need to know both the number of scans and the number of distinct people. Use a set for the second number. A set keeps one copy of each distinct value. It does not preserve scan order and has no first item you can fetch with an index.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>badges = {<span class="s">&#x27;L12&#x27;</span>, <span class="s">&#x27;L12&#x27;</span>, <span class="s">&#x27;M04&#x27;</span>}
+badges.add(<span class="s">&#x27;P08&#x27;</span>)
+print(len(badges))
+print(<span class="s">&#x27;M04&#x27;</span> <span class="k">in</span> badges)
+badges.discard(<span class="s">&#x27;M04&#x27;</span>)
+print(<span class="s">&#x27;M04&#x27;</span> <span class="k">in</span> badges)</code></pre><div class="out"><b>Output</b><pre tabindex="0">3
+True
+False</pre></div></div>
+<p><code>in</code> tests whether a value is present. <code>add()</code> puts a value in a set, and <code>discard()</code> removes a value if it is present. If the value is absent, <code>discard()</code> does nothing. Use <code>set()</code> to start with no items. Empty braces, <code>{}</code>, make a dictionary. This example never prints the set itself because its display order is not guaranteed.</p>
+<p>Keep the scans in a list if you will need to see who arrived first or how many times a person scanned. The set is an additional view, not a replacement for the original data.</p>
+<h2 id="s4">Look up named settings in a dictionary</h2><p>A dictionary stores a value under a name or other key. A key identifies one entry. Here the keys are text labels such as <code>format</code> and <code>notify</code>. A colon separates each key from its value. A comma separates pairs.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>settings = {<span class="s">&#x27;format&#x27;</span>: <span class="s">&#x27;pdf&#x27;</span>, <span class="s">&#x27;notify&#x27;</span>: <span class="k">False</span>}
+print(settings[<span class="s">&#x27;format&#x27;</span>])
+settings[<span class="s">&#x27;notify&#x27;</span>] = <span class="k">True</span>
+settings[<span class="s">&#x27;folder&#x27;</span>] = <span class="s">&#x27;review&#x27;</span>
+print(settings[<span class="s">&#x27;notify&#x27;</span>])
+print(settings.get(<span class="s">&#x27;owner&#x27;</span>, <span class="s">&#x27;Unassigned&#x27;</span>))</code></pre><div class="out"><b>Output</b><pre tabindex="0">pdf
+True
+Unassigned</pre></div></div>
+<p>Use square brackets with the key, not an index, to look up a value. Assigning to an existing key changes its value. Assigning to a new key adds a pair. A lookup with square brackets raises <code>KeyError</code> if the key is missing. <code>get()</code> can return a fallback you supply. For a required owner, though, report the missing field instead of silently proceeding.</p>
+<p><code>&#x27;notify&#x27; in settings</code> checks whether that key is present, even if its value is <code>False</code>. If you need the value, look it up. An existing setting that is turned off is not the same as a setting that was never provided.</p>
+<h2 id="s5">Combine collections when a job needs them</h2><p>The same meeting can rely on a list for arrival order, a tuple for the report columns, a set for distinct badges, and a dictionary for export settings. Choose based on the question you will ask later. Ask whether you need the order, the duplicates, a named lookup, or a layout that should stay fixed.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>Start at index zero</h3><p><code>files[1]</code> asks for a second item that may not exist.</p><h3>Call append on its own</h3><p>Do not assign its return value back to the list. The action changes the list and returns <code>None</code>.</p><h3>Save the original order</h3><p>A set cannot restore arrival order or duplicate counts.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="2"><h3>1. Which collection keeps requests in arrival order and allows repeats?</h3><div class="choices"><button type="button">A set</button><button type="button">A dictionary keyed by name</button><button type="button">A list</button></div><p class="fb" role="status"></p><template class="hint">Hint: You need both order and duplicates.</template><template class="why">A list preserves both.</template><noscript><details><summary>Show the answer</summary><p>A list. A list preserves both.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Which expression is a one-item tuple?</h3><div class="choices"><button type="button"><code>(&#x27;Check&#x27;,)</code></button><button type="button"><code>(&#x27;Check&#x27;)</code></button><button type="button"><code>[&#x27;Check&#x27;]</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Look for the comma.</template><template class="why">The trailing comma creates a tuple.</template><noscript><details><summary>Show the answer</summary><p><code>(&#x27;Check&#x27;,)</code>. The trailing comma creates a tuple.</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>3. With <code>settings = {&#x27;notify&#x27;: False}</code>, what does <code>&#x27;notify&#x27; in settings</code> return?</h3><div class="choices"><button type="button"><code>False</code></button><button type="button"><code>True</code></button><button type="button"><code>KeyError</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Test the key rather than its value.</template><template class="why">The key exists.</template><noscript><details><summary>Show the answer</summary><p><code>True</code>. The key exists.</p></details></noscript></section>
+<section class="q"><h3>4. Add <code>totals.csv</code> after <code>hours.csv</code> and <code>staff.csv</code>. Print the third name.</h3><details><summary>Show a hint</summary><p>Count from zero.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>files = [<span class="s">&#x27;hours.csv&#x27;</span>, <span class="s">&#x27;staff.csv&#x27;</span>]
+files.append(<span class="s">&#x27;totals.csv&#x27;</span>)
+print(files[2])</code></pre><div class="out"><b>Output</b><pre tabindex="0">totals.csv</pre></div></div><p>The third item is at index two.</p></details></section>
+<section class="q"><h3>5. Start a set with badges A10, A10, and B22. Add C34. Print the number of distinct badges, then whether A10 is present.</h3><details><summary>Show a hint</summary><p>A repeated value occupies one entry.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>badges = {<span class="s">&#x27;A10&#x27;</span>, <span class="s">&#x27;A10&#x27;</span>, <span class="s">&#x27;B22&#x27;</span>}
+badges.add(<span class="s">&#x27;C34&#x27;</span>)
+print(len(badges))
+print(<span class="s">&#x27;A10&#x27;</span> <span class="k">in</span> badges)</code></pre><div class="out"><b>Output</b><pre tabindex="0">3
+True</pre></div></div><p>Three distinct values remain.</p></details></section>
+<section class="q"><h3>6. Start with format <code>csv</code> and notify <code>False</code>. Change format to <code>xlsx</code>. Print the format, then look up recipient with the fallback <code>Not set</code>.</h3><details><summary>Show a hint</summary><p>Use square brackets to update and <code>get()</code> for the fallback.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>settings = {<span class="s">&#x27;format&#x27;</span>: <span class="s">&#x27;csv&#x27;</span>, <span class="s">&#x27;notify&#x27;</span>: <span class="k">False</span>}
+settings[<span class="s">&#x27;format&#x27;</span>] = <span class="s">&#x27;xlsx&#x27;</span>
+print(settings[<span class="s">&#x27;format&#x27;</span>])
+print(settings.get(<span class="s">&#x27;recipient&#x27;</span>, <span class="s">&#x27;Not set&#x27;</span>))</code></pre><div class="out"><b>Output</b><pre tabindex="0">xlsx
+Not set</pre></div></div><p>The recipient key is missing.</p></details></section>
+<h2>Use it at work</h2><p>Keep transaction IDs in a list for reconciliation and count distinct IDs in a separate set. Use a dictionary for the report period and export format.</p>
+<h2>Check yourself</h2><ul><li>I can choose a collection based on order and duplicates.</li><li>I can create a one-item tuple and an empty set.</li><li>I know when <code>get()</code> supplies a fallback.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener" target="_blank">Data Structures</a></li><li><a href="https://docs.python.org/3/library/stdtypes.html" rel="noopener" target="_blank">Built-in Types</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="if-else-work-decisions.html" rel="prev">← Chapter 5: Make decisions with if, elif, and else</a><a href="mutable-and-immutable-objects.html" rel="next">Chapter 7: Share or copy a Python object →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

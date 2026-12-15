@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python assignment, identity, and shallow or deep copies</title>
+<meta name="description" content="Find out why changes to a draft list also show up in the original. Check object identity and choose a copy that keeps your preview separate.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/mutable-and-immutable-objects.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/mutable-and-immutable-objects.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/mutable-and-immutable-objects.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/mutable-and-immutable-objects.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python assignment, identity, and shallow or deep copies">
+<meta property="og:description" content="Find out why changes to a draft list also show up in the original. Check object identity and choose a copy that keeps your preview separate.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/mutable-and-immutable-objects.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python assignment, identity, and shallow or deep copies", "description": "Find out why changes to a draft list also show up in the original. Check object identity and choose a copy that keeps your preview separate.", "url": "https://python-coach-api.vercel.app/en/lessons/mutable-and-immutable-objects.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/mutable-and-immutable-objects.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 7</p><h1>Share or copy a Python object</h1>
+<div class="goal"><strong>By the end</strong><p>Make a report preview without changing the approved version.</p></div>
+<p>Two labels can point to one tray. Changing the tray affects everyone who uses it, but moving one label does not move the other.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">See where two names point</a></li><li><a href="#s2">Give an immutable value a new name</a></li><li><a href="#s3">Compare values and identity</a></li><li><a href="#s4">Copy the layers you need to edit</a></li><li><a href="#s5">Follow the name inside a function</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">See where two names point</h2><p>You are preparing a preview of the files in a report. You want to add a test file to the preview but leave the approved list alone. Before you run this code, predict which files you will see in the original. The examples here only print values. They do not open or change any files on your computer.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>original = [<span class="s">&#x27;shift_summary.csv&#x27;</span>]
+draft = original
+draft.append(<span class="s">&#x27;test.csv&#x27;</span>)
+print(original)</code></pre><div class="out"><b>Output</b><pre tabindex="0">[&#x27;shift_summary.csv&#x27;, &#x27;test.csv&#x27;]</pre></div></div>
+<p>A name refers to an object, such as a list. Assignment with <code>=</code> does not copy the object. Here both names refer to the same list. Calling <code>append()</code> changes that list in place, which means it changes the object without making a replacement. You can see that change through either name. Lists, dictionaries, and sets are mutable, which means their contents can change in place.</p>
+<p>Now replace the append line with <code>draft = [&#x27;test.csv&#x27;]</code>. This assignment makes <code>draft</code> refer to a different list. It does not change the object that <code>original</code> still refers to. By contrast, <code>draft[0] = &#x27;test.csv&#x27;</code> updates a position in the current list. Check what is on the left of <code>=</code> to see whether you are naming an object or changing an item inside it.</p>
+<h2 id="s2">Give an immutable value a new name</h2><p>Strings are immutable. You cannot change the letters inside the original string object. You can create another string from it, and you can change which string a name refers to. Compare the labels in this example.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>label = <span class="s">&#x27;North&#x27;</span>
+preview = label
+preview = preview + <span class="s">&#x27; Office&#x27;</span>
+print(label)
+print(preview)</code></pre><div class="out"><b>Output</b><pre tabindex="0">North
+North Office</pre></div></div>
+<p>The expression to the right of <code>=</code> makes a string that includes the extra text. The assignment then changes where <code>preview</code> points. <code>label</code> still points to the old value. The same idea applies to <code>total = total + 1</code>: Python makes a new integer value available and assigns it to <code>total</code>. A tuple is also immutable, though a list inside a tuple can still change.</p>
+<h2 id="s3">Compare values and identity</h2><p>The names of two files can have equal text even if the list that holds one name is not the list that holds the other. <code>==</code> checks equality. For lists, it compares the items in order. <code>is</code> checks identity, which means whether both expressions point to the exact same object.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>listed = [<span class="s">&#x27;Review&#x27;</span>]
+alias = listed
+separate = [<span class="s">&#x27;Review&#x27;</span>]
+print(listed == separate)
+print(listed <span class="k">is</span> separate)
+print(id(listed) == id(alias))</code></pre><div class="out"><b>Output</b><pre tabindex="0">True
+False
+True</pre></div></div>
+<p><code>id()</code> gives an integer that identifies a live object within a run. The integer is not an invoice number or a stable key for your spreadsheet. This example compares identity values instead of printing a number that may differ on another run. Use <code>==</code> for text and numbers. Python may reuse an object for some equal values, so <code>is</code> is not a test you should depend on for equal text.</p>
+<h2 id="s4">Copy the layers you need to edit</h2><p>For a flat list of strings, use <code>copy()</code> to make a new list. This is a shallow copy because only the outer list is new. Its entries still point to the same strings, but that is fine because strings cannot change in place.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>original = [<span class="s">&#x27;schedule.xlsx&#x27;</span>]
+preview = original.copy()
+preview.append(<span class="s">&#x27;backup.xlsx&#x27;</span>)
+print(original)
+print(preview)</code></pre><div class="out"><b>Output</b><pre tabindex="0">[&#x27;schedule.xlsx&#x27;]
+[&#x27;schedule.xlsx&#x27;, &#x27;backup.xlsx&#x27;]</pre></div></div>
+<p>A dictionary can hold a list as one of its values. A shallow copy of that dictionary still shares the inner list. For plain nested collections like the one below, <code>deepcopy()</code> can also copy inner containers. The <code>import</code> line makes that tool available from Python&#x27;s standard library, the collection of tools that ships with Python.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> copy <span class="k">import</span> deepcopy
+original = {<span class="s">&#x27;tasks&#x27;</span>: [<span class="s">&#x27;Review&#x27;</span>]}
+shallow = original.copy()
+deep = deepcopy(original)
+shallow[<span class="s">&#x27;tasks&#x27;</span>].append(<span class="s">&#x27;Stage&#x27;</span>)
+deep[<span class="s">&#x27;tasks&#x27;</span>].append(<span class="s">&#x27;Trial&#x27;</span>)
+print(original[<span class="s">&#x27;tasks&#x27;</span>])
+print(deep[<span class="s">&#x27;tasks&#x27;</span>])</code></pre><div class="out"><b>Output</b><pre tabindex="0">[&#x27;Review&#x27;, &#x27;Stage&#x27;]
+[&#x27;Review&#x27;, &#x27;Trial&#x27;]</pre></div></div>
+<p>To change only an outer field such as a folder name, a shallow copy can be enough. If you need to edit one shared inner list, you can copy that list alone. Choose which data must be separate before you choose the tool.</p>
+<h2 id="s5">Follow the name inside a function</h2><p>A function is a piece of code you can call to do a task. When you give it a list, its parameter is a local name that refers to the same list. The function can append to the shared list, and the caller sees the change. Assigning a new list to the parameter only changes the function&#x27;s local name. It does not change where the caller&#x27;s name points. If you need a safe preview, edit a copy and return it to the caller.</p>
+<p>For example, a report function can accept a list of approved totals, copy the list, and add a sample total to the copy. The next report can still use the original totals.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>Check assignments before editing</h3><p><code>draft = original</code> does not separate the two lists.</p><h3>Use real record IDs</h3><p>An object identity is not a business key.</p><h3>Check the inner lists</h3><p>A shallow copy can still share nested mutable objects.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="0"><h3>1. After <code>work = approved</code>, you append an item through <code>work</code>. What will <code>approved</code> show?</h3><div class="choices"><button type="button">The added item</button><button type="button">Only the old items</button><button type="button">A different list</button></div><p class="fb" role="status"></p><template class="hint">Hint: Did assignment copy the list?</template><template class="why">Both names refer to the same list.</template><noscript><details><summary>Show the answer</summary><p>The added item. Both names refer to the same list.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. After <code>draft = label</code> and <code>draft = draft + &#x27; ready&#x27;</code>, what is <code>label</code> if it started as <code>Order</code>?</h3><div class="choices"><button type="button"><code>&#x27;Order ready&#x27;</code></button><button type="button"><code>None</code></button><button type="button"><code>&#x27;Order&#x27;</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Only one name was reassigned.</template><template class="why">The old string does not change.</template><noscript><details><summary>Show the answer</summary><p><code>&#x27;Order&#x27;</code>. The old string does not change.</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>3. How do you test whether two lists contain the same items in order?</h3><div class="choices"><button type="button"><code>is</code></button><button type="button"><code>==</code></button><button type="button"><code>=</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Compare values.</template><template class="why"><code>==</code> compares content.</template><noscript><details><summary>Show the answer</summary><p><code>==</code>. <code>==</code> compares content.</p></details></noscript></section>
+<section class="q"><h3>4. Copy a list containing <code>jan.pdf</code>. Append <code>feb.pdf</code> to the copy. Print the original length, then the copy length.</h3><details><summary>Show a hint</summary><p>Copy before appending.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>report = [<span class="s">&#x27;jan.pdf&#x27;</span>]
+preview = report.copy()
+preview.append(<span class="s">&#x27;feb.pdf&#x27;</span>)
+print(len(report))
+print(len(preview))</code></pre><div class="out"><b>Output</b><pre tabindex="0">1
+2</pre></div></div><p>The lists are separate.</p></details></section>
+<section class="q"><h3>5. Build two lists separately, each with the integer 7. Print whether their contents match, then whether they are the same object.</h3><details><summary>Show a hint</summary><p>Use two list expressions.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>first = [7]
+second = [7]
+print(first == second)
+print(first <span class="k">is</span> second)</code></pre><div class="out"><b>Output</b><pre tabindex="0">True
+False</pre></div></div><p>The values match but the objects differ.</p></details></section>
+<section class="q"><h3>6. Copy <code>{&#x27;formats&#x27;: [&#x27;csv&#x27;]}</code> so you can add <code>pdf</code> to the preview&#x27;s format list. Print the original list, then the preview list.</h3><details><summary>Show a hint</summary><p>The list is inside the dictionary.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> copy <span class="k">import</span> deepcopy
+settings = {<span class="s">&#x27;formats&#x27;</span>: [<span class="s">&#x27;csv&#x27;</span>]}
+preview = deepcopy(settings)
+preview[<span class="s">&#x27;formats&#x27;</span>].append(<span class="s">&#x27;pdf&#x27;</span>)
+print(settings[<span class="s">&#x27;formats&#x27;</span>])
+print(preview[<span class="s">&#x27;formats&#x27;</span>])</code></pre><div class="out"><b>Output</b><pre tabindex="0">[&#x27;csv&#x27;]
+[&#x27;csv&#x27;, &#x27;pdf&#x27;]</pre></div></div><p>The preview has its own inner list.</p></details></section>
+<h2>Use it at work</h2><p>Before you change the columns of a monthly report, copy the configuration you will edit. Print both versions and confirm that the approved one can still be used for export.</p>
+<h2>Check yourself</h2><ul><li>I can distinguish assignment from in-place changes.</li><li>I can compare equality and identity.</li><li>I can decide when a shallow copy is enough.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/reference/datamodel.html" rel="noopener" target="_blank">Data model</a></li><li><a href="https://docs.python.org/3/library/functions.html#id" rel="noopener" target="_blank">Built-in functions: id</a></li><li><a href="https://docs.python.org/3/library/copy.html" rel="noopener" target="_blank">Shallow and deep copying</a></li><li><a href="https://docs.python.org/3/faq/programming.html#how-do-i-write-a-function-with-output-parameters-call-by-reference" rel="noopener" target="_blank">Programming FAQ: argument passing</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="list-tuple-set-dict-at-work.html" rel="prev">← Chapter 6: Choose a collection for your data</a><a href="for-and-while-loops.html" rel="next">Chapter 8: Repeat office tasks with loops →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

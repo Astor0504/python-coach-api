@@ -1,0 +1,211 @@
+{
+  "id": 5,
+  "slug": "list-tuple-set-dict-at-work",
+  "title": "Choose a collection for your data",
+  "seo_title": "Python lists, tuples, sets, and dictionaries",
+  "description": "Keep file names in order, count distinct visitors, and look up export settings by name. Choose a Python collection based on the work you need to do.",
+  "goal": "Use four kinds of collections to organize a meeting and its reports.",
+  "analogy": "Use a line for arrival order, a form for fixed fields, a tally for distinct badges, and a labeled drawer for each setting.",
+  "sections": [
+    {
+      "h": "Keep arrival order in a list",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A collection holds several values together. Start with a list of files that you need to send in order. Put the file names in square brackets and separate them with commas. A list has numbered positions. These position numbers are called indexes. Python starts at zero, so `files[0]` is the first item. The next item is at index one, unlike a spreadsheet whose first row is numbered one."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = ['agenda.pdf', 'map.pdf']\nprint(files[0])\nfiles.append('notes.pdf')\nfiles[1] = 'updated_map.pdf'\nprint(files)",
+          "expect": "agenda.pdf\n['agenda.pdf', 'updated_map.pdf', 'notes.pdf']"
+        },
+        {
+          "type": "p",
+          "text": "The `append()` method adds one item at the end. Assigning to `files[1]` replaces the second item and leaves the length unchanged. This list can keep two copies of the same name. An office may receive two forms with identical text from different people, so keeping both records can be important."
+        },
+        {
+          "type": "p",
+          "text": "Use `files.pop(0)` if you need to take the first item out of a working list. It returns the item and also removes it. After that, the item formerly at index one moves to index zero. Do not remove items from your only copy if you need the arrival history for an audit."
+        }
+      ]
+    },
+    {
+      "h": "Keep a fixed order in a tuple",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A tuple looks like a list, but you cannot add, remove, or replace its own entries. It works well for the layout of a report. For example, your export always places the account, team, and amount in that order. You can read a tuple by index and count its items with `len()`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "columns = ('Account', 'Team', 'Amount')\nprint(columns[1])\nprint(len(columns))\nprint(len(('Account',)))",
+          "expect": "Team\n3\n1"
+        },
+        {
+          "type": "p",
+          "text": "A tuple with one item needs a comma after that item. Without the comma, `('Account')` is a string inside parentheses. The parentheses group the expression but do not create a tuple. Choose a tuple to express a fixed set of positions, not because it is always faster than a list."
+        },
+        {
+          "type": "p",
+          "text": "A tuple does not freeze an object inside it. If an entry points to a list, code can still edit that list. What stays fixed is which object the tuple entry points to. For a fixed report layout, use text names as the entries so the labels cannot change in place."
+        }
+      ]
+    },
+    {
+      "h": "Count distinct visitors in a set",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If one guest scans a badge twice, the staff may need to know both the number of scans and the number of distinct people. Use a set for the second number. A set keeps one copy of each distinct value. It does not preserve scan order and has no first item you can fetch with an index."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "badges = {'L12', 'L12', 'M04'}\nbadges.add('P08')\nprint(len(badges))\nprint('M04' in badges)\nbadges.discard('M04')\nprint('M04' in badges)",
+          "expect": "3\nTrue\nFalse"
+        },
+        {
+          "type": "p",
+          "text": "`in` tests whether a value is present. `add()` puts a value in a set, and `discard()` removes a value if it is present. If the value is absent, `discard()` does nothing. Use `set()` to start with no items. Empty braces, `{}`, make a dictionary. This example never prints the set itself because its display order is not guaranteed."
+        },
+        {
+          "type": "p",
+          "text": "Keep the scans in a list if you will need to see who arrived first or how many times a person scanned. The set is an additional view, not a replacement for the original data."
+        }
+      ]
+    },
+    {
+      "h": "Look up named settings in a dictionary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A dictionary stores a value under a name or other key. A key identifies one entry. Here the keys are text labels such as `format` and `notify`. A colon separates each key from its value. A comma separates pairs."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "settings = {'format': 'pdf', 'notify': False}\nprint(settings['format'])\nsettings['notify'] = True\nsettings['folder'] = 'review'\nprint(settings['notify'])\nprint(settings.get('owner', 'Unassigned'))",
+          "expect": "pdf\nTrue\nUnassigned"
+        },
+        {
+          "type": "p",
+          "text": "Use square brackets with the key, not an index, to look up a value. Assigning to an existing key changes its value. Assigning to a new key adds a pair. A lookup with square brackets raises `KeyError` if the key is missing. `get()` can return a fallback you supply. For a required owner, though, report the missing field instead of silently proceeding."
+        },
+        {
+          "type": "p",
+          "text": "`'notify' in settings` checks whether that key is present, even if its value is `False`. If you need the value, look it up. An existing setting that is turned off is not the same as a setting that was never provided."
+        }
+      ]
+    },
+    {
+      "h": "Combine collections when a job needs them",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The same meeting can rely on a list for arrival order, a tuple for the report columns, a set for distinct badges, and a dictionary for export settings. Choose based on the question you will ask later. Ask whether you need the order, the duplicates, a named lookup, or a layout that should stay fixed."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Start at index zero",
+      "text": "`files[1]` asks for a second item that may not exist."
+    },
+    {
+      "title": "Call append on its own",
+      "text": "Do not assign its return value back to the list. The action changes the list and returns `None`."
+    },
+    {
+      "title": "Save the original order",
+      "text": "A set cannot restore arrival order or duplicate counts."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which collection keeps requests in arrival order and allows repeats?",
+      "choices": [
+        "A set",
+        "A dictionary keyed by name",
+        "A list"
+      ],
+      "correct": 2,
+      "hint": "You need both order and duplicates.",
+      "why": "A list preserves both."
+    },
+    {
+      "kind": "choice",
+      "q": "Which expression is a one-item tuple?",
+      "choices": [
+        "`('Check',)`",
+        "`('Check')`",
+        "`['Check']`"
+      ],
+      "correct": 0,
+      "hint": "Look for the comma.",
+      "why": "The trailing comma creates a tuple."
+    },
+    {
+      "kind": "choice",
+      "q": "With `settings = {'notify': False}`, what does `'notify' in settings` return?",
+      "choices": [
+        "`False`",
+        "`True`",
+        "`KeyError`"
+      ],
+      "correct": 1,
+      "hint": "Test the key rather than its value.",
+      "why": "The key exists."
+    },
+    {
+      "kind": "code",
+      "q": "Add `totals.csv` after `hours.csv` and `staff.csv`. Print the third name.",
+      "run": true,
+      "code": "files = ['hours.csv', 'staff.csv']\nfiles.append('totals.csv')\nprint(files[2])",
+      "expect": "totals.csv",
+      "hint": "Count from zero.",
+      "why": "The third item is at index two."
+    },
+    {
+      "kind": "code",
+      "q": "Start a set with badges A10, A10, and B22. Add C34. Print the number of distinct badges, then whether A10 is present.",
+      "run": true,
+      "code": "badges = {'A10', 'A10', 'B22'}\nbadges.add('C34')\nprint(len(badges))\nprint('A10' in badges)",
+      "expect": "3\nTrue",
+      "hint": "A repeated value occupies one entry.",
+      "why": "Three distinct values remain."
+    },
+    {
+      "kind": "code",
+      "q": "Start with format `csv` and notify `False`. Change format to `xlsx`. Print the format, then look up recipient with the fallback `Not set`.",
+      "run": true,
+      "code": "settings = {'format': 'csv', 'notify': False}\nsettings['format'] = 'xlsx'\nprint(settings['format'])\nprint(settings.get('recipient', 'Not set'))",
+      "expect": "xlsx\nNot set",
+      "hint": "Use square brackets to update and `get()` for the fallback.",
+      "why": "The recipient key is missing."
+    }
+  ],
+  "workplace": "Keep transaction IDs in a list for reconciliation and count distinct IDs in a separate set. Use a dictionary for the report period and export format.",
+  "checklist": [
+    "I can choose a collection based on order and duplicates.",
+    "I can create a one-item tuple and an empty set.",
+    "I know when `get()` supplies a fallback."
+  ],
+  "sources": [
+    {
+      "url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "title": "Data Structures"
+    },
+    {
+      "url": "https://docs.python.org/3/library/stdtypes.html",
+      "title": "Built-in Types"
+    }
+  ]
+}

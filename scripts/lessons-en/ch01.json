@@ -1,0 +1,249 @@
+{
+  "id": 0,
+  "title": "Choose your first Python project",
+  "slug": "choose-a-first-python-project",
+  "seo_title": "How to choose a first Python project for office work",
+  "description": "Plan a small Python project around a weekly report. Write a reminder, choose a rule, and test your idea with made-up data before you use it at work.",
+  "goal": "Pick a task you repeat, describe the result you need, and write down how to check it.",
+  "analogy": "Think about the note you leave for someone covering your shift. You list what to look at, what to do in each case, and what to leave on your desk. A computer needs the same details, even the ones a coworker might guess.",
+  "sections": [
+    {
+      "h": "Start with one line you can use",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Every Friday you check which teams still need to send a weekly report. Reports are due at noon. You spend most of the morning typing the same reminder with a different team name. What if you could start with a draft and decide for yourself whether to send it? Here is what one draft might look like."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "print(\"South team: Please send your weekly report by noon on Friday.\")",
+          "expect": "South team: Please send your weekly report by noon on Friday."
+        },
+        {
+          "type": "p",
+          "text": "That one line of code is a Python program, a set of instructions for the computer. The instruction `print()` displays something on the screen. Put the words between straight double quotes inside the parentheses. Look for the team name in the result. The quotes tell Python where the text starts and ends. They do not appear in the draft."
+        },
+        {
+          "type": "note",
+          "text": "If you have a place to run Python 3.10 or later, paste the line that starts with `print` into the area where you type code. Run it and compare what appears with the result shown above. If you only have a phone, open a note and type the result you expect instead. You can plan the whole project on that note."
+        }
+      ]
+    },
+    {
+      "h": "Pick one step you often repeat",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Why do you want to change the way you work? If you want time back, time yourself on a normal Friday. Later, compare that with the time you spend running the program and reviewing the drafts. If you worry about missing a team, mark the right teams by hand first. Then compare the two lists name by name."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Task",
+            "Step for Python",
+            "Decision for you"
+          ],
+          "rows": [
+            [
+              "Weekly reports",
+              "List teams marked Missing",
+              "Did anyone get an extension?"
+            ],
+            [
+              "Meeting change",
+              "Insert a new date in a notice",
+              "Does the date work for everyone?"
+            ],
+            [
+              "Receipt checks",
+              "Count each receipt number",
+              "Do two entries belong together?"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Write down three things you did at least twice last week. Pick one where you can finish the sentence, “For every row, I check…” If you need to ask your manager about every decision, look for a smaller step. You might be able to sort the rows or copy a reference number before the meeting."
+        }
+      ]
+    },
+    {
+      "h": "Describe the job in three steps",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Read the team name and report status. Leave out personal names, email addresses, and attachments.",
+            "Draft a reminder only when the status is exactly `Missing`. Put blank or unfamiliar entries on a separate list for review. Skip teams marked `Received`.",
+            "Show the drafts and the review list. Do not send any messages."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Programmers call these steps input, processing, and output. Input means the information you provide. Processing means the rules you apply to it. Output means what you get back. A program can apply a rule to every row. It cannot tell whether a blank cell means someone forgot to enter a status or a team has the week off. Ask the person who keeps the list."
+        },
+        {
+          "type": "p",
+          "text": "Read the next example as a note to yourself. Each `print()` starts a new line of output after the text it displays. The words stay the same no matter which teams send a report. This code does not read a file or make any decisions yet."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "print(\"Read team names and report status.\")\nprint(\"Separate missing reports from entries to review.\")\nprint(\"Show drafts for approval.\")",
+          "expect": "Read team names and report status.\nSeparate missing reports from entries to review.\nShow drafts for approval."
+        }
+      ]
+    },
+    {
+      "h": "Write the answer before you build the program",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Use the three made-up records below. Cover the last column. Decide which teams need a draft and which ones need a second look. Write down your decisions before you uncover the answers. If you wait until a program gives you two drafts, both may look right at first glance."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Team",
+            "Status",
+            "Expected result"
+          ],
+          "rows": [
+            [
+              "South",
+              "Missing",
+              "One draft"
+            ],
+            [
+              "North",
+              "Received",
+              "Neither list"
+            ],
+            [
+              "East",
+              "Blank cell",
+              "Review list only"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Here is a check you can repeat: South gets the only draft, East appears on the review list, and nothing goes out. Now imagine a week when all three reports arrive early. An empty draft list is correct. How can you tell that the program ran? Ask it to display a count of the rows it checked. Three rows checked and zero drafts tell you more than a blank screen."
+        }
+      ]
+    },
+    {
+      "h": "Leave a note for your next practice session",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Set aside fifteen minutes. Spend five choosing a task. Take five more to describe the three steps and invent two records. Use the last five to predict what you should see for each one. Change the text below to fit your task. Later you can use conditions to make decisions and loops to repeat a step for each row."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "print(\"Goal: Find teams with missing reports.\")\nprint(\"Check: Show only the expected teams. Send nothing.\")",
+          "expect": "Goal: Find teams with missing reports.\nCheck: Show only the expected teams. Send nothing."
+        },
+        {
+          "type": "note",
+          "text": "Use invented data while you learn. Keep staff lists, account details, and passwords out of online practice tools. When you start working with files, try changes on a copy and compare the result with the original before replacing anything."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Your goal is to learn Python",
+      "text": "Name a result you could show someone. For example, list the teams with missing reports in three sample rows."
+    },
+    {
+      "title": "The screen says the job is done",
+      "text": "`print(\"Sent\")` displays a word. It does not send an email. Label the output as a draft until someone confirms delivery."
+    },
+    {
+      "title": "Every test row has the same status",
+      "text": "If all teams owe a report, a program that prints every name looks correct. Add a team that has already sent its report."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "What does `print(\"Backup complete\")` tell you for sure?",
+      "hint": "Look for a file name or a destination.",
+      "why": "The instruction displays text. It does not touch a file.",
+      "choices": [
+        "A copy exists.",
+        "The words appear on screen.",
+        "The old file is gone."
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "choice",
+      "q": "Which first goal can you check with a small list?",
+      "hint": "Can you predict an exact result?",
+      "why": "Only the first option tells you which rows to include.",
+      "choices": [
+        "Display teams marked Missing.",
+        "Make the office more efficient.",
+        "Write better emails."
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "Where does a blank status go?",
+      "hint": "A blank is not evidence of a missing report.",
+      "why": "A person needs to check that record.",
+      "choices": [
+        "Draft list",
+        "Received pile",
+        "Review list"
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "code",
+      "q": "Display `Draft: Please send your report` without a recipient.",
+      "hint": "Put the full message inside quotes.",
+      "why": "You create text, not a delivery instruction.",
+      "run": true,
+      "code": "print(\"Draft: Please send your report\")",
+      "expect": "Draft: Please send your report"
+    },
+    {
+      "kind": "code",
+      "q": "Display `Read sample list`, `Check status`, and `List missing reports` on separate lines.",
+      "hint": "Write one instruction per step.",
+      "why": "Each line describes one part of the job.",
+      "run": true,
+      "code": "print(\"Read sample list\")\nprint(\"Check status\")\nprint(\"List missing reports\")",
+      "expect": "Read sample list\nCheck status\nList missing reports"
+    }
+  ],
+  "workplace": "At your next handoff, show the person who keeps the report list one example to include and one to leave out. Agree on what a blank means before you build anything.",
+  "checklist": [
+    "I can name a reason for learning Python and a way to measure progress.",
+    "I can describe input, processing, and output.",
+    "I can predict results for two different sample records."
+  ],
+  "sources": [
+    {
+      "title": "1. Whetting Your Appetite",
+      "url": "https://docs.python.org/3/tutorial/appetite.html"
+    },
+    {
+      "title": "2. Using the Python Interpreter",
+      "url": "https://docs.python.org/3/tutorial/interpreter.html"
+    },
+    {
+      "title": "Built-in functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    }
+  ]
+}

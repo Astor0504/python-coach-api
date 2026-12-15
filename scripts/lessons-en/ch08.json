@@ -1,0 +1,214 @@
+{
+  "id": 7,
+  "slug": "for-and-while-loops",
+  "title": "Repeat office tasks with loops",
+  "seo_title": "Python for and while loops with range and lists",
+  "description": "List incoming files, count through batches, and set a stopping rule. Learn how to skip items and collect matching file names without changing the original list.",
+  "goal": "Plan a file review with a loop that stops predictably.",
+  "analogy": "A checklist can tell you to visit each folder once or to keep going until the pending tray is empty.",
+  "sections": [
+    {
+      "h": "Print each name in order",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You receive a few files before the end of the week and need a checklist for the handoff. Put the names in a list. A `for` loop takes one item at a time and runs the same actions for it. Each pass through the body of a loop is called an iteration. Run this example by itself and look for the action that happens after the loop finishes."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = ['schedule_a.csv', 'schedule_b.csv']\nfor filename in files:\n    print(f'Review: {filename}')\n    print('Check the columns')\nprint('End of list')",
+          "expect": "Review: schedule_a.csv\nCheck the columns\nReview: schedule_b.csv\nCheck the columns\nEnd of list"
+        },
+        {
+          "type": "p",
+          "text": "At the start of each pass, `filename` refers to the current list item. The first print uses an f-string, which puts the value of `filename` inside the message at the braces. Both indented lines run each time. The last print is not indented and runs once when there are no more items. If the list is empty, that final line still runs. This code displays a plan and never reads a file."
+        }
+      ]
+    },
+    {
+      "h": "Give each batch a number",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You can use `range()` to supply a series of integers without writing a list of them yourself. Use a start and a stop to show batch numbers. The stop is not included: `range(2, 6)` gives two through five."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "for batch in range(2, 6):\n    print(f'Batch {batch}')",
+          "expect": "Batch 2\nBatch 3\nBatch 4\nBatch 5"
+        },
+        {
+          "type": "p",
+          "text": "With one argument, the start is zero. `range(3)` gives zero, one, and two. If your printed labels start at one, use `range(1, 4)` instead. A third argument is the step, or the amount the number changes each time. `range(2, 8, 2)` gives two, four, and six. A step cannot be zero. Count down with `range(3, 0, -1)` to get three, two, and one. The stop still does not appear."
+        },
+        {
+          "type": "p",
+          "text": "Before you run a batch loop, write down three things: the first label you expect, the last label you expect, and the total count of labels. Try `range(2, 6)` and then `range(2, 5)`. Compare the two outputs. Both begin with batch two, but only the first gets to batch five. A correct first label cannot tell you whether the stop is right."
+        }
+      ]
+    },
+    {
+      "h": "Repeat until the queue is empty",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Use a `while` loop when a condition should control how long you keep going. You can use it with or without a list. For example, you might stop after a fixed number of files even when the list has more. Python checks the condition before every pass, including the first. This queue can handle at most two items per pass. `min()` returns the smaller argument, so the last pass will not remove two when only one remains."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "pending = 5\nwhile pending > 0:\n    finished = min(2, pending)\n    pending = pending - finished\n    print(f'Remaining: {pending}')",
+          "expect": "Remaining: 3\nRemaining: 1\nRemaining: 0"
+        },
+        {
+          "type": "p",
+          "text": "Trace the count by hand: five drops to three, then one, then zero. Python checks the condition again at zero and does not enter the loop. If zero is the starting count, there is no output. If the count never changes, the loop may never finish. Stop a stuck run with Ctrl+C in a terminal, or use your online runner's stop control. Then check which line should move the count toward zero."
+        }
+      ]
+    },
+    {
+      "h": "Skip one item or stop looking",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "To find the first file name ending in lowercase `.csv`, use `endswith()` to test each name. When you reach a name that does not qualify, `continue` skips the rest of that pass. When you find a match, `break` ends the loop. The code checks names only. It cannot tell whether a file exists or contains valid data."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = ['notes.txt', 'stock.csv', 'returns.csv']\nfor filename in files:\n    if not filename.endswith('.csv'):\n        continue\n    print(f'First match: {filename}')\n    break\nprint('Search ended')",
+          "expect": "First match: stock.csv\nSearch ended"
+        },
+        {
+          "type": "p",
+          "text": "If all names end in `.txt`, the final message still appears. It says that the search ended, not that it succeeded. To report success, set a Boolean flag before the loop and update it after a match. To process all matches, leave `break` out. Be careful with `continue` in a `while` loop. If it skips the line that updates the condition, the loop can get stuck."
+        }
+      ]
+    },
+    {
+      "h": "Save matches in a new list",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A list comprehension is a compact way to build a list from another collection. Read this one from the middle: for each name in `files`, keep it if its lowercase form ends in `.csv`. The first `name` tells Python to store the original text, not the lowercase copy."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = ['stock.CSV', 'notes.txt', 'arrivals.csv']\ncsv_files = [name for name in files if name.lower().endswith('.csv')]\nprint(csv_files)\nprint(len(files))",
+          "expect": "['stock.CSV', 'arrivals.csv']\n3"
+        },
+        {
+          "type": "p",
+          "text": "The new list keeps the order of the matches. The source list still has three entries. Use a regular loop when you need several actions per item, such as logging why you skipped a file and counting each reason."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Include the last number",
+      "text": "Make the stop one higher than the last number when counting up by one."
+    },
+    {
+      "title": "Update inside the loop",
+      "text": "Check whether a `continue` can skip the update."
+    },
+    {
+      "title": "Skip without stopping",
+      "text": "Use `continue` rather than `break` to keep checking later items."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which range gives 4, 5, and 6?",
+      "choices": [
+        "`range(4, 6)`",
+        "`range(4, 7)`",
+        "`range(3, 7)`"
+      ],
+      "correct": 1,
+      "hint": "The stop is excluded.",
+      "why": "Stop before seven."
+    },
+    {
+      "kind": "choice",
+      "q": "Which keyword skips the current item but keeps the loop going?",
+      "choices": [
+        "`continue`",
+        "`break`",
+        "`range`"
+      ],
+      "correct": 0,
+      "hint": "Only skip this pass.",
+      "why": "`break` ends the loop."
+    },
+    {
+      "kind": "choice",
+      "q": "How many times does the body of `while pending > 0` run if `pending` starts at zero?",
+      "choices": [
+        "Once",
+        "Forever",
+        "Zero times"
+      ],
+      "correct": 2,
+      "hint": "The condition is checked first.",
+      "why": "Zero does not pass the check."
+    },
+    {
+      "kind": "code",
+      "q": "Print checkpoints 3, 6, and 9, one per line, using `range()`.",
+      "run": true,
+      "code": "for checkpoint in range(3, 10, 3):\n    print(checkpoint)",
+      "expect": "3\n6\n9",
+      "hint": "Use a step of three.",
+      "why": "The loop stops before ten."
+    },
+    {
+      "kind": "code",
+      "q": "Start with four pending tasks. Finish one per pass and print the remaining count each time.",
+      "run": true,
+      "code": "pending = 4\nwhile pending > 0:\n    pending = pending - 1\n    print(pending)",
+      "expect": "3\n2\n1\n0",
+      "hint": "Subtract before printing.",
+      "why": "The count reaches zero."
+    },
+    {
+      "kind": "code",
+      "q": "Print a new list with only the CSV names from `plan.xlsx`, `receipts.CSV`, `notes.txt`, and `claims.csv`. Keep the original spelling.",
+      "run": true,
+      "code": "files = ['plan.xlsx', 'receipts.CSV', 'notes.txt', 'claims.csv']\nselected = [name for name in files if name.lower().endswith('.csv')]\nprint(selected)",
+      "expect": "['receipts.CSV', 'claims.csv']",
+      "hint": "Use lowercase only in the test.",
+      "why": "The output still holds the original names."
+    }
+  ],
+  "workplace": "Before a handoff, list the CSV reports you plan to check and note which files the filter skips. Verify the names before adding file operations. Skipping a file does not mean deleting it.",
+  "checklist": [
+    "I can loop through a list and pick a range stop.",
+    "I can tell when a while loop ends.",
+    "I can skip one item and save matches in a new list."
+  ],
+  "sources": [
+    {
+      "url": "https://docs.python.org/3/tutorial/controlflow.html",
+      "title": "More Control Flow Tools"
+    },
+    {
+      "url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "title": "Data Structures"
+    },
+    {
+      "url": "https://docs.python.org/3/reference/compound_stmts.html",
+      "title": "Compound statements"
+    }
+  ]
+}

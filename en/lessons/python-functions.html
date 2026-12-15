@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python functions: parameters, return values, and scope</title>
+<meta name="description" content="Turn repeated report steps into Python functions. Pass in file names and counts, return a message, and learn when a variable stays inside a function.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/python-functions.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/python-functions.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/python-functions.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/python-functions.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python functions: parameters, return values, and scope">
+<meta property="og:description" content="Turn repeated report steps into Python functions. Pass in file names and counts, return a message, and learn when a variable stays inside a function.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/python-functions.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python functions: parameters, return values, and scope", "description": "Turn repeated report steps into Python functions. Pass in file names and counts, return a message, and learn when a variable stays inside a function.", "url": "https://python-coach-api.vercel.app/en/lessons/python-functions.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/python-functions.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 10</p><h1>Write functions for repeatable tasks</h1>
+<div class="goal"><strong>By the end</strong><p>Write a function that builds a report message and gives it back to its caller.</p></div>
+<p>Think of a label printer. Set up the template once. Supply a new address each time you need a label.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Define a task and call it later</a></li><li><a href="#s2">Give the function different information</a></li><li><a href="#s3">Choose what to give back</a></li><li><a href="#s4">Keep track of names inside the function</a></li><li><a href="#s5">Leave a description for the next reader</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Define a task and call it later</h2><p>Before the night shift takes over, someone compares the report date with the shipping date. The reminder belongs in more than one checklist. Instead of typing it in each list, put the action in a function. A function is a named group of instructions you can run when you need them.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> remind_review():
+    print(<span class="s">&#x27;Check the report date before handoff.&#x27;</span>)
+
+print(<span class="s">&#x27;Start&#x27;</span>)
+remind_review()
+print(<span class="s">&#x27;End&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Start
+Check the report date before handoff.
+End</pre></div></div>
+<p>The word <code>def</code> starts the definition. Indent the line after the colon by four spaces to put it inside the function. Python learns the name when it reaches the definition, but it does not run the indented action then. The line <code>remind_review()</code> calls the function. Parentheses tell Python to run it. They are empty because this function does not need information from the caller.</p>
+<h2 id="s2">Give the function different information</h2><p>The morning file lists deliveries. The afternoon file lists returns. Show a file name and row count in each message. Write those two places in the template as parameters. A parameter is a name that receives a value when a function runs.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> make_summary(filename, rows):
+    <span class="k">return</span> <span class="s">f&#x27;{filename}: {rows} rows&#x27;</span>
+
+morning_note = make_summary(<span class="s">&#x27;deliveries.csv&#x27;</span>, 28)
+afternoon_note = make_summary(<span class="s">&#x27;returns.csv&#x27;</span>, 6)
+print(morning_note)
+print(afternoon_note)</code></pre><div class="out"><b>Output</b><pre tabindex="0">deliveries.csv: 28 rows
+returns.csv: 6 rows</pre></div></div>
+<p>The actual values in a call are arguments. In the first call, Python matches <code>&#x27;deliveries.csv&#x27;</code> to <code>filename</code> and <code>28</code> to <code>rows</code>. In the next call, those same parameters receive new values. This function does not open the files. It uses only the names and counts you supply.</p>
+<div class="box"><strong class="label">Note</strong><p>You can also write <code>make_summary(filename=&#x27;returns.csv&#x27;, rows=6)</code>. Each argument names the matching parameter. This can help when a caller might mix up two similar values.</p></div>
+<h2 id="s3">Choose what to give back</h2><p><code>print()</code> shows a value on the screen. <code>return</code> passes a value back to the caller and ends the call. If another step needs to store or change the message, give that step a return value instead of printing inside the function.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> show_pending(items):
+    print(<span class="s">f&#x27;{items} rows to review&#x27;</span>)
+
+result = show_pending(3)
+print(result)</code></pre><div class="out"><b>Output</b><pre tabindex="0">3 rows to review
+None</pre></div></div>
+<p>The first line comes from the function. The second comes from <code>print(result)</code> outside it. The function reaches the end without a <code>return</code>, so Python gives the caller <code>None</code>. In the next example both paths return a string. For a count of zero, the first return ends the call, so the next line does not run. Can you predict which path a count of one takes?</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> pending_message(items):
+    <span class="k">if</span> items == 0:
+        <span class="k">return</span> <span class="s">&#x27;No rows to review&#x27;</span>
+    <span class="k">return</span> <span class="s">f&#x27;{items} rows to review&#x27;</span>
+
+print(pending_message(0))
+print(pending_message(12))</code></pre><div class="out"><b>Output</b><pre tabindex="0">No rows to review
+12 rows to review</pre></div></div>
+<h2 id="s4">Keep track of names inside the function</h2><p>The part of a program where a name has meaning is its scope. The parameter <code>rows</code> below is local. It belongs to the current call. The name <code>rows</code> outside the function refers to the original count. The two names have the same spelling but do not share an assignment.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>rows = 31
+
+<span class="k">def</span> add_late_rows(rows):
+    rows = rows + 4
+    <span class="k">return</span> rows
+
+print(add_late_rows(rows))
+print(rows)</code></pre><div class="out"><b>Output</b><pre tabindex="0">35
+31</pre></div></div>
+<p>The first output is 35. The second is still 31. Inside the function, the assignment makes the local name refer to a different integer. To keep the new count outside, write <code>updated_rows = add_late_rows(rows)</code>. Your team can then see both counts. This example uses integers. Other values, such as lists, can change in place when a function calls a method on them.</p>
+<h2 id="s5">Leave a description for the next reader</h2><p>A docstring is a string you put first in the body of a function to describe its job. Tell the reader what to supply and what the function gives back. Include any limits that matter. For example, if the two counts come from different files, their difference says nothing about one import, so state that both numbers must come from the same import.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> skipped_rows(total, imported):
+    <span class="s">&quot;&quot;&quot;Return the number of rows left out of one import.&quot;&quot;&quot;</span>
+    <span class="k">return</span> total - imported
+
+print(skipped_rows.__doc__)
+print(skipped_rows(50, 47))</code></pre><div class="out"><b>Output</b><pre tabindex="0">Return the number of rows left out of one import.
+3</pre></div></div>
+<p>Here <code>__doc__</code> gives you the function&#x27;s description. Reading it does not run the calculation. A docstring explains a rule, but does not make Python enforce it. Check that the imported count does not exceed the total before using the result. For example, 12 imported out of 10 should send you back to the files, not to the next report step.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>The reminder never runs</h3><p>A definition is not a call. Use <code>remind_review()</code> after the definition.</p><h3>The caller receives <code>None</code></h3><p>Return a value from each path if the caller needs a value.</p><h3>The original count stays the same</h3><p>Changing the local parameter does not change the caller&#x27;s integer. Store the result outside the function.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. Which line runs <code>remind_review</code>?</h3><div class="choices"><button type="button"><code>remind_review</code></button><button type="button"><code>remind_review()</code></button><button type="button"><code>def remind_review():</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Look for a call.</template><template class="why">Parentheses call the function.</template><noscript><details><summary>Show the answer</summary><p><code>remind_review()</code>. Parentheses call the function.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Another step needs the amount. What should your function do?</h3><div class="choices"><button type="button">Return it.</button><button type="button">Print it only.</button><button type="button">Skip the calculation.</button></div><p class="fb" role="status"></p><template class="hint">Hint: The caller needs to store it.</template><template class="why">Returning hands the value back.</template><noscript><details><summary>Show the answer</summary><p>Return it.. Returning hands the value back.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. You set <code>count = 2</code>. A function named <code>add_one</code> takes a parameter also named <code>count</code>. It runs <code>count = count + 1</code>, then returns <code>count</code>. You call <code>add_one(count)</code> without storing the result. What value does the name <code>count</code> still refer to outside the function?</h3><div class="choices"><button type="button">0</button><button type="button">3</button><button type="button">2</button></div><p class="fb" role="status"></p><template class="hint">Hint: Check for an assignment outside the function.</template><template class="why">The call changes the local parameter from 2 to 3 and returns 3. No assignment changes the outside name, so it still refers to 2.</template><noscript><details><summary>Show the answer</summary><p>2. The call changes the local parameter from 2 to 3 and returns 3. No assignment changes the outside name, so it still refers to 2.</p></details></noscript></section>
+<section class="q"><h3>4. Write a function that returns a message in the form <code>receipts.csv: imported 17 rows</code> (file name, a colon, the word imported, the row count, the word rows). Call it for <code>receipts.csv</code> and 17 rows, then display the message.</h3><details><summary>Show a hint</summary><p>Use two parameters.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> format_import(filename, rows):
+    <span class="k">return</span> <span class="s">f&quot;{filename}: imported {rows} rows&quot;</span>
+
+message = format_import(<span class="s">&quot;receipts.csv&quot;</span>, 17)
+print(message)</code></pre><div class="out"><b>Output</b><pre tabindex="0">receipts.csv: imported 17 rows</pre></div></div><p>Store the returned text before printing.</p></details></section>
+<section class="q"><h3>5. Return <code>True</code> for batches of ten rows or more. Test with 9 and 10.</h3><details><summary>Show a hint</summary><p>Return the result of <code>&gt;=</code>.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> can_batch(rows):
+    <span class="k">return</span> rows &gt;= 10
+
+print(can_batch(9))
+print(can_batch(10))</code></pre><div class="out"><b>Output</b><pre tabindex="0">False
+True</pre></div></div><p>Ten meets the rule.</p></details></section>
+<section class="q"><h3>6. Write and document a function to subtract a refund. Try $1,250 and $320.</h3><details><summary>Show a hint</summary><p>The two amounts use the same currency.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> net_amount(original, refund):
+    <span class="s">&quot;&quot;&quot;Return the difference between amounts in the same currency.&quot;&quot;&quot;</span>
+    <span class="k">return</span> original - refund
+
+print(net_amount(1250, 320))</code></pre><div class="out"><b>Output</b><pre tabindex="0">930</pre></div></div><p>The result is $930.</p></details></section>
+<h2>Use it at work</h2><p>When three scripts use the same message format, put the wording in one function. Test a zero count as well as a regular count.</p>
+<h2>Check yourself</h2><ul><li>I can define and call a function.</li><li>I can tell a parameter from an argument.</li><li>I can return a value for later use.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">More control flow tools</a></li><li><a href="https://docs.python.org/3/tutorial/classes.html" rel="noopener" target="_blank">Classes</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="turtle-graphics.html" rel="prev">← Chapter 9: Draw a floor plan with Turtle</a><a href="decorators-for-work-routines.html" rel="next">Chapter 11: Wrap work routines with decorators →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

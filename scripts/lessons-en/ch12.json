@@ -1,0 +1,194 @@
+{
+  "id": 11,
+  "title": "Group report data with classes",
+  "slug": "classes-and-objects-for-reports",
+  "seo_title": "Python classes and objects: build a reusable report",
+  "description": "Build a report class in Python, store data in separate objects, add a summary method, and learn when inheritance helps with a related report format.",
+  "goal": "Create separate report objects that can format their own summary without sharing their review lists.",
+  "analogy": "Imagine a blank paper report and two copies filled in by different teams. The copies have the same fields, but one team's notes do not appear on the other copy.",
+  "sections": [
+    {
+      "h": "Start with a class and two objects",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The operations desk handles weekly reports about inventory and shipping. Each report has a title, and later you will add a count and a review list. A class describes what these reports have in common. An object made from the class is called an instance. Each instance is a report you can work with on its own."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "class Report:\n    def __init__(self, title):\n        self.title = title\n\nstock = Report('Weekly inventory')\norders = Report('Weekly shipping')\nprint(stock.title)\nprint(orders.title)",
+          "expect": "Weekly inventory\nWeekly shipping"
+        },
+        {
+          "type": "p",
+          "text": "The line `class Report:` begins the class definition. Calling `Report('Weekly inventory')` creates a report and runs `__init__` to set it up. In that call, `self` refers to the new report. The assignment `self.title = title` saves the supplied title on the report, as an attribute. An attribute is a named value or operation that you access after a dot."
+        },
+        {
+          "type": "p",
+          "text": "The two instances use the same class, but the title of one does not change the title of the other. To see which report you are checking, use `stock.title` for stock or `orders.title` for shipping. The class does not need a special variable for each team. It describes one pattern that both objects follow."
+        }
+      ]
+    },
+    {
+      "h": "Give each report a method",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A method is a function you call through an object. The `summary()` method below reads the title and row count for the report that received the call. It returns a string. The object does not open a file or count any rows on its own. You pass in a count that another part of your program already knows."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "class Report:\n    def __init__(self, title, rows):\n        self.title = title\n        self.rows = rows\n\n    def summary(self):\n        return f'{self.title}: {self.rows} rows'\n\nreport = Report('Payment details', 14)\nprint(report.summary())",
+          "expect": "Payment details: 14 rows"
+        },
+        {
+          "type": "p",
+          "text": "Inside `summary`, `self` refers to `report` because you called `report.summary()`. Python supplies that first argument for you. Do not write `report.summary(report)`. Try creating another report with a different count and calling its method. The same instructions produce a new message because they read a different object's attributes."
+        }
+      ]
+    },
+    {
+      "h": "Make a separate review list for each report",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Each review may have a different set of items to check. Create the empty list inside `__init__`. Python creates a new empty list each time `Review()` runs. If you place `items = []` directly below the class line instead, the instances can find the same list. Adding an item could then make it appear on both reviews."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "class Review:\n    def __init__(self, title):\n        self.title = title\n        self.items = []\n\n    def add_item(self, name):\n        self.items.append(name)\n\npreview = Review('Preview')\nmonthly = Review('Monthly report')\npreview.add_item('Currency')\nprint(preview.items)\nprint(monthly.items)",
+          "expect": "['Currency']\n[]"
+        },
+        {
+          "type": "p",
+          "text": "The method `append()` adds one entry to the end of the list. Calling it through `self.items` changes the list of the current instance. The first output shows Currency on the preview list. The empty brackets on the next line show that the monthly report has no items. Try adding a separate item to `monthly` and confirm that the preview list stays the same."
+        }
+      ]
+    },
+    {
+      "h": "Use inheritance when one rule changes",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Inheritance lets one class start with behavior from another. Use it when the new class is a specialized version of the old one. A preview report still has a file name, but its label should say Preview. Put the common setup in `Report`. Define `PreviewReport(Report)` to reuse it and change only `label()`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "class Report:\n    def __init__(self, filename):\n        self.filename = filename\n\n    def label(self):\n        return self.filename\n\nclass PreviewReport(Report):\n    def label(self):\n        return f'Preview: {self.filename}'\n\nprint(Report('charges.csv').label())\nprint(PreviewReport('charges.csv').label())",
+          "expect": "charges.csv\nPreview: charges.csv"
+        },
+        {
+          "type": "p",
+          "text": "The new class inherits `__init__` because it does not supply its own. It defines a method named `label`, so it uses that method rather than the method on `Report`. Providing your own version of a method this way is called overriding. Each `label()` call still receives the current object as `self`."
+        },
+        {
+          "type": "p",
+          "text": "Avoid making a new class for every heading in a spreadsheet. If only the title changes, pass it in as data. A specialized class is more useful if it needs its own lasting rule. Nothing in this code opens or changes `charges.csv`. Compare both output lines before deciding which label belongs in your report."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "The report forgets its title",
+      "text": "Save `self.title = title` during setup so methods can read it later."
+    },
+    {
+      "title": "A method gets too many arguments",
+      "text": "Use `report.summary()` rather than passing the report again."
+    },
+    {
+      "title": "Another object gets the same review item",
+      "text": "Create the list in `__init__` so each review gets its own copy."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which line saves a new instance's file name?",
+      "hint": "Look for an attribute on `self`.",
+      "why": "The value belongs to the current object.",
+      "choices": [
+        "`filename = filename`",
+        "`self.filename = filename`",
+        "`return filename`"
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "choice",
+      "q": "In `report.summary()`, what does `self` refer to?",
+      "hint": "Look before the dot.",
+      "why": "Python passes the current report.",
+      "choices": [
+        "`report`",
+        "`Report`",
+        "The row count"
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "Where should you create an independent empty list for each report?",
+      "hint": "It must be created once per instance.",
+      "why": "Setup creates a separate list each time.",
+      "choices": [
+        "Above the class",
+        "Directly under `class`",
+        "In `__init__` on `self`"
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "code",
+      "q": "Create a `Report` class that stores a file name. Add an `export()` method that returns `Ready to export: ` followed by the file name. Create a report for `expenses.csv` and print the message. The method should not create a file.",
+      "hint": "Store the file name on `self` and return text.",
+      "why": "The result is a message, not a file.",
+      "run": true,
+      "code": "class Report:\n    def __init__(self, filename):\n        self.filename = filename\n\n    def export(self):\n        return f\"Ready to export: {self.filename}\"\n\nsheet = Report(\"expenses.csv\")\nprint(sheet.export())",
+      "expect": "Ready to export: expenses.csv"
+    },
+    {
+      "kind": "code",
+      "q": "Make two reviews. Add Review tax to the first only. Print the item count of the second.",
+      "hint": "Create a list each time `Review()` runs.",
+      "why": "The second review still has zero items.",
+      "run": true,
+      "code": "class Review:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\nfirst = Review()\nsecond = Review()\nfirst.add(\"Review tax\")\nprint(len(second.items))",
+      "expect": "0"
+    },
+    {
+      "kind": "code",
+      "q": "Make `DraftNotice` a subclass of `Notice` that overrides `label()` to put `Draft: ` before the title. Print the label for a draft notice titled `Afternoon handoff`.",
+      "hint": "Override `label()` and reuse the parent's setup.",
+      "why": "The draft uses the inherited title and its own label rule.",
+      "run": true,
+      "code": "class Notice:\n    def __init__(self, title):\n        self.title = title\n\n    def label(self):\n        return self.title\n\nclass DraftNotice(Notice):\n    def label(self):\n        return f\"Draft: {self.title}\"\n\nprint(DraftNotice(\"Afternoon handoff\").label())",
+      "expect": "Draft: Afternoon handoff"
+    }
+  ],
+  "workplace": "When reports need the same fields and repeated actions, give them a common class. Compare two instances to check that editing one list leaves the other untouched.",
+  "checklist": [
+    "I can tell a class from an instance.",
+    "I can use `self` to read or assign attributes.",
+    "I can explain which method an instance calls when a subclass overrides it."
+  ],
+  "sources": [
+    {
+      "title": "9. Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    },
+    {
+      "title": "3. Data model: object.__init__",
+      "url": "https://docs.python.org/3/reference/datamodel.html#object.__init__"
+    }
+  ]
+}

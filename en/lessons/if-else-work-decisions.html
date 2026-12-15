@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python if, elif, and else for workplace decisions</title>
+<meta name="description" content="Write Python rules for incoming requests. Test the number at a cutoff, combine two conditions, and explain why a request goes into a particular queue.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/if-else-work-decisions.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/if-else-work-decisions.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/if-else-work-decisions.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/if-else-work-decisions.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python if, elif, and else for workplace decisions">
+<meta property="og:description" content="Write Python rules for incoming requests. Test the number at a cutoff, combine two conditions, and explain why a request goes into a particular queue.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/if-else-work-decisions.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python if, elif, and else for workplace decisions", "description": "Write Python rules for incoming requests. Test the number at a cutoff, combine two conditions, and explain why a request goes into a particular queue.", "url": "https://python-coach-api.vercel.app/en/lessons/if-else-work-decisions.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/if-else-work-decisions.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 5</p><h1>Make decisions with if, elif, and else</h1>
+<div class="goal"><strong>By the end</strong><p>Choose the right action for each request and explain your choice.</p></div>
+<p>A front desk has signs for missing items, urgent requests, and ordinary requests. The first sign that applies tells you where to go.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Choose between two actions</a></li><li><a href="#s2">Include or exclude the cutoff</a></li><li><a href="#s3">Give one action priority</a></li><li><a href="#s4">Combine conditions</a></li><li><a href="#s5">Put a decision inside another</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Choose between two actions</h2><p>The front desk needs a list of appointments it can prepare for today. A confirmed appointment goes on that list. An unconfirmed appointment stays in the waiting queue. In Chapter 3 you used <code>True</code> and <code>False</code> to represent two states. Here you will use those states to make a decision. Run each example on its own. It prints a suggested action without moving any records.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>confirmed = <span class="k">True</span>
+<span class="k">if</span> confirmed:
+    print(<span class="s">&#x27;Send to front desk&#x27;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#x27;Wait for confirmation&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Send to front desk</pre></div></div>
+<p>The expression after <code>if</code> is called a condition. End that line with a colon. Use four spaces at the start of the next line. The leading spaces are called indentation. Here they tell Python that the print line belongs to the <code>if</code> branch. A branch is one path through a decision. Line up <code>else</code> with <code>if</code> and give it a colon without a condition.</p>
+<p>Change <code>True</code> to <code>False</code> and run the example again. This time you get the waiting message, not both messages. If you move the print line under <code>else</code> all the way left, Python reports an <code>IndentationError</code> because the branch has no body. If you also remove <code>else:</code>, that print line sits outside the decision and runs in either case. You can leave <code>else</code> out when the other case requires no action.</p>
+<h2 id="s2">Include or exclude the cutoff</h2><p>A batch of files is a group you handle together. Suppose the office only uses a batch when it receives more than ten files. Instead of starting with a Boolean value, compare the file count with ten. The comparison still produces <code>True</code> or <code>False</code>.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Operator</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>==</code> or <code>!=</code></td><td>Equal or not equal</td></tr><tr><td><code>&gt;</code> or <code>&lt;</code></td><td>Greater or less, without equality</td></tr><tr><td><code>&gt;=</code> or <code>&lt;=</code></td><td>Greater or less, with equality</td></tr></tbody></table></div>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>file_count = 10
+<span class="k">if</span> file_count &gt; 10:
+    print(<span class="s">&#x27;Process as a batch&#x27;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#x27;Process one at a time&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Process one at a time</pre></div></div>
+<p>Before you test, write down what you expect for nine, ten, and eleven files. For this rule only eleven makes a batch. If the rule instead says at least ten, use <code>&gt;= 10</code>. Twelve gives the same answer with either operator, so that one test cannot tell you which rule you wrote.</p>
+<p>If the count comes from <code>input()</code>, you have text first. Apply <code>int()</code> to digit text before comparing it with ten. A word such as <code>ten</code> cannot be converted that way. Use known valid values here rather than treating this example as a tool that accepts every input.</p>
+<h2 id="s3">Give one action priority</h2><p>A request can be urgent and still be missing a form. Your team wants to ask for the form before it sends anything to the urgent queue. Put the missing-form check first. <code>elif</code> means that Python tries this condition only if the earlier conditions did not pass.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>missing = 1
+urgent = <span class="k">True</span>
+<span class="k">if</span> missing &gt; 0:
+    print(<span class="s">&#x27;Ask for the missing form&#x27;</span>)
+<span class="k">elif</span> urgent:
+    print(<span class="s">&#x27;Send to urgent queue&#x27;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#x27;Send to regular queue&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Ask for the missing form</pre></div></div>
+<p>Change <code>missing</code> to zero and leave <code>urgent</code> set to <code>True</code>. You should now get the urgent message. If you change the <code>elif</code> to a second <code>if</code>, Python treats it as a separate decision, and both messages can print. That can be right when you need to record a count and also send a reminder. It is wrong when the queues must be exclusive.</p>
+<h2 id="s4">Combine conditions</h2><p>A request can leave only after approval and a signature. A reminder has a different rule: send it if the case is urgent or if the signature is missing. <code>and</code> requires both conditions to pass. <code>or</code> requires at least one and allows both. <code>not</code> reverses a Boolean value.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>approved = <span class="k">False</span>
+signed = <span class="k">True</span>
+urgent = <span class="k">True</span>
+<span class="k">if</span> approved <span class="k">and</span> signed:
+    print(<span class="s">&#x27;Ready to send&#x27;</span>)
+<span class="k">if</span> urgent <span class="k">or</span> <span class="k">not</span> signed:
+    print(<span class="s">&#x27;Remind the case owner&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Remind the case owner</pre></div></div>
+<p>The case is urgent but still lacks approval, so the reminder does not mean that the request is ready. Read combined rules aloud before you run them. If you mix <code>and</code> and <code>or</code>, add parentheses to show which conditions to group.</p>
+<h2 id="s5">Put a decision inside another</h2><p>You cannot check which fields are blank until the form arrives. Use a nested decision, which is one <code>if</code> inside the body of another.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>received = <span class="k">True</span>
+missing_fields = 2
+<span class="k">if</span> received:
+    <span class="k">if</span> missing_fields == 0:
+        print(<span class="s">&#x27;Intake complete&#x27;</span>)
+    <span class="k">else</span>:
+        print(<span class="s">&#x27;Received; details missing&#x27;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#x27;Not received&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Received; details missing</pre></div></div>
+<p>The inner <code>else</code> belongs to the check for missing fields. The outer <code>else</code> belongs to the receipt check. Follow the indentation to see which question each response answers. If all you need is one ready message, <code>received and missing_fields == 0</code> can do the job. Keep both levels when your coworker needs to know where the form got stuck.</p>
+<p>Try a form that has not arrived and leave the missing field count at two. The program should print <code>Not received</code>, not guess which fields are missing. Then try an arrived form with zero missing fields.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>Compare without assigning</h3><p>Use <code>==</code> to compare and <code>=</code> to assign. Use <code>!=</code> to check that values differ.</p><h3>Test the boundary</h3><p>Use a count below, at, and above the cutoff.</p><h3>Match each else to its if</h3><p>Line up the starts of the two words.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. Which check means at least six files?</h3><div class="choices"><button type="button"><code>count &gt; 6</code></button><button type="button"><code>count &gt;= 6</code></button><button type="button"><code>count &lt;= 6</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Include exactly six.</template><template class="why">Greater than or equal to includes six.</template><noscript><details><summary>Show the answer</summary><p><code>count &gt;= 6</code>. Greater than or equal to includes six.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. Which condition warns when the room is full or the scanner is offline, including when both happen?</h3><div class="choices"><button type="button"><code>full and offline</code></button><button type="button"><code>not full and not offline</code></button><button type="button"><code>full or offline</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: One problem is enough.</template><template class="why"><code>or</code> also works when both are true.</template><noscript><details><summary>Show the answer</summary><p><code>full or offline</code>. <code>or</code> also works when both are true.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>3. If the conditions after <code>if</code> and <code>elif</code> would both be true, which branch runs?</h3><div class="choices"><button type="button">Only <code>if</code></button><button type="button">Both</button><button type="button">Only <code>elif</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Think about priority.</template><template class="why">The first true branch wins in one chain.</template><noscript><details><summary>Show the answer</summary><p>Only <code>if</code>. The first true branch wins in one chain.</p></details></noscript></section>
+<section class="q"><h3>4. For 12 files, print <code>Batch</code> if there are more than 10. Otherwise print <code>One at a time</code>.</h3><details><summary>Show a hint</summary><p>Use a strict comparison.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>files = 12
+<span class="k">if</span> files &gt; 10:
+    print(<span class="s">&#x27;Batch&#x27;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#x27;One at a time&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Batch</pre></div></div><p>Twelve exceeds ten.</p></details></section>
+<section class="q"><h3>5. Test a request for 20 against a limit of 20. Print <code>Approval needed</code> above the limit, <code>At limit</code> at the limit, and <code>Within limit</code> below it.</h3><details><summary>Show a hint</summary><p>Use one chain for three cases.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>requested = 20
+limit = 20
+<span class="k">if</span> requested &gt; limit:
+    print(<span class="s">&#x27;Approval needed&#x27;</span>)
+<span class="k">elif</span> requested == limit:
+    print(<span class="s">&#x27;At limit&#x27;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#x27;Within limit&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">At limit</pre></div></div><p>The request equals the limit.</p></details></section>
+<section class="q"><h3>6. Print <code>Waiting</code> if supplies have not arrived. If they arrived, print <code>Shortage</code> when the count falls below 15 and <code>Ready</code> otherwise. Test 12 items that arrived.</h3><details><summary>Show a hint</summary><p>Check arrival before you count.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>arrived = <span class="k">True</span>
+units = 12
+<span class="k">if</span> arrived:
+    <span class="k">if</span> units &lt; 15:
+        print(<span class="s">&#x27;Shortage&#x27;</span>)
+    <span class="k">else</span>:
+        print(<span class="s">&#x27;Ready&#x27;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#x27;Waiting&#x27;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Shortage</pre></div></div><p>The inner check runs only after arrival.</p></details></section>
+<h2>Use it at work</h2><p>Test a monthly intake report on made-up requests first. Show suggested queues without moving files, then ask a coworker to verify the boundary cases and the ordering of rules.</p>
+<h2>Check yourself</h2><ul><li>I can compare without assigning.</li><li>I can test each side of a cutoff and the cutoff itself.</li><li>I can trace a nested decision.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/reference/compound_stmts.html" rel="noopener" target="_blank">Compound statements</a></li><li><a href="https://docs.python.org/3/library/stdtypes.html" rel="noopener" target="_blank">Built-in Types</a></li><li><a href="https://docs.python.org/3/reference/expressions.html" rel="noopener" target="_blank">Expressions</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="input-print-and-string-cleanup.html" rel="prev">← Chapter 4: Read input and clean up text</a><a href="list-tuple-set-dict-at-work.html" rel="next">Chapter 6: Choose a collection for your data →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

@@ -1,0 +1,240 @@
+{
+  "id": 16,
+  "title": "Git history and branches",
+  "slug": "git-version-history-and-branches",
+  "seo_title": "Git basics: stage, commit, and review changes",
+  "description": "Track changes to a report guide with Git. Review what goes into a local commit, work on a branch, and check for private files before publishing.",
+  "goal": "Follow a change from a local file to review and identify which step sends it to a remote repository.",
+  "analogy": "Think of the commit history as a logbook. You choose which edits belong on a page and give the page a clear label. A branch lets you draft a separate series of pages.",
+  "sections": [
+    {
+      "h": "Check where you are working",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If you keep saving new files named final, it becomes hard to tell which change solved a problem. Git stores a history of selected changes. A project and its Git history form a repository. Keep a short guide and sample code together, but leave real reports in the location your organization approves. The examples in this chapter use a blank folder that contains no work records."
+        },
+        {
+          "type": "p",
+          "text": "Use `git --version` to see whether Git is available. Open a terminal in a separate empty practice folder. If you are not sure which folder is open, stop and check its path before entering the next command. `git init` creates a local repository in the current folder. `git status` tells you which branch is active and which changes are selected. None of these commands need a GitHub account."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "git --version\ngit init\ngit status",
+          "skip_reason": "This block requires a separate practice environment and is not run by the checker."
+        }
+      ]
+    },
+    {
+      "h": "Review the selected change and commit it",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Create `README.md` in your practice folder. In a text editor, write one line about checking a sample report and save the file. At this point you have changed the working copy, not the history. `git add README.md` takes the current version of this file into the staging area. The staging area is the list of changes Git is ready to record next."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "git add README.md\ngit diff --cached\ngit status\ngit commit -m \"docs: add report review instructions\"\ngit log --oneline -n 3",
+          "skip_reason": "This block requires a separate practice environment and is not run by the checker."
+        },
+        {
+          "type": "p",
+          "text": "Look at `git diff --cached` before you commit. The output shows the changes you selected, not later edits you make to the same file. Review the file name and every line. If you edit the guide after staging it, stage it again and repeat the review. `git commit` records the staged changes on your computer. `git log --oneline -n 3` shows up to three recent commits. Your commit IDs differ from those on another computer."
+        },
+        {
+          "type": "p",
+          "text": "If Git asks for an author, set the name and email for this practice repository with `git config user.name` and `git config user.email`. Supply values that your organization permits. Leave out `--global` so the setting does not affect other projects. A useful message describes the change: for example, which report check you documented. A team may use `docs:` for documentation changes."
+        }
+      ]
+    },
+    {
+      "h": "Keep private material out of the history",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Before you stage files, create `.gitignore` if the project needs one. Put one pattern per line: `.env` for a local settings file, `.venv/` for an environment folder, or `__pycache__/` for Python cache files. The rules help Git skip matching files it does not yet track. They do not stop someone from sharing a file, or remove a file already tracked."
+        },
+        {
+          "type": "note",
+          "text": "Never store passwords or real customer records in a practice repository. If you commit a credential by mistake, follow your incident process and revoke or replace it promptly. Deleting it from the working copy is not enough because earlier commits can retain it."
+        }
+      ]
+    },
+    {
+      "h": "Make and review a change on a branch",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A branch is a line of work you can continue without moving the main branch. In a clean local practice repository, use `git switch -c feature/report-guide` to create and enter a branch. Edit the guide, review your changes, and commit them on that branch. One clear change is easier to review than unrelated changes bundled into one commit."
+        },
+        {
+          "type": "p",
+          "text": "The local exercise below assumes your main branch is called `main`. Check the initial branch before switching. If it has another name, use that name in the switch command. Complete the edit and commit on the feature branch before merging. At work, follow the team's review process instead of merging a practice change into a shared branch."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "git switch -c feature/report-guide\n# Edit, stage, review, and commit your change first.\n# Practice locally. Confirm the branch name with git status.\ngit switch main\ngit merge feature/report-guide",
+          "skip_reason": "This block requires a separate practice environment and is not run by the checker."
+        },
+        {
+          "type": "p",
+          "text": "If both branches edit the same lines, Git may pause at a merge conflict. Check `git status`, open the file, and find the markers `<<<<<<<`, `=======`, and `>>>>>>>`. Compare the edits and keep or combine the correct text. Remove the markers, save, inspect the result, and stage the file. Follow the status instructions to finish. Ask the other author if you do not know why a line changed."
+        }
+      ]
+    },
+    {
+      "h": "Tell local Git and GitHub apart",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "GitHub hosts remote repositories and provides access controls and review tools. The remote is a separate copy that can hold your commits. If you already have a local history, start with an empty remote rather than creating a different first commit there. If your team already has a remote repository, start from that copy instead."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Command",
+            "What to verify"
+          ],
+          "rows": [
+            [
+              "`git clone`",
+              "Check the source before copying a repository."
+            ],
+            [
+              "`git pull`",
+              "Check your working files and branch before fetching and integrating remote changes."
+            ],
+            [
+              "`git push`",
+              "Verify the remote, branch, selected commits, and permission before sending."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "On a shared project, start your work branch from the approved base. After review of your local changes, publish the branch only if you have permission. A pull request, or PR, asks teammates to review the proposed changes before they join the main branch. Check the changed files, test results, and who can see the repository. Stop at the local review if you do not have permission to publish."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Initialize the wrong folder",
+      "text": "Check the path and use a dedicated blank practice folder. Stage named files, not everything in view."
+    },
+    {
+      "title": "Confuse a commit with publication",
+      "text": "A commit stays local until you send it. Visibility on a remote depends on access settings."
+    },
+    {
+      "title": "Treat ignore rules as a way to erase history",
+      "text": "An ignore rule does not remove an earlier commit. If a secret leaked, report it and replace it."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which command checks local status without committing or sending anything?",
+      "choices": [
+        "`git commit`",
+        "`git status`",
+        "`git push`"
+      ],
+      "correct": 1,
+      "hint": "Choose the command that reports the current state.",
+      "why": "`status` reports which changes are staged and which remain in the working copy."
+    },
+    {
+      "kind": "choice",
+      "q": "Which command shows the exact change staged for the next commit?",
+      "choices": [
+        "`git log --oneline`",
+        "`git pull`",
+        "`git diff --cached`"
+      ],
+      "correct": 2,
+      "hint": "Look at what is selected rather than past commits.",
+      "why": "`--cached` tells `diff` to look at the staged version."
+    },
+    {
+      "kind": "choice",
+      "q": "A commit contains a password. What is the first priority?",
+      "choices": [
+        "Follow incident procedures to revoke or replace it",
+        "Add the filename to `.gitignore`",
+        "Create an empty commit"
+      ],
+      "correct": 0,
+      "hint": "A file can remain in older commits.",
+      "why": "Report the incident and make the exposed credential unusable."
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "Save a short `README.md` in a blank practice folder. Stage only that file, record one commit, then view the local history.",
+      "hint": "Review the staged diff before committing.",
+      "run": false,
+      "code": "git init\ngit status\ngit add README.md\ngit diff --cached\ngit commit -m \"docs: record the sample review\"\ngit log --oneline -n 1",
+      "skip_reason": "This practice block is not run by the checker.",
+      "why": "One local record is enough. Do not publish the practice repository."
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "Start on a clean branch, create a branch for updating the guide, then verify the branch name.",
+      "hint": "Check status before and after switching.",
+      "run": false,
+      "code": "git status\ngit switch -c docs/handoff-guide\ngit status",
+      "skip_reason": "This practice block is not run by the checker.",
+      "why": "The second check should show the new branch. Do not merge yet."
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "You are resolving a local conflict in `README.md`. Show what you run before editing and how you review and record the resolution.",
+      "hint": "Remove conflict markers before staging the file.",
+      "run": false,
+      "code": "git status\n# Edit the file and remove all conflict markers first.\ngit add README.md\ngit diff --cached\ngit status",
+      "skip_reason": "This practice block is not run by the checker.",
+      "why": "Review the proposed resolution and follow the status instructions. Do not contact a remote."
+    }
+  ],
+  "workplace": "Keep the documentation and sample code for a report in an approved repository. Store live account data separately. Let a colleague review a change to a column rule before merging it.",
+  "checklist": [
+    "I can explain the working copy, staging area, and local commit.",
+    "I know what to check before a push.",
+    "I can review both sides of a conflict before resolving it."
+  ],
+  "sources": [
+    {
+      "title": "Git tutorial",
+      "url": "https://git-scm.com/docs/gittutorial"
+    },
+    {
+      "title": "gitignore",
+      "url": "https://git-scm.com/docs/gitignore"
+    },
+    {
+      "title": "git-pull",
+      "url": "https://git-scm.com/docs/git-pull"
+    },
+    {
+      "title": "git-merge",
+      "url": "https://git-scm.com/docs/git-merge"
+    },
+    {
+      "title": "GitHub Hello World",
+      "url": "https://docs.github.com/en/get-started/start-your-journey/hello-world"
+    },
+    {
+      "title": "Removing sensitive data from a repository",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+    }
+  ]
+}

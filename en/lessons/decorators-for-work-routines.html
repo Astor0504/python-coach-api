@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python decorators: wrap functions and keep their results</title>
+<meta name="description" content="Learn how Python decorators add a log message to a report function. Start with a wrapper, then pass along arguments and keep the original function name.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/decorators-for-work-routines.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/decorators-for-work-routines.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/decorators-for-work-routines.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/decorators-for-work-routines.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python decorators: wrap functions and keep their results">
+<meta property="og:description" content="Learn how Python decorators add a log message to a report function. Start with a wrapper, then pass along arguments and keep the original function name.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/decorators-for-work-routines.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python decorators: wrap functions and keep their results", "description": "Learn how Python decorators add a log message to a report function. Start with a wrapper, then pass along arguments and keep the original function name.", "url": "https://python-coach-api.vercel.app/en/lessons/decorators-for-work-routines.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/decorators-for-work-routines.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 11</p><h1>Wrap work routines with decorators</h1>
+<div class="goal"><strong>By the end</strong><p>Add shared logging to a report preview without changing what the report function returns.</p></div>
+<p>Think about a sign at the copy room. The sign-in sheet records who uses the room. It does not decide what goes into the report.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Treat a function as a value</a></li><li><a href="#s2">Make a wrapper by hand</a></li><li><a href="#s3">Use the decorator form</a></li><li><a href="#s4">Pass the original inputs along</a></li><li><a href="#s5">Keep the extra step honest</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Treat a function as a value</h2><p>Your monthly report has a count step and a preview step. You want each step to write a message before it runs. Before adding that behavior, look at how Python handles the function itself. A name can refer to a function, much as a name can refer to a number or string. You can pass a function into another function without running the original one first.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> count_rows():
+    <span class="k">return</span> 18
+
+job = count_rows
+print(job())</code></pre><div class="out"><b>Output</b><pre tabindex="0">18</pre></div></div>
+<p>The line <code>job = count_rows</code> assigns a new name to the function. It does not copy the result or run the body. Later, <code>job()</code> runs that same function. The parentheses matter. If you write <code>job = count_rows()</code>, then <code>job</code> holds the number 18 and is no longer something you can call.</p>
+<h2 id="s2">Make a wrapper by hand</h2><p>A wrapper is a function that runs another function and adds a step around it. In this example, <code>with_log()</code> takes a job and returns a new function called <code>run</code>. That inner function records a start, calls the job, and records a successful finish. It also gives the caller the original result.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> with_log(job):
+    <span class="k">def</span> run():
+        print(<span class="s">&#x27;Checking report&#x27;</span>)
+        result = job()
+        print(<span class="s">&#x27;Check finished&#x27;</span>)
+        <span class="k">return</span> result
+    <span class="k">return</span> run
+
+<span class="k">def</span> count_rows():
+    <span class="k">return</span> 18
+
+wrapped_count = with_log(count_rows)
+print(wrapped_count())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Checking report
+Check finished
+18</pre></div></div>
+<p>The outer return hands back the function itself, not the result of calling it. The inner <code>run</code> still has access to the <code>job</code> it received after <code>with_log()</code> has finished. When you call <code>wrapped_count()</code>, the three steps in <code>run</code> happen in order. The last <code>print()</code> outside the wrapper shows the result, 18.</p>
+<p>The finish message appears only if <code>job()</code> returns without raising an exception, which is Python&#x27;s way of reporting that a step failed. If a report fails to open, you should not tell the next team it passed. Do not change the message to claim a successful check before you have one.</p>
+<h2 id="s3">Use the decorator form</h2><p>A decorator takes a function and supplies what Python should use in its place. Write <code>@with_log</code> on the line directly above <code>def</code> to apply the wrapper when Python defines the function. With one decorator, the effect is like defining <code>preview_export</code> and then assigning <code>preview_export = with_log(preview_export)</code>.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> with_log(job):
+    <span class="k">def</span> run():
+        print(<span class="s">&#x27;Preparing export preview&#x27;</span>)
+        <span class="k">return</span> job()
+    <span class="k">return</span> run
+
+@with_log
+<span class="k">def</span> preview_export():
+    <span class="k">return</span> <span class="s">&#x27;summary.pdf&#x27;</span>
+
+print(preview_export())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Preparing export preview
+summary.pdf</pre></div></div>
+<p>After applying the decorator, the name <code>preview_export</code> refers to the wrapper. Calling it runs the added message and then the previous function body. The result is a file name in this example. It does not create a PDF or send a report. The decorator runs at definition time, but the preview itself runs only on a call.</p>
+<h2 id="s4">Pass the original inputs along</h2><p>Not every job takes zero arguments. A preview may need a report name and an optional layout. In the wrapper, <code>*args</code> collects positional arguments, the values given in order. <code>**kwargs</code> collects keyword arguments, the values written with a name. The call <code>job(*args, **kwargs)</code> passes both groups to the original function.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> functools <span class="k">import</span> wraps
+
+<span class="k">def</span> log_preview(job):
+    @wraps(job)
+    <span class="k">def</span> run(*args, **kwargs):
+        print(<span class="s">&#x27;Preview started&#x27;</span>)
+        <span class="k">return</span> job(*args, **kwargs)
+    <span class="k">return</span> run
+
+@log_preview
+<span class="k">def</span> preview(report, layout=<span class="s">&#x27;Brief&#x27;</span>):
+    <span class="k">return</span> <span class="s">f&#x27;{report}: {layout}&#x27;</span>
+
+print(preview(<span class="s">&#x27;Purchase report&#x27;</span>, layout=<span class="s">&#x27;Full&#x27;</span>))
+print(preview.__name__)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Preview started
+Purchase report: Full
+preview</pre></div></div>
+<p><code>wraps()</code> is a helper from the standard library, the collection of modules shipped with Python. The line <code>@wraps(job)</code> copies information such as the original function name and docstring onto the wrapper. This makes a function easier to identify while debugging. It does not pass the arguments for you. The call inside <code>run</code> still needs both groups.</p>
+<h2 id="s5">Keep the extra step honest</h2><p>A wrapper can reuse a check, but a line like <code>print(&#x27;Access approved&#x27;)</code> proves nothing about permission. These examples only show local report previews. Use no private data for the examples. Avoid printing passwords or full private reports in a log.</p>
+<div class="box"><strong class="label">Note</strong><p>Keep the wrapper small enough that the next reader can tell what it adds. If different reports have very different failure rules, a separate step in each routine may be clearer.</p></div>
+<h2 id="mistakes">Common mistakes</h2><h3>The job runs before the wrapper</h3><p>Pass the name <code>count_rows</code> without parentheses.</p><h3>The result becomes <code>None</code></h3><p>Return the result of calling the job from inside the wrapper.</p><h3>A decorated call refuses the arguments</h3><p>Collect both kinds of arguments and forward them to the job.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. What does <code>job = count_rows</code> do?</h3><div class="choices"><button type="button">Runs the job</button><button type="button">Stores the function</button><button type="button">Stores 18</button></div><p class="fb" role="status"></p><template class="hint">Hint: Look for parentheses.</template><template class="why">It assigns the function itself.</template><noscript><details><summary>Show the answer</summary><p>Stores the function. It assigns the function itself.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Which reassignment matches <code>@with_log</code> on <code>preview</code>?</h3><div class="choices"><button type="button"><code>preview = with_log(preview)</code></button><button type="button"><code>preview = with_log(preview())</code></button><button type="button"><code>preview = with_log</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: Give the decorator the function itself.</template><template class="why">The name now points to the wrapper.</template><noscript><details><summary>Show the answer</summary><p><code>preview = with_log(preview)</code>. The name now points to the wrapper.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. How does the caller receive the original result?</h3><div class="choices"><button type="button">Print it.</button><button type="button">Skip it.</button><button type="button">Return it.</button></div><p class="fb" role="status"></p><template class="hint">Hint: A log is not a return value.</template><template class="why">The wrapper must return it.</template><noscript><details><summary>Show the answer</summary><p>Return it.. The wrapper must return it.</p></details></noscript></section>
+<section class="q"><h3>4. Wrap a preview by hand. Print Start, then display Draft.</h3><details><summary>Show a hint</summary><p>Call the wrapper factory with the function name.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
+    <span class="k">def</span> wrapped():
+        print(<span class="s">&quot;Start&quot;</span>)
+        <span class="k">return</span> work()
+    <span class="k">return</span> wrapped
+
+<span class="k">def</span> preview():
+    <span class="k">return</span> <span class="s">&quot;Draft&quot;</span>
+
+ready = track(preview)
+print(ready())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Start
+Draft</pre></div></div><p>The returned function calls the preview.</p></details></section>
+<section class="q"><h3>5. Use decorator syntax to show Start, Review title, and Finish in order.</h3><details><summary>Show a hint</summary><p>Put the messages before and after the call.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
+    <span class="k">def</span> wrapped():
+        print(<span class="s">&quot;Start&quot;</span>)
+        result = work()
+        print(<span class="s">&quot;Finish&quot;</span>)
+        <span class="k">return</span> result
+    <span class="k">return</span> wrapped
+
+@track
+<span class="k">def</span> check():
+    print(<span class="s">&quot;Review title&quot;</span>)
+
+check()</code></pre><div class="out"><b>Output</b><pre tabindex="0">Start
+Review title
+Finish</pre></div></div><p>The original body supplies the middle line.</p></details></section>
+<section class="q"><h3>6. Write a wrapper that prints <code>Estimate</code> and then returns the original result. Wrap a function that multiplies units by rate, call it with four units at a rate of five dollars, and print the returned value.</h3><details><summary>Show a hint</summary><p>Pass along both kinds of arguments.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
+    <span class="k">def</span> wrapped(*args, **kwargs):
+        print(<span class="s">&quot;Estimate&quot;</span>)
+        <span class="k">return</span> work(*args, **kwargs)
+    <span class="k">return</span> wrapped
+
+@track
+<span class="k">def</span> quote(units, rate=3):
+    <span class="k">return</span> units * rate
+
+print(quote(4, rate=5))</code></pre><div class="out"><b>Output</b><pre tabindex="0">Estimate
+20</pre></div></div><p>The result is 20, even with logging.</p></details></section>
+<h2>Use it at work</h2><p>Use a shared wrapper to announce a preview if several routines need the same message. Keep the report results available to the caller.</p>
+<h2>Check yourself</h2><ul><li>I can pass a function without calling it.</li><li>I can write a wrapper and apply it as a decorator.</li><li>I can forward arguments and return the original result.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/reference/compound_stmts.html#function-definitions" rel="noopener" target="_blank">8. Compound statements: function definitions</a></li><li><a href="https://docs.python.org/3/glossary.html#term-decorator" rel="noopener" target="_blank">Glossary: decorator</a></li><li><a href="https://docs.python.org/3/library/functools.html#functools.wraps" rel="noopener" target="_blank">functools.wraps</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="python-functions.html" rel="prev">← Chapter 10: Write functions for repeatable tasks</a><a href="classes-and-objects-for-reports.html" rel="next">Chapter 12: Group report data with classes →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

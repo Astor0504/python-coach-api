@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Python Projects: Offline HTML Parsing and a Game</title>
+<meta name="description" content="Practice reading HTML from a local sample, then build score logic for a keyboard game. Check both projects without contacting a live website.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/offline-crawler-and-game-projects.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/offline-crawler-and-game-projects.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/offline-crawler-and-game-projects.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/offline-crawler-and-game-projects.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Two Python Projects: Offline HTML Parsing and a Game">
+<meta property="og:description" content="Practice reading HTML from a local sample, then build score logic for a keyboard game. Check both projects without contacting a live website.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/offline-crawler-and-game-projects.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Two Python Projects: Offline HTML Parsing and a Game", "description": "Practice reading HTML from a local sample, then build score logic for a keyboard game. Check both projects without contacting a live website.", "url": "https://python-coach-api.vercel.app/en/lessons/offline-crawler-and-game-projects.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/offline-crawler-and-game-projects.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 16</p><h1>Build an Offline Parser and a Keyboard Game</h1>
+<div class="goal"><strong>By the end</strong><p>Extract notice titles from an invented page and test a game rule before adding a window.</p></div>
+<p>Picture a mailroom with a receiving shelf and a sorting table. The first handles intake, and the second extracts useful details. A game benefits from the same split between receiving a key press and changing the score.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Separate getting a response from reading it</a></li><li><a href="#s2">Check your parser with a fixed sample</a></li><li><a href="#s3">Look for a better data source first</a></li><li><a href="#s4">Separate keyboard events, scoring, and drawing</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Separate getting a response from reading it</h2><p>A program that reads web pages normally has at least two jobs. It obtains a response, then looks inside it for the data it needs. If the goal is a list of notice titles, invent a small page first. Give the page both titles and notes. That mix gives you evidence that the program can keep the right text and ignore the rest. A crawler can follow links to discover pages; this chapter practices only the local extraction step.</p>
+<p>Requests is an optional package that works with HTTP responses. HTTP is the protocol, or set of rules, used to exchange data on the web. Beautiful Soup is another optional package. It organizes text written in HTML, the markup that gives a web page its structure. The next block uses a dictionary to represent a sample response in memory, without a connection. You can read the code without installing anything.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>response = {<span class="s">&quot;status&quot;</span>: 200, <span class="s">&quot;body&quot;</span>: <span class="s">&quot;No new notices&quot;</span>}
+print(response[<span class="s">&quot;status&quot;</span>])
+print(response[<span class="s">&quot;body&quot;</span>])</code></pre><div class="out"><b>Output</b><pre tabindex="0">200
+No new notices</pre></div></div>
+<p>A successful response status does not mean the response contains the information you expect. For instance, a page can return successfully and show a notice that its list is empty. Keep separate records for a failed response, a valid empty list, and text in an unexpected format. That makes later review possible.</p>
+<h2 id="s2">Check your parser with a fixed sample</h2><p>A parser reads the structure of a document so a program can use parts of it. The next block uses fixed HTML with level-two headings and a paragraph. In Beautiful Soup, <code>find_all</code> can select headings and <code>get_text(strip=True)</code> trims each result. This block uses a known sample and counts its two exact opening tags, without third-party tools. Counting an exact string is not a general way to parse HTML.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>page = <span class="s">&quot;&lt;h2&gt; Morning equipment check &lt;/h2&gt;&quot;</span>
+page += <span class="s">&quot;&lt;p&gt;Ignore this note&lt;/p&gt;&quot;</span>
+page += <span class="s">&quot;&lt;h2&gt; Evening form review &lt;/h2&gt;&quot;</span>
+print(page.count(<span class="s">&quot;&lt;h2&gt;&quot;</span>))</code></pre><div class="out"><b>Output</b><pre tabindex="0">2</pre></div></div>
+<p>You can practice with Python&#x27;s built-in <code>HTMLParser</code> without that package. The parser calls different methods when it sees a start tag, an end tag, and text. A flag is a value that is true or false. Here it lets the text method know whether it is inside a heading. The call to <code>feed()</code> gives the parser the local sample string.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> html.parser <span class="k">import</span> HTMLParser
+
+<span class="k">class</span> Titles(HTMLParser):
+    in_title = <span class="k">False</span>
+
+    <span class="k">def</span> handle_starttag(self, tag, attrs):
+        <span class="k">if</span> tag == <span class="s">&quot;h2&quot;</span>:
+            self.in_title = <span class="k">True</span>
+
+    <span class="k">def</span> handle_endtag(self, tag):
+        <span class="k">if</span> tag == <span class="s">&quot;h2&quot;</span>:
+            self.in_title = <span class="k">False</span>
+
+    <span class="k">def</span> handle_data(self, data):
+        title = data.strip()
+        <span class="k">if</span> self.in_title <span class="k">and</span> title != <span class="s">&quot;&quot;</span>:
+            print(title)
+
+page = <span class="s">&quot;&lt;h2&gt;Inventory briefing&lt;/h2&gt;&lt;p&gt;Body text&lt;/p&gt;&quot;</span>
+parser = Titles()
+parser.feed(page)
+parser.close()</code></pre><div class="out"><b>Output</b><pre tabindex="0">Inventory briefing</pre></div></div>
+<p>This short version prints each text piece as it arrives. It is enough for a plain title like <code>Inventory briefing</code>. With formatting inside a heading, the parser may receive pieces separately. A larger version should collect those pieces and join them when the closing tag arrives. Add a sample with no headings and check how your report accounts for it.</p>
+<h2 id="s3">Look for a better data source first</h2><p>If your work calls for real data, prefer an official download, export, or public API that allows the intended use. An API is an interface designed for programs. If page collection is necessary and permitted, check the site&#x27;s terms and <code>robots.txt</code> guidance. A visible page does not automatically grant permission to collect, retain, or redistribute its contents. Do not collect private pages or personal information for this exercise.</p>
+<p>If authorized, start with a small dataset and respect any published limits. Work from a permitted saved sample rather than making a new request for every code change. If access is refused, stop and resolve the restriction rather than trying another way around it. All examples here use invented inputs with no network calls.</p>
+<h2 id="s4">Separate keyboard events, scoring, and drawing</h2><p>An event tells the program that something happened, such as a key press. The state holds the current values, such as the score. Build the scoring function first: confirmation adds one point, and cancellation leaves the score the same. By typing a list of invented events, you can check the rule without a display or keyboard handler.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> update_score(score, action):
+    <span class="k">if</span> action == <span class="s">&quot;confirm&quot;</span>:
+        <span class="k">return</span> score + 1
+    <span class="k">return</span> score
+
+score = 0
+<span class="k">for</span> action <span class="k">in</span> [<span class="s">&quot;confirm&quot;</span>, <span class="s">&quot;cancel&quot;</span>, <span class="s">&quot;confirm&quot;</span>]:
+    score = update_score(score, action)
+print(score)</code></pre><div class="out"><b>Output</b><pre tabindex="0">2</pre></div></div>
+<p>A GUI is an interface with a window and controls. Pygame is an optional package for drawing and receiving window events. A Pygame loop would check its event queue for a close request or space bar input, update the score, paint the window, and limit how often this repeats. The block below uses a list of named events to simulate the same order without a window. In it, <code>score += 1</code> is shorthand for <code>score = score + 1</code>. The final event should not add a point because it comes after the close request.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>score = 0
+<span class="k">for</span> event <span class="k">in</span> [<span class="s">&quot;space&quot;</span>, <span class="s">&quot;space&quot;</span>, <span class="s">&quot;close&quot;</span>, <span class="s">&quot;space&quot;</span>]:
+    <span class="k">if</span> event == <span class="s">&quot;close&quot;</span>:
+        <span class="k">break</span>
+    <span class="k">if</span> event == <span class="s">&quot;space&quot;</span>:
+        score += 1
+print(score)</code></pre><div class="out"><b>Output</b><pre tabindex="0">2</pre></div></div>
+<p>If the number is wrong, capture a few example events as text and run them through the scoring function. That tells you whether the problem is in the rule or in the code that receives the key press or displays the number. A close request should end the loop before it draws another frame.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>A missing title becomes a count of zero</h3><p>First determine whether the expected structure is present. A broken parser should not be reported as an empty list.</p><h3>Every revision reads the real website again</h3><p>Use invented samples or a permitted saved file while changing parsing rules.</p><h3>The game cannot close</h3><p>Set the running flag to false on the close event, then leave the outer loop and free the resources.</p>
+<h2 id="practice">Practice (5 questions)</h2><section class="q" data-correct="1"><h3>1. What input helps you test repeated changes to a parser?</h3><div class="choices"><button type="button">Fresh site requests after each edit</button><button type="button">A fixed local sample without personal data</button><button type="button">A private list copied after sign-in</button></div><p class="fb" role="status"></p><template class="hint">Hint: Changing the parser does not require a new input.</template><template class="why">An invented sample stays the same across runs and does not contact a service.</template><noscript><details><summary>Show the answer</summary><p>A fixed local sample without personal data. An invented sample stays the same across runs and does not contact a service.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. What tasks do Requests and Beautiful Soup normally support?</h3><div class="choices"><button type="button">Getting a response and then reading its HTML</button><button type="button">Drawing and then closing a game window</button><button type="button">Checking the data and then signing into a site</button></div><p class="fb" role="status"></p><template class="hint">Hint: Getting a document is different from finding fields in it.</template><template class="why">Receiving a successful response does not prove that the HTML holds the expected data.</template><noscript><details><summary>Show the answer</summary><p>Getting a response and then reading its HTML. Receiving a successful response does not prove that the HTML holds the expected data.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. What should happen when the user closes the game window?</h3><div class="choices"><button type="button">Reset the score and keep painting</button><button type="button">Skip the current event and keep looping</button><button type="button">Stop the loop and release the window resources</button></div><p class="fb" role="status"></p><template class="hint">Hint: Closing should stop the outer loop.</template><template class="why">A false running flag lets the program reach its cleanup step.</template><noscript><details><summary>Show the answer</summary><p>Stop the loop and release the window resources. A false running flag lets the program reach its cleanup step.</p></details></noscript></section>
+<section class="q"><h3>4. Count the level-two heading tags in a local string without extracting title text.</h3><details><summary>Show a hint</summary><p>Increase the count in <code>handle_starttag</code> when the tag is <code>h2</code>.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">from</span> html.parser <span class="k">import</span> HTMLParser
+
+<span class="k">class</span> SectionCounter(HTMLParser):
+    count = 0
+
+    <span class="k">def</span> handle_starttag(self, tag, attrs):
+        <span class="k">if</span> tag == <span class="s">&quot;h2&quot;</span>:
+            self.count += 1
+
+page = <span class="s">&quot;&lt;h2&gt;Receiving&lt;/h2&gt;&lt;p&gt;Stock check&lt;/p&gt;&lt;h2&gt;Shipping&lt;/h2&gt;&quot;</span>
+parser = SectionCounter()
+parser.feed(page)
+parser.close()
+print(parser.count)</code></pre><div class="out"><b>Output</b><pre tabindex="0">2</pre></div></div><p>The two headings count as one each. The paragraph does not count.</p></details></section>
+<section class="q"><h3>5. Add two points per confirmation. Test three confirms and one ignored event.</h3><details><summary>Show a hint</summary><p>Pass the events to a function without opening a window.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">def</span> update_score(score, action):
+    <span class="k">if</span> action == <span class="s">&quot;confirm&quot;</span>:
+        <span class="k">return</span> score + 2
+    <span class="k">return</span> score
+
+score = 0
+<span class="k">for</span> action <span class="k">in</span> [<span class="s">&quot;confirm&quot;</span>, <span class="s">&quot;ignore&quot;</span>, <span class="s">&quot;confirm&quot;</span>, <span class="s">&quot;confirm&quot;</span>]:
+    score = update_score(score, action)
+print(score)</code></pre><div class="out"><b>Output</b><pre tabindex="0">6</pre></div></div><p>Only the three confirmation events add points, for a total of six.</p></details></section>
+<h2>Use it at work</h2><p>Use a fictional team notice page to test a title list, then hand the team a score demo that does not depend on any notice system. Keep the sample and results in the practice folder. Neither task needs access to a private site.</p>
+<h2>Check yourself</h2><ul><li>I can separate receiving data from reading it.</li><li>I can verify a parser with fixed local HTML.</li><li>I can explain the order of events, state updates, and drawing.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/library/html.parser.html" rel="noopener" target="_blank">Python HTMLParser</a></li><li><a href="https://requests.readthedocs.io/en/latest/user/quickstart/" rel="noopener" target="_blank">Requests quickstart</a></li><li><a href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" rel="noopener" target="_blank">Beautiful Soup documentation</a></li><li><a href="https://www.pygame.org/docs/ref/event.html" rel="noopener" target="_blank">Pygame events</a></li><li><a href="https://www.pygame.org/docs/ref/time.html" rel="noopener" target="_blank">Pygame clock and timing</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="errors-and-tests.html" rel="prev">← Chapter 15: Handle Errors and Test Your Code</a><a href="git-version-history-and-branches.html" rel="next">Bonus A: Git history and branches →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

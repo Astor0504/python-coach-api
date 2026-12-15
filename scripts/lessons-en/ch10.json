@@ -1,0 +1,217 @@
+{
+  "id": 9,
+  "title": "Write functions for repeatable tasks",
+  "slug": "python-functions",
+  "seo_title": "Python functions: parameters, return values, and scope",
+  "description": "Turn repeated report steps into Python functions. Pass in file names and counts, return a message, and learn when a variable stays inside a function.",
+  "goal": "Write a function that builds a report message and gives it back to its caller.",
+  "analogy": "Think of a label printer. Set up the template once. Supply a new address each time you need a label.",
+  "sections": [
+    {
+      "h": "Define a task and call it later",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Before the night shift takes over, someone compares the report date with the shipping date. The reminder belongs in more than one checklist. Instead of typing it in each list, put the action in a function. A function is a named group of instructions you can run when you need them."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def remind_review():\n    print('Check the report date before handoff.')\n\nprint('Start')\nremind_review()\nprint('End')",
+          "expect": "Start\nCheck the report date before handoff.\nEnd"
+        },
+        {
+          "type": "p",
+          "text": "The word `def` starts the definition. Indent the line after the colon by four spaces to put it inside the function. Python learns the name when it reaches the definition, but it does not run the indented action then. The line `remind_review()` calls the function. Parentheses tell Python to run it. They are empty because this function does not need information from the caller."
+        }
+      ]
+    },
+    {
+      "h": "Give the function different information",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The morning file lists deliveries. The afternoon file lists returns. Show a file name and row count in each message. Write those two places in the template as parameters. A parameter is a name that receives a value when a function runs."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def make_summary(filename, rows):\n    return f'{filename}: {rows} rows'\n\nmorning_note = make_summary('deliveries.csv', 28)\nafternoon_note = make_summary('returns.csv', 6)\nprint(morning_note)\nprint(afternoon_note)",
+          "expect": "deliveries.csv: 28 rows\nreturns.csv: 6 rows"
+        },
+        {
+          "type": "p",
+          "text": "The actual values in a call are arguments. In the first call, Python matches `'deliveries.csv'` to `filename` and `28` to `rows`. In the next call, those same parameters receive new values. This function does not open the files. It uses only the names and counts you supply."
+        },
+        {
+          "type": "note",
+          "text": "You can also write `make_summary(filename='returns.csv', rows=6)`. Each argument names the matching parameter. This can help when a caller might mix up two similar values."
+        }
+      ]
+    },
+    {
+      "h": "Choose what to give back",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`print()` shows a value on the screen. `return` passes a value back to the caller and ends the call. If another step needs to store or change the message, give that step a return value instead of printing inside the function."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def show_pending(items):\n    print(f'{items} rows to review')\n\nresult = show_pending(3)\nprint(result)",
+          "expect": "3 rows to review\nNone"
+        },
+        {
+          "type": "p",
+          "text": "The first line comes from the function. The second comes from `print(result)` outside it. The function reaches the end without a `return`, so Python gives the caller `None`. In the next example both paths return a string. For a count of zero, the first return ends the call, so the next line does not run. Can you predict which path a count of one takes?"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def pending_message(items):\n    if items == 0:\n        return 'No rows to review'\n    return f'{items} rows to review'\n\nprint(pending_message(0))\nprint(pending_message(12))",
+          "expect": "No rows to review\n12 rows to review"
+        }
+      ]
+    },
+    {
+      "h": "Keep track of names inside the function",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The part of a program where a name has meaning is its scope. The parameter `rows` below is local. It belongs to the current call. The name `rows` outside the function refers to the original count. The two names have the same spelling but do not share an assignment."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "rows = 31\n\ndef add_late_rows(rows):\n    rows = rows + 4\n    return rows\n\nprint(add_late_rows(rows))\nprint(rows)",
+          "expect": "35\n31"
+        },
+        {
+          "type": "p",
+          "text": "The first output is 35. The second is still 31. Inside the function, the assignment makes the local name refer to a different integer. To keep the new count outside, write `updated_rows = add_late_rows(rows)`. Your team can then see both counts. This example uses integers. Other values, such as lists, can change in place when a function calls a method on them."
+        }
+      ]
+    },
+    {
+      "h": "Leave a description for the next reader",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A docstring is a string you put first in the body of a function to describe its job. Tell the reader what to supply and what the function gives back. Include any limits that matter. For example, if the two counts come from different files, their difference says nothing about one import, so state that both numbers must come from the same import."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def skipped_rows(total, imported):\n    \"\"\"Return the number of rows left out of one import.\"\"\"\n    return total - imported\n\nprint(skipped_rows.__doc__)\nprint(skipped_rows(50, 47))",
+          "expect": "Return the number of rows left out of one import.\n3"
+        },
+        {
+          "type": "p",
+          "text": "Here `__doc__` gives you the function's description. Reading it does not run the calculation. A docstring explains a rule, but does not make Python enforce it. Check that the imported count does not exceed the total before using the result. For example, 12 imported out of 10 should send you back to the files, not to the next report step."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "The reminder never runs",
+      "text": "A definition is not a call. Use `remind_review()` after the definition."
+    },
+    {
+      "title": "The caller receives `None`",
+      "text": "Return a value from each path if the caller needs a value."
+    },
+    {
+      "title": "The original count stays the same",
+      "text": "Changing the local parameter does not change the caller's integer. Store the result outside the function."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which line runs `remind_review`?",
+      "hint": "Look for a call.",
+      "why": "Parentheses call the function.",
+      "choices": [
+        "`remind_review`",
+        "`remind_review()`",
+        "`def remind_review():`"
+      ],
+      "correct": 1
+    },
+    {
+      "kind": "choice",
+      "q": "Another step needs the amount. What should your function do?",
+      "hint": "The caller needs to store it.",
+      "why": "Returning hands the value back.",
+      "choices": [
+        "Return it.",
+        "Print it only.",
+        "Skip the calculation."
+      ],
+      "correct": 0
+    },
+    {
+      "kind": "choice",
+      "q": "You set `count = 2`. A function named `add_one` takes a parameter also named `count`. It runs `count = count + 1`, then returns `count`. You call `add_one(count)` without storing the result. What value does the name `count` still refer to outside the function?",
+      "hint": "Check for an assignment outside the function.",
+      "why": "The call changes the local parameter from 2 to 3 and returns 3. No assignment changes the outside name, so it still refers to 2.",
+      "choices": [
+        "0",
+        "3",
+        "2"
+      ],
+      "correct": 2
+    },
+    {
+      "kind": "code",
+      "q": "Write a function that returns a message in the form `receipts.csv: imported 17 rows` (file name, a colon, the word imported, the row count, the word rows). Call it for `receipts.csv` and 17 rows, then display the message.",
+      "hint": "Use two parameters.",
+      "why": "Store the returned text before printing.",
+      "run": true,
+      "code": "def format_import(filename, rows):\n    return f\"{filename}: imported {rows} rows\"\n\nmessage = format_import(\"receipts.csv\", 17)\nprint(message)",
+      "expect": "receipts.csv: imported 17 rows"
+    },
+    {
+      "kind": "code",
+      "q": "Return `True` for batches of ten rows or more. Test with 9 and 10.",
+      "hint": "Return the result of `>=`.",
+      "why": "Ten meets the rule.",
+      "run": true,
+      "code": "def can_batch(rows):\n    return rows >= 10\n\nprint(can_batch(9))\nprint(can_batch(10))",
+      "expect": "False\nTrue"
+    },
+    {
+      "kind": "code",
+      "q": "Write and document a function to subtract a refund. Try $1,250 and $320.",
+      "hint": "The two amounts use the same currency.",
+      "why": "The result is $930.",
+      "run": true,
+      "code": "def net_amount(original, refund):\n    \"\"\"Return the difference between amounts in the same currency.\"\"\"\n    return original - refund\n\nprint(net_amount(1250, 320))",
+      "expect": "930"
+    }
+  ],
+  "workplace": "When three scripts use the same message format, put the wording in one function. Test a zero count as well as a regular count.",
+  "checklist": [
+    "I can define and call a function.",
+    "I can tell a parameter from an argument.",
+    "I can return a value for later use."
+  ],
+  "sources": [
+    {
+      "title": "More control flow tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    },
+    {
+      "title": "Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    }
+  ]
+}

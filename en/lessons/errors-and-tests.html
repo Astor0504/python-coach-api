@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Exceptions and Unit Tests for Beginners</title>
+<meta name="description" content="Use try, except, else, and finally to handle data errors. Create an exception for a business rule and test it with the standard unittest module.">
+<link rel="canonical" href="https://python-coach-api.vercel.app/en/lessons/errors-and-tests.html">
+<link rel="alternate" hreflang="en" href="https://python-coach-api.vercel.app/en/lessons/errors-and-tests.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://python-coach-api.vercel.app/lessons/errors-and-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://python-coach-api.vercel.app/en/lessons/errors-and-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Exceptions and Unit Tests for Beginners">
+<meta property="og:description" content="Use try, except, else, and finally to handle data errors. Create an exception for a business rule and test it with the standard unittest module.">
+<meta property="og:url" content="https://python-coach-api.vercel.app/en/lessons/errors-and-tests.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python Exceptions and Unit Tests for Beginners", "description": "Use try, except, else, and finally to handle data errors. Create an exception for a business rule and test it with the standard unittest module.", "url": "https://python-coach-api.vercel.app/en/lessons/errors-and-tests.html", "inLanguage": "en", "isAccessibleForFree": true}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../lessons.css">
+<script defer src="../../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="../../en/index.html">PY/TRACE</a><nav aria-label="Site"><a href="../../en/index.html">All chapters</a><a href="../../lessons/errors-and-tests.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main>
+<p class="kicker">Chapter 15</p><h1>Handle Errors and Test Your Code</h1>
+<div class="goal"><strong>By the end</strong><p>Respond to expected input errors and check a function against normal, boundary, and invalid input.</p></div>
+<p>A receiving desk sorts paperwork. An unreadable count goes back for correction, and a count that breaks a policy goes to a different tray. Both are different from a completed delivery.</p>
+<nav class="toc" aria-label="In this chapter"><strong>In this chapter</strong><ol><li><a href="#s1">Give useful feedback when a value cannot be read</a></li><li><a href="#s2">Use the error message to locate the problem</a></li><li><a href="#s3">Keep cleanup separate from success</a></li><li><a href="#s4">Name a problem that breaks a work rule</a></li><li><a href="#s5">Protect a function with unit tests</a></li><li><a href="#mistakes">Common mistakes</a></li><li><a href="#practice">Practice</a></li></ol></nav>
+<h2 id="s1">Give useful feedback when a value cannot be read</h2><p>An exception is Python&#x27;s signal that an operation could not finish normally. A spreadsheet field may contain a note instead of a number. If the field is <code>Pending</code>, <code>int()</code> cannot make an integer from it and raises <code>ValueError</code>. Put the conversion inside <code>try</code> so you can handle that one problem. The <code>except</code> block names the kind of error you expect. It leaves unrelated problems visible.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>raw = <span class="s">&quot;Pending&quot;</span>
+<span class="k">try</span>:
+    rows = int(raw)
+<span class="k">except</span> ValueError:
+    print(<span class="s">&quot;Enter an integer row count&quot;</span>)
+<span class="k">else</span>:
+    print(<span class="s">f&quot;Received {rows} rows&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Enter an integer row count</pre></div></div>
+<p>The <code>else</code> block runs only if the code in <code>try</code> raises no exception. It can print or use the valid result. Keep unrelated work outside <code>try</code> so the handler does not mistake a later problem for a bad count. In a real report, give the reviewer enough context to find the cell and do not silently substitute zero. Keep a short list of the rows you have sent back for review. A report with five accepted rows and one missing count is not the same as a report with six accepted rows. When someone supplies the missing count, rerun the same check and confirm that the corrected row goes through. This gives the person who prepares the report a clear next action and a way to verify the correction.</p>
+<h2 id="s2">Use the error message to locate the problem</h2><p>If Python cannot find an exception handler, it prints a traceback, a list of the calls that led to the error. Start with its last line, which gives the exception type and usually a message. Then look at the last place in your own code mentioned above that line. A missing dictionary key causes <code>KeyError</code>, whereas text in a numeric field can cause <code>ValueError</code> during conversion. They need different fixes.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Exception</th><th scope="col">Example at work</th><th scope="col">First check</th></tr></thead><tbody><tr><td><code>ValueError</code></td><td>Converting <code>Pending</code> with <code>int()</code></td><td>Check the text rather than treating it as zero.</td></tr><tr><td><code>TypeError</code></td><td>Adding a number to a string</td><td>Check the type and unit of each value.</td></tr><tr><td><code>KeyError</code></td><td>Looking up a missing order ID</td><td>Check the field name and which fields are required.</td></tr><tr><td><code>FileNotFoundError</code></td><td>Opening a report at the wrong path</td><td>Check the folder and file name.</td></tr><tr><td><code>ZeroDivisionError</code></td><td>Dividing by a row count of zero</td><td>Define what the report should show when no rows exist.</td></tr></tbody></table></div>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>row = {<span class="s">&quot;items&quot;</span>: 12}
+<span class="k">try</span>:
+    order_id = row[<span class="s">&quot;order_id&quot;</span>]
+<span class="k">except</span> KeyError:
+    print(<span class="s">&quot;Missing order ID; review row&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Missing order ID; review row</pre></div></div>
+<p>For example, an order dictionary may contain the item count but not an order ID. You can catch <code>KeyError</code> around the lookup and flag the row for review. The catch does not create a new ID. When the ID is required, keep that row out of the completed export until someone resolves the issue.</p>
+<h2 id="s3">Keep cleanup separate from success</h2><p>A <code>finally</code> block runs when Python leaves the <code>try</code>, whether the conversion succeeds or raises an exception. It is useful for actions that should happen on both paths, such as recording that a check has ended. It does not turn an error into success. The example prints a starting message and an ending message around the conversion.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code>raw = <span class="s">&quot;Pending&quot;</span>
+print(<span class="s">&quot;Check started&quot;</span>)
+<span class="k">try</span>:
+    print(int(raw))
+<span class="k">except</span> ValueError:
+    print(<span class="s">&quot;Row count missing&quot;</span>)
+<span class="k">finally</span>:
+    print(<span class="s">&quot;Check finished&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Check started
+Row count missing
+Check finished</pre></div></div>
+<p>Try changing <code>raw</code> to <code>12</code> inside quotes. You should see the number in place of the missing-count notice, with the same first and last lines. Use wording such as <code>Check finished</code>, not <code>All rows passed</code>. Avoid <code>return</code> in <code>finally</code>, since it can hide an exception that callers should be able to see.</p>
+<h2 id="s4">Name a problem that breaks a work rule</h2><p>Python can convert <code>-4</code> from text to an integer. That does not mean a negative count is valid for an import. Use <code>raise</code> to report the difference between invalid text and a valid number that violates a rule. In this example, <code>class</code> names a new exception in the <code>ValueError</code> family. <code>pass</code> leaves the new class without extra behavior.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> NegativeRowsError(ValueError):
+    <span class="k">pass</span>
+
+<span class="k">def</span> imported_rows(value):
+    count = int(value)
+    <span class="k">if</span> count &lt; 0:
+        <span class="k">raise</span> NegativeRowsError(<span class="s">&quot;Row count cannot be negative&quot;</span>)
+    <span class="k">return</span> count
+
+<span class="k">try</span>:
+    print(imported_rows(<span class="s">&quot;-4&quot;</span>))
+<span class="k">except</span> NegativeRowsError <span class="k">as</span> error:
+    print(error)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Row count cannot be negative</pre></div></div>
+<p>The handler gives the raised exception the local name <code>error</code> through <code>as error</code>, so <code>print(error)</code> shows the message that accompanied it. If the input is not numeric, the conversion can still raise an ordinary <code>ValueError</code>. If you catch both, list <code>NegativeRowsError</code> first. It belongs to the <code>ValueError</code> family, so the broad handler would otherwise catch it first.</p>
+<h2 id="s5">Protect a function with unit tests</h2><p>A unit test checks a small piece of code with an input you control. The example uses the standard library module <code>unittest</code> to check a normal count, zero, and input that cannot convert to an integer. <code>TestCase</code> gives you methods for checking results. The standard loader looks for method names that start with <code>test</code>, so use names that describe each case.</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> unittest
+
+<span class="k">def</span> count_message(raw):
+    count = int(raw)
+    <span class="k">return</span> <span class="s">f&quot;Checked {count} rows&quot;</span>
+
+<span class="k">class</span> CountMessageTest(unittest.TestCase):
+    <span class="k">def</span> test_regular(self):
+        self.assertEqual(count_message(<span class="s">&quot;8&quot;</span>), <span class="s">&quot;Checked 8 rows&quot;</span>)
+
+    <span class="k">def</span> test_zero(self):
+        self.assertEqual(count_message(<span class="s">&quot;0&quot;</span>), <span class="s">&quot;Checked 0 rows&quot;</span>)
+
+    <span class="k">def</span> test_invalid(self):
+        <span class="k">with</span> self.assertRaises(ValueError):
+            count_message(<span class="s">&quot;Pending&quot;</span>)
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(CountMessageTest)
+result = unittest.TestResult()
+suite.run(result)
+print(<span class="s">&quot;Tests:&quot;</span>, result.testsRun)
+print(<span class="s">&quot;All passed:&quot;</span>, result.wasSuccessful())</code></pre><div class="out"><b>Output</b><pre tabindex="0">Tests: 3
+All passed: True</pre></div></div>
+<p>Use <code>assertEqual()</code> when you know the correct value. Use <code>assertRaises()</code> when a specific error is the expected result. The suite is the group of tests that runs together. The example prints the test count and success flag rather than the time, since the time can differ on every run. Choose your expected values from the requirement, not by copying the function&#x27;s calculation.</p>
+<h2 id="mistakes">Common mistakes</h2><h3>Reporting success for every exception</h3><p>Handle the types you can respond to and distinguish missing data, failed checks, and clean results.</p><h3>Using the same calculation for the test and production code</h3><p>Find the expected value independently. Otherwise, both calculations can repeat the same error.</p><h3>Testing against the current work file</h3><p>Use invented inputs that cannot overwrite an approved report.</p>
+<h2 id="practice">Practice (6 questions)</h2><section class="q" data-correct="1"><h3>1. Which exception can <code>int(&#x27;Pending&#x27;)</code> raise?</h3><div class="choices"><button type="button"><code>FileNotFoundError</code></button><button type="button"><code>ValueError</code></button><button type="button"><code>ZeroDivisionError</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: The operation reads text, not a file.</template><template class="why">The text is a supported type but not a valid integer.</template><noscript><details><summary>Show the answer</summary><p><code>ValueError</code>. The text is a supported type but not a valid integer.</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Which block can record that a check ended even if the input was bad?</h3><div class="choices"><button type="button"><code>finally</code></button><button type="button">Only a line after a successful <code>try</code></button><button type="button">Only <code>else</code></button></div><p class="fb" role="status"></p><template class="hint">Hint: An end message does not mean success.</template><template class="why">Both normal completion and an exception pass through <code>finally</code>.</template><noscript><details><summary>Show the answer</summary><p><code>finally</code>. Both normal completion and an exception pass through <code>finally</code>.</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. How should you test a rule that rejects negative counts?</h3><div class="choices"><button type="button">Look for a digit in the function name</button><button type="button">Measure how fast it runs</button><button type="button">Check that a negative count raises the expected exception</button></div><p class="fb" role="status"></p><template class="hint">Hint: Test the behavior the rule requires.</template><template class="why">An expected exception demonstrates rejection of that input.</template><noscript><details><summary>Show the answer</summary><p>Check that a negative count raises the expected exception. An expected exception demonstrates rejection of that input.</p></details></noscript></section>
+<section class="q"><h3>4. Try to read <code>Not supplied</code> as an integer and print <code>Enter the row count</code> if it fails.</h3><details><summary>Show a hint</summary><p>Catch <code>ValueError</code> around the conversion.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">try</span>:
+    print(int(<span class="s">&quot;Not supplied&quot;</span>))
+<span class="k">except</span> ValueError:
+    print(<span class="s">&quot;Enter the row count&quot;</span>)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Enter the row count</pre></div></div><p>The work can return to the person who knows the count.</p></details></section>
+<section class="q"><h3>5. Create <code>RefundTooLargeError</code> and a function that raises it with the message <code>Refund exceeds original amount</code> when a refund is larger than the total. Call it with a refund of 130 against a total of 100 and print the message from the error.</h3><details><summary>Show a hint</summary><p>Use <code>raise</code> to mark a work rule violation.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">class</span> RefundTooLargeError(ValueError):
+    <span class="k">pass</span>
+
+<span class="k">def</span> subtract_refund(total, refund):
+    <span class="k">if</span> refund &gt; total:
+        <span class="k">raise</span> RefundTooLargeError(<span class="s">&quot;Refund exceeds original amount&quot;</span>)
+    <span class="k">return</span> total - refund
+
+<span class="k">try</span>:
+    subtract_refund(100, 130)
+<span class="k">except</span> RefundTooLargeError <span class="k">as</span> error:
+    print(error)</code></pre><div class="out"><b>Output</b><pre tabindex="0">Refund exceeds original amount</pre></div></div><p>The subtraction itself is legal, so the function must enforce the rule.</p></details></section>
+<section class="q"><h3>6. Use unittest to confirm that using all 100 units of a budget leaves zero. Run the test with <code>unittest.TestResult()</code> and print <code>result.wasSuccessful()</code>.</h3><details><summary>Show a hint</summary><p>Name the test method with the <code>test_</code> prefix.</p></details><details><summary>Show one solution</summary><div class="code"><header><span>Python</span><button type="button" data-copy>Copy</button></header><pre tabindex="0"><code><span class="k">import</span> unittest
+
+<span class="k">def</span> cost_left(total, used):
+    <span class="k">return</span> total - used
+
+<span class="k">class</span> CostTest(unittest.TestCase):
+    <span class="k">def</span> test_equal(self):
+        self.assertEqual(cost_left(100, 100), 0)
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(CostTest)
+result = unittest.TestResult()
+suite.run(result)
+print(result.wasSuccessful())</code></pre><div class="out"><b>Output</b><pre tabindex="0">True</pre></div></div><p>The test prints a stable success value instead of a timed report.</p></details></section>
+<h2>Use it at work</h2><p>Before sending a monthly count report, test an ordinary number, zero, missing text, and a negative count. If a row fails the check, hold it for review rather than publishing a complete-looking total.</p>
+<h2>Check yourself</h2><ul><li>I can identify an exception type and the line where it arose.</li><li>I can separate cleanup from a successful conversion.</li><li>I can check function results and expected exceptions with tests.</li></ul>
+<h2>Official documentation</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener" target="_blank">Python tutorial on exceptions</a></li><li><a href="https://docs.python.org/3/library/unittest.html" rel="noopener" target="_blank">Python unittest documentation</a></li></ul>
+<nav class="next" aria-label="Previous and next"><a href="python-modules.html" rel="prev">← Chapter 14: Reuse Code with Python Modules</a><a href="offline-crawler-and-game-projects.html" rel="next">Chapter 16: Build an Offline Parser and a Keyboard Game →</a></nav>
+</main>
+<footer>PY / TRACE Python lessons · <a href="../../en/about.html">About</a> · <a href="../../en/privacy.html">Privacy</a></footer>
+</body></html>

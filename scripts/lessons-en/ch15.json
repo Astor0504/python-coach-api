@@ -1,0 +1,241 @@
+{
+  "id": 14,
+  "title": "Handle Errors and Test Your Code",
+  "slug": "errors-and-tests",
+  "seo_title": "Python Exceptions and Unit Tests for Beginners",
+  "description": "Use try, except, else, and finally to handle data errors. Create an exception for a business rule and test it with the standard unittest module.",
+  "goal": "Respond to expected input errors and check a function against normal, boundary, and invalid input.",
+  "analogy": "A receiving desk sorts paperwork. An unreadable count goes back for correction, and a count that breaks a policy goes to a different tray. Both are different from a completed delivery.",
+  "sections": [
+    {
+      "h": "Give useful feedback when a value cannot be read",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An exception is Python's signal that an operation could not finish normally. A spreadsheet field may contain a note instead of a number. If the field is `Pending`, `int()` cannot make an integer from it and raises `ValueError`. Put the conversion inside `try` so you can handle that one problem. The `except` block names the kind of error you expect. It leaves unrelated problems visible."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "raw = \"Pending\"\ntry:\n    rows = int(raw)\nexcept ValueError:\n    print(\"Enter an integer row count\")\nelse:\n    print(f\"Received {rows} rows\")",
+          "expect": "Enter an integer row count"
+        },
+        {
+          "type": "p",
+          "text": "The `else` block runs only if the code in `try` raises no exception. It can print or use the valid result. Keep unrelated work outside `try` so the handler does not mistake a later problem for a bad count. In a real report, give the reviewer enough context to find the cell and do not silently substitute zero. Keep a short list of the rows you have sent back for review. A report with five accepted rows and one missing count is not the same as a report with six accepted rows. When someone supplies the missing count, rerun the same check and confirm that the corrected row goes through. This gives the person who prepares the report a clear next action and a way to verify the correction."
+        }
+      ]
+    },
+    {
+      "h": "Use the error message to locate the problem",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If Python cannot find an exception handler, it prints a traceback, a list of the calls that led to the error. Start with its last line, which gives the exception type and usually a message. Then look at the last place in your own code mentioned above that line. A missing dictionary key causes `KeyError`, whereas text in a numeric field can cause `ValueError` during conversion. They need different fixes."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Exception",
+            "Example at work",
+            "First check"
+          ],
+          "rows": [
+            [
+              "`ValueError`",
+              "Converting `Pending` with `int()`",
+              "Check the text rather than treating it as zero."
+            ],
+            [
+              "`TypeError`",
+              "Adding a number to a string",
+              "Check the type and unit of each value."
+            ],
+            [
+              "`KeyError`",
+              "Looking up a missing order ID",
+              "Check the field name and which fields are required."
+            ],
+            [
+              "`FileNotFoundError`",
+              "Opening a report at the wrong path",
+              "Check the folder and file name."
+            ],
+            [
+              "`ZeroDivisionError`",
+              "Dividing by a row count of zero",
+              "Define what the report should show when no rows exist."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "row = {\"items\": 12}\ntry:\n    order_id = row[\"order_id\"]\nexcept KeyError:\n    print(\"Missing order ID; review row\")",
+          "expect": "Missing order ID; review row"
+        },
+        {
+          "type": "p",
+          "text": "For example, an order dictionary may contain the item count but not an order ID. You can catch `KeyError` around the lookup and flag the row for review. The catch does not create a new ID. When the ID is required, keep that row out of the completed export until someone resolves the issue."
+        }
+      ]
+    },
+    {
+      "h": "Keep cleanup separate from success",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A `finally` block runs when Python leaves the `try`, whether the conversion succeeds or raises an exception. It is useful for actions that should happen on both paths, such as recording that a check has ended. It does not turn an error into success. The example prints a starting message and an ending message around the conversion."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "raw = \"Pending\"\nprint(\"Check started\")\ntry:\n    print(int(raw))\nexcept ValueError:\n    print(\"Row count missing\")\nfinally:\n    print(\"Check finished\")",
+          "expect": "Check started\nRow count missing\nCheck finished"
+        },
+        {
+          "type": "p",
+          "text": "Try changing `raw` to `12` inside quotes. You should see the number in place of the missing-count notice, with the same first and last lines. Use wording such as `Check finished`, not `All rows passed`. Avoid `return` in `finally`, since it can hide an exception that callers should be able to see."
+        }
+      ]
+    },
+    {
+      "h": "Name a problem that breaks a work rule",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Python can convert `-4` from text to an integer. That does not mean a negative count is valid for an import. Use `raise` to report the difference between invalid text and a valid number that violates a rule. In this example, `class` names a new exception in the `ValueError` family. `pass` leaves the new class without extra behavior."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "class NegativeRowsError(ValueError):\n    pass\n\ndef imported_rows(value):\n    count = int(value)\n    if count < 0:\n        raise NegativeRowsError(\"Row count cannot be negative\")\n    return count\n\ntry:\n    print(imported_rows(\"-4\"))\nexcept NegativeRowsError as error:\n    print(error)",
+          "expect": "Row count cannot be negative"
+        },
+        {
+          "type": "p",
+          "text": "The handler gives the raised exception the local name `error` through `as error`, so `print(error)` shows the message that accompanied it. If the input is not numeric, the conversion can still raise an ordinary `ValueError`. If you catch both, list `NegativeRowsError` first. It belongs to the `ValueError` family, so the broad handler would otherwise catch it first."
+        }
+      ]
+    },
+    {
+      "h": "Protect a function with unit tests",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A unit test checks a small piece of code with an input you control. The example uses the standard library module `unittest` to check a normal count, zero, and input that cannot convert to an integer. `TestCase` gives you methods for checking results. The standard loader looks for method names that start with `test`, so use names that describe each case."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import unittest\n\ndef count_message(raw):\n    count = int(raw)\n    return f\"Checked {count} rows\"\n\nclass CountMessageTest(unittest.TestCase):\n    def test_regular(self):\n        self.assertEqual(count_message(\"8\"), \"Checked 8 rows\")\n\n    def test_zero(self):\n        self.assertEqual(count_message(\"0\"), \"Checked 0 rows\")\n\n    def test_invalid(self):\n        with self.assertRaises(ValueError):\n            count_message(\"Pending\")\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(CountMessageTest)\nresult = unittest.TestResult()\nsuite.run(result)\nprint(\"Tests:\", result.testsRun)\nprint(\"All passed:\", result.wasSuccessful())",
+          "expect": "Tests: 3\nAll passed: True"
+        },
+        {
+          "type": "p",
+          "text": "Use `assertEqual()` when you know the correct value. Use `assertRaises()` when a specific error is the expected result. The suite is the group of tests that runs together. The example prints the test count and success flag rather than the time, since the time can differ on every run. Choose your expected values from the requirement, not by copying the function's calculation."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Reporting success for every exception",
+      "text": "Handle the types you can respond to and distinguish missing data, failed checks, and clean results."
+    },
+    {
+      "title": "Using the same calculation for the test and production code",
+      "text": "Find the expected value independently. Otherwise, both calculations can repeat the same error."
+    },
+    {
+      "title": "Testing against the current work file",
+      "text": "Use invented inputs that cannot overwrite an approved report."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which exception can `int('Pending')` raise?",
+      "choices": [
+        "`FileNotFoundError`",
+        "`ValueError`",
+        "`ZeroDivisionError`"
+      ],
+      "correct": 1,
+      "hint": "The operation reads text, not a file.",
+      "why": "The text is a supported type but not a valid integer."
+    },
+    {
+      "kind": "choice",
+      "q": "Which block can record that a check ended even if the input was bad?",
+      "choices": [
+        "`finally`",
+        "Only a line after a successful `try`",
+        "Only `else`"
+      ],
+      "correct": 0,
+      "hint": "An end message does not mean success.",
+      "why": "Both normal completion and an exception pass through `finally`."
+    },
+    {
+      "kind": "choice",
+      "q": "How should you test a rule that rejects negative counts?",
+      "choices": [
+        "Look for a digit in the function name",
+        "Measure how fast it runs",
+        "Check that a negative count raises the expected exception"
+      ],
+      "correct": 2,
+      "hint": "Test the behavior the rule requires.",
+      "why": "An expected exception demonstrates rejection of that input."
+    },
+    {
+      "kind": "code",
+      "q": "Try to read `Not supplied` as an integer and print `Enter the row count` if it fails.",
+      "hint": "Catch `ValueError` around the conversion.",
+      "run": true,
+      "code": "try:\n    print(int(\"Not supplied\"))\nexcept ValueError:\n    print(\"Enter the row count\")",
+      "expect": "Enter the row count",
+      "why": "The work can return to the person who knows the count."
+    },
+    {
+      "kind": "code",
+      "q": "Create `RefundTooLargeError` and a function that raises it with the message `Refund exceeds original amount` when a refund is larger than the total. Call it with a refund of 130 against a total of 100 and print the message from the error.",
+      "hint": "Use `raise` to mark a work rule violation.",
+      "run": true,
+      "code": "class RefundTooLargeError(ValueError):\n    pass\n\ndef subtract_refund(total, refund):\n    if refund > total:\n        raise RefundTooLargeError(\"Refund exceeds original amount\")\n    return total - refund\n\ntry:\n    subtract_refund(100, 130)\nexcept RefundTooLargeError as error:\n    print(error)",
+      "expect": "Refund exceeds original amount",
+      "why": "The subtraction itself is legal, so the function must enforce the rule."
+    },
+    {
+      "kind": "code",
+      "q": "Use unittest to confirm that using all 100 units of a budget leaves zero. Run the test with `unittest.TestResult()` and print `result.wasSuccessful()`.",
+      "hint": "Name the test method with the `test_` prefix.",
+      "run": true,
+      "code": "import unittest\n\ndef cost_left(total, used):\n    return total - used\n\nclass CostTest(unittest.TestCase):\n    def test_equal(self):\n        self.assertEqual(cost_left(100, 100), 0)\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(CostTest)\nresult = unittest.TestResult()\nsuite.run(result)\nprint(result.wasSuccessful())",
+      "expect": "True",
+      "why": "The test prints a stable success value instead of a timed report."
+    }
+  ],
+  "workplace": "Before sending a monthly count report, test an ordinary number, zero, missing text, and a negative count. If a row fails the check, hold it for review rather than publishing a complete-looking total.",
+  "checklist": [
+    "I can identify an exception type and the line where it arose.",
+    "I can separate cleanup from a successful conversion.",
+    "I can check function results and expected exceptions with tests."
+  ],
+  "sources": [
+    {
+      "title": "Python tutorial on exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python unittest documentation",
+      "url": "https://docs.python.org/3/library/unittest.html"
+    }
+  ]
+}

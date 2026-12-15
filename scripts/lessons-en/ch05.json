@@ -1,0 +1,243 @@
+{
+  "id": 4,
+  "slug": "if-else-work-decisions",
+  "title": "Make decisions with if, elif, and else",
+  "seo_title": "Python if, elif, and else for workplace decisions",
+  "description": "Write Python rules for incoming requests. Test the number at a cutoff, combine two conditions, and explain why a request goes into a particular queue.",
+  "goal": "Choose the right action for each request and explain your choice.",
+  "analogy": "A front desk has signs for missing items, urgent requests, and ordinary requests. The first sign that applies tells you where to go.",
+  "sections": [
+    {
+      "h": "Choose between two actions",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The front desk needs a list of appointments it can prepare for today. A confirmed appointment goes on that list. An unconfirmed appointment stays in the waiting queue. In Chapter 3 you used `True` and `False` to represent two states. Here you will use those states to make a decision. Run each example on its own. It prints a suggested action without moving any records."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "confirmed = True\nif confirmed:\n    print('Send to front desk')\nelse:\n    print('Wait for confirmation')",
+          "expect": "Send to front desk"
+        },
+        {
+          "type": "p",
+          "text": "The expression after `if` is called a condition. End that line with a colon. Use four spaces at the start of the next line. The leading spaces are called indentation. Here they tell Python that the print line belongs to the `if` branch. A branch is one path through a decision. Line up `else` with `if` and give it a colon without a condition."
+        },
+        {
+          "type": "p",
+          "text": "Change `True` to `False` and run the example again. This time you get the waiting message, not both messages. If you move the print line under `else` all the way left, Python reports an `IndentationError` because the branch has no body. If you also remove `else:`, that print line sits outside the decision and runs in either case. You can leave `else` out when the other case requires no action."
+        }
+      ]
+    },
+    {
+      "h": "Include or exclude the cutoff",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A batch of files is a group you handle together. Suppose the office only uses a batch when it receives more than ten files. Instead of starting with a Boolean value, compare the file count with ten. The comparison still produces `True` or `False`."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Operator",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "`==` or `!=`",
+              "Equal or not equal"
+            ],
+            [
+              "`>` or `<`",
+              "Greater or less, without equality"
+            ],
+            [
+              "`>=` or `<=`",
+              "Greater or less, with equality"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "file_count = 10\nif file_count > 10:\n    print('Process as a batch')\nelse:\n    print('Process one at a time')",
+          "expect": "Process one at a time"
+        },
+        {
+          "type": "p",
+          "text": "Before you test, write down what you expect for nine, ten, and eleven files. For this rule only eleven makes a batch. If the rule instead says at least ten, use `>= 10`. Twelve gives the same answer with either operator, so that one test cannot tell you which rule you wrote."
+        },
+        {
+          "type": "p",
+          "text": "If the count comes from `input()`, you have text first. Apply `int()` to digit text before comparing it with ten. A word such as `ten` cannot be converted that way. Use known valid values here rather than treating this example as a tool that accepts every input."
+        }
+      ]
+    },
+    {
+      "h": "Give one action priority",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A request can be urgent and still be missing a form. Your team wants to ask for the form before it sends anything to the urgent queue. Put the missing-form check first. `elif` means that Python tries this condition only if the earlier conditions did not pass."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "missing = 1\nurgent = True\nif missing > 0:\n    print('Ask for the missing form')\nelif urgent:\n    print('Send to urgent queue')\nelse:\n    print('Send to regular queue')",
+          "expect": "Ask for the missing form"
+        },
+        {
+          "type": "p",
+          "text": "Change `missing` to zero and leave `urgent` set to `True`. You should now get the urgent message. If you change the `elif` to a second `if`, Python treats it as a separate decision, and both messages can print. That can be right when you need to record a count and also send a reminder. It is wrong when the queues must be exclusive."
+        }
+      ]
+    },
+    {
+      "h": "Combine conditions",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A request can leave only after approval and a signature. A reminder has a different rule: send it if the case is urgent or if the signature is missing. `and` requires both conditions to pass. `or` requires at least one and allows both. `not` reverses a Boolean value."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "approved = False\nsigned = True\nurgent = True\nif approved and signed:\n    print('Ready to send')\nif urgent or not signed:\n    print('Remind the case owner')",
+          "expect": "Remind the case owner"
+        },
+        {
+          "type": "p",
+          "text": "The case is urgent but still lacks approval, so the reminder does not mean that the request is ready. Read combined rules aloud before you run them. If you mix `and` and `or`, add parentheses to show which conditions to group."
+        }
+      ]
+    },
+    {
+      "h": "Put a decision inside another",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You cannot check which fields are blank until the form arrives. Use a nested decision, which is one `if` inside the body of another."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "received = True\nmissing_fields = 2\nif received:\n    if missing_fields == 0:\n        print('Intake complete')\n    else:\n        print('Received; details missing')\nelse:\n    print('Not received')",
+          "expect": "Received; details missing"
+        },
+        {
+          "type": "p",
+          "text": "The inner `else` belongs to the check for missing fields. The outer `else` belongs to the receipt check. Follow the indentation to see which question each response answers. If all you need is one ready message, `received and missing_fields == 0` can do the job. Keep both levels when your coworker needs to know where the form got stuck."
+        },
+        {
+          "type": "p",
+          "text": "Try a form that has not arrived and leave the missing field count at two. The program should print `Not received`, not guess which fields are missing. Then try an arrived form with zero missing fields."
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Compare without assigning",
+      "text": "Use `==` to compare and `=` to assign. Use `!=` to check that values differ."
+    },
+    {
+      "title": "Test the boundary",
+      "text": "Use a count below, at, and above the cutoff."
+    },
+    {
+      "title": "Match each else to its if",
+      "text": "Line up the starts of the two words."
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "Which check means at least six files?",
+      "choices": [
+        "`count > 6`",
+        "`count >= 6`",
+        "`count <= 6`"
+      ],
+      "correct": 1,
+      "hint": "Include exactly six.",
+      "why": "Greater than or equal to includes six."
+    },
+    {
+      "kind": "choice",
+      "q": "Which condition warns when the room is full or the scanner is offline, including when both happen?",
+      "choices": [
+        "`full and offline`",
+        "`not full and not offline`",
+        "`full or offline`"
+      ],
+      "correct": 2,
+      "hint": "One problem is enough.",
+      "why": "`or` also works when both are true."
+    },
+    {
+      "kind": "choice",
+      "q": "If the conditions after `if` and `elif` would both be true, which branch runs?",
+      "choices": [
+        "Only `if`",
+        "Both",
+        "Only `elif`"
+      ],
+      "correct": 0,
+      "hint": "Think about priority.",
+      "why": "The first true branch wins in one chain."
+    },
+    {
+      "kind": "code",
+      "q": "For 12 files, print `Batch` if there are more than 10. Otherwise print `One at a time`.",
+      "run": true,
+      "code": "files = 12\nif files > 10:\n    print('Batch')\nelse:\n    print('One at a time')",
+      "expect": "Batch",
+      "hint": "Use a strict comparison.",
+      "why": "Twelve exceeds ten."
+    },
+    {
+      "kind": "code",
+      "q": "Test a request for 20 against a limit of 20. Print `Approval needed` above the limit, `At limit` at the limit, and `Within limit` below it.",
+      "run": true,
+      "code": "requested = 20\nlimit = 20\nif requested > limit:\n    print('Approval needed')\nelif requested == limit:\n    print('At limit')\nelse:\n    print('Within limit')",
+      "expect": "At limit",
+      "hint": "Use one chain for three cases.",
+      "why": "The request equals the limit."
+    },
+    {
+      "kind": "code",
+      "q": "Print `Waiting` if supplies have not arrived. If they arrived, print `Shortage` when the count falls below 15 and `Ready` otherwise. Test 12 items that arrived.",
+      "run": true,
+      "code": "arrived = True\nunits = 12\nif arrived:\n    if units < 15:\n        print('Shortage')\n    else:\n        print('Ready')\nelse:\n    print('Waiting')",
+      "expect": "Shortage",
+      "hint": "Check arrival before you count.",
+      "why": "The inner check runs only after arrival."
+    }
+  ],
+  "workplace": "Test a monthly intake report on made-up requests first. Show suggested queues without moving files, then ask a coworker to verify the boundary cases and the ordering of rules.",
+  "checklist": [
+    "I can compare without assigning.",
+    "I can test each side of a cutoff and the cutoff itself.",
+    "I can trace a nested decision."
+  ],
+  "sources": [
+    {
+      "url": "https://docs.python.org/3/reference/compound_stmts.html",
+      "title": "Compound statements"
+    },
+    {
+      "url": "https://docs.python.org/3/library/stdtypes.html",
+      "title": "Built-in Types"
+    },
+    {
+      "url": "https://docs.python.org/3/reference/expressions.html",
+      "title": "Expressions"
+    }
+  ]
+}
