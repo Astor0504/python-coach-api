@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Type Hints 型別注解：用 3.10 語法與 mypy 檢查</title>
+<meta name="description" content="用對帳與交班範例替函式、容器和可能缺少的資料加上型別注解。學會用 mypy 提前看到不一致，也知道型別注解不能替代輸入驗證。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/type-hints-and-mypy-at-work.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Type Hints 型別注解：用 3.10 語法與 mypy 檢查">
+<meta property="og:description" content="用對帳與交班範例替函式、容器和可能缺少的資料加上型別注解。學會用 mypy 提前看到不一致，也知道型別注解不能替代輸入驗證。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/type-hints-and-mypy-at-work.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python Type Hints 型別注解：用 3.10 語法與 mypy 檢查", "description": "用對帳與交班範例替函式、容器和可能缺少的資料加上型別注解。學會用 mypy 提前看到不一致，也知道型別注解不能替代輸入驗證。", "url": "https://python-coach-api.vercel.app/lessons/type-hints-and-mypy-at-work.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">補充 C</p><h1>Type Hints 型別注解</h1>
+<div class="goal"><strong>學完這章</strong><p>能為回傳平均值的函式加上注解，說明空資料的結果，並區分靜態檢查和執行時的驗證。</p></div>
+<p>表單上標著「數量填整數、收件人填文字」，大家不用猜欄位的用途。型別注解就像這些標示。它方便人和工具檢查，但如果沒有另做驗證，標籤本身不會阻止別人填錯。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">從讀懂一個函式的輸入與輸出開始</a></li><li><a href="#s2">容器也能說清楚裡面放什麼</a></li><li><a href="#s3">資料可能缺少時，把 None 寫進約定</a></li><li><a href="#s4">可以接受函式，也要註明它的形狀</a></li><li><a href="#s5">用 mypy 找不一致，另外驗證真實輸入</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">從讀懂一個函式的輸入與輸出開始</h2><p>月底要把幾份對帳資料送進同一個計算。你知道數量是整數，但接手的同事只看 <code>count</code>，可能傳整數也可能傳字串。型別注解把約定寫在名稱旁邊，不必翻整份程式去猜。變數可寫 <code>count: int = 4</code>；函式用冒號註記參數，右箭頭註記回傳值。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> report_line(shop: str, count: int) -&gt; str:
+    <span class="k">return</span> <span class="s">f&quot;{shop}：{count} 筆&quot;</span>
+
+branch: str = <span class="s">&quot;公益門市&quot;</span>
+count: int = 4
+print(report_line(branch, count))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">公益門市：4 筆</pre></div></div>
+<p><code>str</code> 代表字串，<code>int</code> 代表整數，<code>float</code> 代表浮點數，<code>bool</code> 代表 <code>True</code> 或 <code>False</code>。函式括號裡的 <code>count: int</code> 表示呼叫時預期整數，箭頭後的 <code>str</code> 則表示呼叫者可以拿到一段文字。這些資訊也能讓支援的編輯器提供更有用的提示。</p>
+<h2 id="s2">容器也能說清楚裡面放什麼</h2><p>同樣叫串列，包含數量的和包含檔名的適合做的事不同。用中括號描述元素型別；字典要同時寫鍵和值；元組可依位置逐項標註不同型別。這些寫法用來描述資料，不要和先前取索引的中括號混淆。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">注解</th><th scope="col">約定內容</th></tr></thead><tbody><tr><td><code>list[int]</code></td><td>每個項目是整數的串列。</td></tr><tr><td><code>dict[str, int]</code></td><td>用字串當鍵，對應整數值。</td></tr><tr><td><code>tuple[int, str]</code></td><td>有兩個項目的元組，先整數、後字串。</td></tr><tr><td><code>set[float]</code></td><td>集合中的項目預期是浮點數。</td></tr></tbody></table></div>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>counts: dict[str, int] = {<span class="s">&quot;後勤&quot;</span>: 6, <span class="s">&quot;櫃台&quot;</span>: 9}
+record: tuple[int, str] = (counts[<span class="s">&quot;後勤&quot;</span>], <span class="s">&quot;已確認&quot;</span>)
+print(record[0])
+print(record[1])</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">6
+已確認</pre></div></div>
+<p>從 Python 3.9 起可直接用 <code>list[int]</code> 這類內建容器注解。舊程式可能匯入 <code>typing</code> 裡的 <code>List</code>、<code>Dict</code>、<code>Tuple</code>；本章以 Python 3.10 以上為準，新範例用內建寫法。型別注解描述你要遵循的約定，不會把傳錯的資料自動轉型。</p>
+<h2 id="s3">資料可能缺少時，把 None 寫進約定</h2><p>當沒有任何資料，平均值不一定要報成零。零元與「本月沒收到資料」代表不同事情，回傳 <code>None</code> 可以在程式中保留差別。<code>float | None</code> 表示結果是浮點數或 <code>None</code>。使用結果之前先檢查，避免把沒有值的結果當數字來格式化或加總。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> average(values: list[int]) -&gt; float | <span class="k">None</span>:
+    <span class="k">if</span> <span class="k">not</span> values:
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">return</span> sum(values) / len(values)
+
+result = average([80, 100])
+<span class="k">if</span> result <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+    print(<span class="s">f&quot;平均 {result:.1f}&quot;</span>)
+print(average([]) <span class="k">is</span> <span class="k">None</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">平均 90.0
+True</pre></div></div>
+<p><code>sum()</code> 加總每項，<code>len()</code> 取筆數。如果串列為空，<code>not values</code> 會成立，函式提早回傳 <code>None</code>，不會除以零。格式中的 <code>:.1f</code> 顯示一位小數，適合區分這個範例的平均結果與整數筆數。</p>
+<p><code>Optional[str]</code> 與 <code>str | None</code> 同義，<code>Union[int, str]</code> 等同 3.10 起可用的 <code>int | str</code>。能接受 <code>None</code> 不代表呼叫時可以不給引數；需要省略時，還要明確設定預設值，例如 <code>owner: str | None = None</code>。</p>
+<h2 id="s4">可以接受函式，也要註明它的形狀</h2><p>有時流程要接一個格式化函式，這樣同一段程式能用不同方式印出筆數。<code>Callable[[int], str]</code> 表示這個引數是一個能接一個整數、回傳字串的可呼叫物件。內層中括號列出輸入型別，逗號後是回傳型別。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> collections.abc <span class="k">import</span> Callable
+
+<span class="k">def</span> render(count: int, format_count: Callable[[int], str]) -&gt; str:
+    <span class="k">return</span> format_count(count)
+
+<span class="k">def</span> order_count(count: int) -&gt; str:
+    <span class="k">return</span> <span class="s">f&quot;共有 {count} 張單&quot;</span>
+
+print(render(7, order_count))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">共有 7 張單</pre></div></div>
+<p>舊程式也常見 <code>from typing import Callable</code>。若碰到尚未整理的外部資料，有人會在 <code>typing</code> 裡用 <code>Any</code> 暫時標示型別不受限制。這樣會讓很多檢查無法提醒你，別把所有困難的欄位都改成 <code>Any</code>。能確認結構、或能先檢查一個欄位，就先標記清楚。</p>
+<h2 id="s5">用 mypy 找不一致，另外驗證真實輸入</h2><p>mypy 是可選的靜態型別檢查工具，會分析程式，不必執行工作流程。若下面的函式明明約定回傳 <code>int</code>，卻回傳字串，Python 通常仍會照回傳語句執行；mypy 則能指出注解與結果不符。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> collected_count() -&gt; int:
+    <span class="k">return</span> <span class="s">&quot;9&quot;</span>
+
+print(type(collected_count()).__name__)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">str</pre></div></div>
+<p>範例故意寫錯，請不要把這種函式交給月底流程。如果原意是回傳筆數，就回傳整數 <code>9</code>；若需求改成回傳原始輸入，才把注解與呼叫端一起修改。公司電腦允許安裝套件時，在該專案的虛擬環境安裝 mypy。將範例另存為 <code>check_types.py</code> 再檢查，無須使用真實資料。</p>
+<div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>python -m pip install mypy
+python -m mypy check_types.py</code></pre></div>
+<div class="box"><strong class="label">提醒</strong><p>從表單或 CSV 進來的資料仍要實際檢查，例如確認能否轉成整數並處理缺漏。面試時可以用空清單的平均值說明你如何設計回傳型別，再說明執行時會怎麼驗證資料；不是只展示注解越多越好。</p></div>
+<h2 id="mistakes">常見錯誤</h2><h3>以為寫 <code>count: int</code> 就會幫你轉型</h3><p>它只是注解。需要數字的外部文字要先驗證，再用 <code>int()</code> 等適當方式轉換。</p><h3>把 Optional 當成可以省略引數</h3><p>接受 <code>None</code> 和提供預設值不同；要省略須另外寫 <code>= None</code> 等預設。</p><h3>用 Any 蓋掉每個檢查訊息</h3><p>先查程式或注解哪一邊不符約定。必要的例外範圍保持小，才不會失去檢查作用。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="0"><h3>1. <code>name: str | None</code> 沒有預設值時，呼叫函式能省略 <code>name</code> 嗎？</h3><div class="choices"><button type="button">不能；但可傳入字串或 <code>None</code></button><button type="button">可以；Python 會自動設定 <code>None</code></button><button type="button">可以；Python 會自動放空白字串</button></div><p class="fb" role="status"></p><template class="hint">提示：可以接受的值和可以省略的引數是不同規則。</template><template class="why">沒有預設值就仍須提供這個引數。</template><noscript><details><summary>看答案</summary><p>不能；但可傳入字串或 <code>None</code>。沒有預設值就仍須提供這個引數。</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>2. 部門名稱對應整數筆數，選哪個注解？</h3><div class="choices"><button type="button"><code>list[int]</code></button><button type="button"><code>dict[str, int]</code></button><button type="button"><code>dict[int, str]</code></button></div><p class="fb" role="status"></p><template class="hint">提示：鍵在前、值在後。</template><template class="why">用字串當鍵，筆數當整數值。</template><noscript><details><summary>看答案</summary><p><code>dict[str, int]</code>。用字串當鍵，筆數當整數值。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 哪個說法描述一般的型別注解？</h3><div class="choices"><button type="button">會自動轉型</button><button type="button">會阻止任何注解不相容的呼叫</button><button type="button">能讓人和靜態檢查工具辨識預期型別</button></div><p class="fb" role="status"></p><template class="hint">提示：想想範例故意回傳字串時發生什麼。</template><template class="why">注解沒有自動替你做執行時的驗證。</template><noscript><details><summary>看答案</summary><p>能讓人和靜態檢查工具辨識預期型別。注解沒有自動替你做執行時的驗證。</p></details></noscript></section>
+<section class="q"><h3>4. 替接收門市名稱、已結案與否的 <code>label()</code> 加注解。臺中店已結案時，印「臺中店：已結案」。</h3><details><summary>看提示</summary><p>名稱用 <code>str</code>，狀態用 <code>bool</code>。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> label(shop: str, closed: bool) -&gt; str:
+    state = <span class="s">&quot;已結案&quot;</span> <span class="k">if</span> closed <span class="k">else</span> <span class="s">&quot;待處理&quot;</span>
+    <span class="k">return</span> <span class="s">f&quot;{shop}：{state}&quot;</span>
+
+print(label(<span class="s">&quot;臺中店&quot;</span>, <span class="k">True</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">臺中店：已結案</pre></div></div><p>這裡的單行條件運算式會在 <code>closed</code> 為真時選左側，否則選 <code>else</code> 後方的文字。</p></details></section>
+<section class="q"><h3>5. 為平均值函式加注解，整數清單沒有內容就回傳 <code>None</code>，用 <code>[6, 9]</code> 以及空清單測兩次。</h3><details><summary>看提示</summary><p>除法的回傳型別與 <code>None</code> 都要標註。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> mean_minutes(values: list[int]) -&gt; float | <span class="k">None</span>:
+    <span class="k">if</span> <span class="k">not</span> values:
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">return</span> sum(values) / len(values)
+
+print(mean_minutes([6, 9]))
+print(mean_minutes([]))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">7.5
+None</pre></div></div><p>有資料時回傳浮點數；空資料另用 <code>None</code> 表示。</p></details></section>
+<section class="q"><h3>6. 寫一個接收文字和查核函式的 <code>check()</code>。查核函式收字串、回傳布林值，去掉兩端空白後仍有文字才算通過。用「 審核 」和全空白兩筆測資，分別印查核結果。</h3><details><summary>看提示</summary><p>用 <code>Callable[[str], bool]</code> 描述第二個引數。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> collections.abc <span class="k">import</span> Callable
+
+<span class="k">def</span> check(text: str, rule: Callable[[str], bool]) -&gt; bool:
+    <span class="k">return</span> rule(text)
+
+<span class="k">def</span> has_text(value: str) -&gt; bool:
+    <span class="k">return</span> bool(value.strip())
+
+print(check(<span class="s">&quot; 審核 &quot;</span>, has_text))
+print(check(<span class="s">&quot;   &quot;</span>, has_text))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">True
+False</pre></div></div><p><code>bool()</code> 對非空字串回傳 <code>True</code>；先去除空白，才能阻擋只有空格的輸入。</p></details></section>
+<h2>用在工作上</h2><p>同事接手費用計算函式時，能立刻看懂它期待哪些欄位和缺漏會回傳什麼。兩人另外核對 CSV 資料格式和空欄規則，先用虛構試算表確認，再接正式月報。</p>
+<h2>自我檢查</h2><ul><li>我能為參數、回傳值和容器元素加注解。</li><li>我知道 <code>str | None</code> 和預設引數的差別。</li><li>我能解釋靜態檢查不能替代外部資料驗證。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/library/typing.html" rel="noopener" target="_blank">typing — Support for type hints</a></li><li><a href="https://peps.python.org/pep-0585/" rel="noopener" target="_blank">PEP 585 — Type Hinting Generics In Standard Collections</a></li><li><a href="https://peps.python.org/pep-0604/" rel="noopener" target="_blank">PEP 604 — Allow writing union types as X | Y</a></li><li><a href="https://mypy.readthedocs.io/en/stable/getting_started.html" rel="noopener" target="_blank">mypy: Getting started</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="file-reading-writing-csv-json.html" rel="prev">← 補充 B　檔案 I/O 讀寫</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

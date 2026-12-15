@@ -1,0 +1,240 @@
+{
+  "id": 16,
+  "title": "Git 版本控制",
+  "slug": "git-version-history-and-branches",
+  "seo_title": "Git 版本控制入門：暫存、提交、分支、合併與 GitHub",
+  "description": "用報表說明文件練習管理版本。弄懂 Git 的暫存和提交、如何分支開發、合併衝突，以及登入 GitHub 前該先查哪些檔案不能上傳。",
+  "goal": "看懂一項變更從本機檔案到提交與審查的流程，並分辨哪一步會寫入遠端。",
+  "analogy": "交接表的歷史簿不是每次按存檔都自動留一頁。你先勾出這次要留存的修改，加上易懂的摘要，再記一頁。分支像同一份歷史簿中分出的一條試作線，確認後才把內容接回主線。",
+  "sections": [
+    {
+      "h": "先看狀態，比急著留一份副本更有用",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "每次修改報表操作說明就重新命名，時間久了會有好幾份「最終版」。Git 讓你保留修改的脈絡，而不靠檔名猜順序。它管理變更的單位稱為儲存庫，你可以把程式碼和操作說明放在同一個專案裡，但不把原始帳務或個人資料放進去。"
+        },
+        {
+          "type": "p",
+          "text": "先確認 `git --version` 能顯示版本，再確認終端機位於一個無敏感資料的空練習資料夾，而不是公司的報表資料夾。`git init` 在目前資料夾建立本機儲存庫，`git status` 查看分支、檔案和暫存狀態。未連到遠端也能選檔案、寫提交紀錄、查看歷史。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "git --version\ngit init\ngit status",
+          "skip_reason": "這是 Git 終端機指令示意，課程檢查機不執行。"
+        }
+      ]
+    },
+    {
+      "h": "先選內容，再留下提交紀錄",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "請先在專用練習資料夾新增 `README.md`，寫一行這個專案要做的事，不要輸入真實客戶或公司內容。儲存檔案只改了工作目錄；`git add README.md` 將當時的檔案變更放進暫存區，等於勾入這一次要提交的內容。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "git add README.md\ngit diff --cached\ngit status\ngit commit -m \"docs: 新增報表核對操作說明\"\ngit log --oneline -n 3",
+          "skip_reason": "這是 Git 終端機指令示意，課程檢查機不執行。"
+        },
+        {
+          "type": "p",
+          "text": "`git diff --cached` 查看準備留下的差異，有不該出現的內容就在提交前停手。`git commit` 為暫存內容建立本機提交，並附上摘要。`git log --oneline -n 3` 可以看最近最多三筆，提交識別碼和顯示內容會因操作而異。"
+        },
+        {
+          "type": "p",
+          "text": "如果 Git 提示尚未設定提交作者，依組織規範設定這個練習儲存庫的作者識別即可，不需跟著網路教學在共同電腦上改全域設定。摘要寫出實際變更；團隊若有約定，可用 `feat:` 表示新功能、`fix:` 表示修正、`docs:` 表示純文件變更。"
+        }
+      ]
+    },
+    {
+      "h": "先把非專案資料擋在版本之外",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "在第一次暫存前，可用編輯器建好 `.gitignore`，每行放一個規則，例如 `.env`、`.venv/`、`venv/`、`__pycache__/`。它能讓尚未追蹤且符合規則的檔案通常不出現在一般新增流程，但不是權限工具，也不能把已提交的檔案從歷史自動移除。"
+        },
+        {
+          "type": "note",
+          "text": "不要把密碼、權杖或含真實姓名的報表放進任何 Git 版本，即使遠端是私人也一樣。若真把憑證提交了，先按組織流程撤銷或輪替憑證並通報，不能只刪掉工作目錄裡的那個檔案就算處理好。"
+        }
+      ]
+    },
+    {
+      "h": "分支提出修改，合併前先審查",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "分支是一條可獨立繼續提交的工作線。要為說明文件加入示例，可以在乾淨的工作目錄用 `git switch -c feature/report-guide` 建立並切換分支。先在分支上完成一小項改動、檢查差異，再請同事審查。"
+        },
+        {
+          "type": "p",
+          "text": "下方示意分支已提交、且主分支確實叫 `main` 的本機合併。若專案採遠端審查，請走團隊的拉取請求流程，不要為了做練習先在正式主分支合併。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "git switch -c feature/report-guide\n# 先編輯、暫存、確認差異並提交變更，再考慮合併\n# 以下僅在本機練習庫示意，主分支名稱先由 git status 確認\ngit switch main\ngit merge feature/report-guide",
+          "skip_reason": "這是 Git 終端機指令示意，課程檢查機不執行。"
+        },
+        {
+          "type": "p",
+          "text": "如果兩個分支都改到同一段文字，合併可能停在衝突。先用 `git status` 看哪幾個檔案未合併，打開看 `<<<<<<<`、`=======`、`>>>>>>>` 分隔的內容。確認哪段應保留或怎麼整合後，移除標記、比對結果，再暫存已解決的檔案；按 `git status` 指示完成合併。看不懂兩邊意圖時先找原作者，不要隨手整份覆蓋。"
+        }
+      ]
+    },
+    {
+      "h": "GitHub 是遠端服務，不是 Git 本身",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "團隊常在 GitHub 建立儲存庫，設定合適的可見性和存取權。README.md 是讓接手的人知道怎麼讀或使用專案的說明文件。若本機已有提交歷史，建立新遠端時不要順手初始化另一份 README 歷史；或從已建好的遠端開始複製，在同一條歷史上工作。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "遠端動作",
+            "使用前確認"
+          ],
+          "rows": [
+            [
+              "`git clone`",
+              "下載遠端儲存庫到新的本機資料夾，先核對來源。"
+            ],
+            [
+              "`git pull`",
+              "先抓取遠端更新並整合至目前分支，先看狀態，確定分支和團隊整合方式。"
+            ],
+            [
+              "`git push`",
+              "把本機提交送到遠端；先檢查遠端、分支、差異與授權。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "一般先同步團隊主分支，再從那裡開工作分支。完成提交後把工作分支推到有權限的遠端，在 GitHub 開 Pull Request（PR），也就是請同事審查和合併的請求。審查時看改動摘要、檢查結果與隱私；通過後按團隊規範合併。還沒連遠端或未獲授權時，到本機提交與差異檢查即停。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "把 Git 的儲存庫建在整個使用者或公司資料夾",
+      "text": "先在專用空資料夾確認位置，再初始化。暫存也只指名選好的檔案。"
+    },
+    {
+      "title": "以為提交等於公開",
+      "text": "`commit` 留本機紀錄，`push` 才把提交送到選定的遠端。遠端是否公開取決於權限與可見性設定。"
+    },
+    {
+      "title": "寫入 .gitignore 才發現檔案早已提交",
+      "text": "忽略規則不會清掉歷史。若涉及憑證，要先輪替並按管理流程處理。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "哪個指令只查看狀態，既不提交也不推送？",
+      "choices": [
+        "`git commit`",
+        "`git status`",
+        "`git push`"
+      ],
+      "correct": 1,
+      "hint": "是檢查，不是變更。",
+      "why": "`status` 用於查看本機工作區與暫存區狀況。"
+    },
+    {
+      "kind": "choice",
+      "q": "要看已暫存、準備進入下一筆提交的差異，用哪個？",
+      "choices": [
+        "`git log --oneline`",
+        "`git pull`",
+        "`git diff --cached`"
+      ],
+      "correct": 2,
+      "hint": "查的是這次要提交的內容，不是歷史。",
+      "why": "`--cached` 會比較暫存區與目前提交。"
+    },
+    {
+      "kind": "choice",
+      "q": "發現先前提交了密碼，第一件重要的事是？",
+      "choices": [
+        "依組織規範撤銷或輪替，並通報",
+        "只把檔名加進 `.gitignore`",
+        "做一筆空提交"
+      ],
+      "correct": 0,
+      "hint": "舊版本還找得到密碼。",
+      "why": "先讓已外流或可能外流的憑證失效，再處理歷史。"
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "在空的專用練習資料夾先用編輯器存好 `README.md`，再輸入指令，只將它做成第一筆提交，最後查看最近紀錄。",
+      "hint": "用檔名指定暫存範圍；提交前先看暫存差異。",
+      "run": false,
+      "code": "git init\ngit status\ngit add README.md\ngit diff --cached\ngit commit -m \"docs: 紀錄核對練習步驟\"\ngit log --oneline -n 1",
+      "skip_reason": "需自行使用專用練習庫；檢查機不執行 Git 指令。",
+      "why": "出現一筆本機紀錄即可；不需要連線、推送或使用真實資料。"
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "在乾淨練習庫新增說明更新的分支，確認現在就在該分支。",
+      "hint": "先查看工作目錄是否有未處理的修改。",
+      "run": false,
+      "code": "git status\ngit switch -c docs/handoff-guide\ngit status",
+      "skip_reason": "需自行使用專用練習庫；檢查機不執行 Git 指令。",
+      "why": "第二次查看應顯示新分支；暫不合併。"
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "本機練習合併停在 README.md 衝突。列出你會先執行的指令，手改、確認內容後，怎麼把它標成已處理？",
+      "hint": "先看狀態，再編輯存檔，最後檢查暫存差異。",
+      "run": false,
+      "code": "git status\n# 用編輯器完成合併並移除所有衝突標記後再繼續\ngit add README.md\ngit diff --cached\ngit status",
+      "skip_reason": "需自行使用專用練習庫；檢查機不執行 Git 指令。",
+      "why": "確認兩邊有用內容都保留後，再按狀態提示完成，此練習不接觸遠端。"
+    }
+  ],
+  "workplace": "用 Git 管理公司允許版本化的欄位對照文件與範例程式，把原始帳務檔留在核准的受控位置。每次更改欄名規則各留一筆描述清楚的提交，等同事審查後才進主線。",
+  "checklist": [
+    "我能說清楚工作目錄、暫存區與本機提交的差別。",
+    "我知道推送前要檢查遠端、分支、權限與敏感資料。",
+    "我會先檢視衝突再手動整合，不直接覆蓋他人的變更。"
+  ],
+  "sources": [
+    {
+      "title": "Git tutorial",
+      "url": "https://git-scm.com/docs/gittutorial"
+    },
+    {
+      "title": "gitignore",
+      "url": "https://git-scm.com/docs/gitignore"
+    },
+    {
+      "title": "git-pull",
+      "url": "https://git-scm.com/docs/git-pull"
+    },
+    {
+      "title": "git-merge",
+      "url": "https://git-scm.com/docs/git-merge"
+    },
+    {
+      "title": "GitHub Hello World",
+      "url": "https://docs.github.com/en/get-started/start-your-journey/hello-world"
+    },
+    {
+      "title": "Removing sensitive data from a repository",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+    }
+  ]
+}

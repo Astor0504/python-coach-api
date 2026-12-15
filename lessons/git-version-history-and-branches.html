@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git 版本控制入門：暫存、提交、分支、合併與 GitHub</title>
+<meta name="description" content="用報表說明文件練習管理版本。弄懂 Git 的暫存和提交、如何分支開發、合併衝突，以及登入 GitHub 前該先查哪些檔案不能上傳。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/git-version-history-and-branches.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Git 版本控制入門：暫存、提交、分支、合併與 GitHub">
+<meta property="og:description" content="用報表說明文件練習管理版本。弄懂 Git 的暫存和提交、如何分支開發、合併衝突，以及登入 GitHub 前該先查哪些檔案不能上傳。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/git-version-history-and-branches.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Git 版本控制入門：暫存、提交、分支、合併與 GitHub", "description": "用報表說明文件練習管理版本。弄懂 Git 的暫存和提交、如何分支開發、合併衝突，以及登入 GitHub 前該先查哪些檔案不能上傳。", "url": "https://python-coach-api.vercel.app/lessons/git-version-history-and-branches.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">補充 A</p><h1>Git 版本控制</h1>
+<div class="goal"><strong>學完這章</strong><p>看懂一項變更從本機檔案到提交與審查的流程，並分辨哪一步會寫入遠端。</p></div>
+<p>交接表的歷史簿不是每次按存檔都自動留一頁。你先勾出這次要留存的修改，加上易懂的摘要，再記一頁。分支像同一份歷史簿中分出的一條試作線，確認後才把內容接回主線。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先看狀態，比急著留一份副本更有用</a></li><li><a href="#s2">先選內容，再留下提交紀錄</a></li><li><a href="#s3">先把非專案資料擋在版本之外</a></li><li><a href="#s4">分支提出修改，合併前先審查</a></li><li><a href="#s5">GitHub 是遠端服務，不是 Git 本身</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先看狀態，比急著留一份副本更有用</h2><p>每次修改報表操作說明就重新命名，時間久了會有好幾份「最終版」。Git 讓你保留修改的脈絡，而不靠檔名猜順序。它管理變更的單位稱為儲存庫，你可以把程式碼和操作說明放在同一個專案裡，但不把原始帳務或個人資料放進去。</p>
+<p>先確認 <code>git --version</code> 能顯示版本，再確認終端機位於一個無敏感資料的空練習資料夾，而不是公司的報表資料夾。<code>git init</code> 在目前資料夾建立本機儲存庫，<code>git status</code> 查看分支、檔案和暫存狀態。未連到遠端也能選檔案、寫提交紀錄、查看歷史。</p>
+<div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>git --version
+git init
+git status</code></pre></div>
+<h2 id="s2">先選內容，再留下提交紀錄</h2><p>請先在專用練習資料夾新增 <code>README.md</code>，寫一行這個專案要做的事，不要輸入真實客戶或公司內容。儲存檔案只改了工作目錄；<code>git add README.md</code> 將當時的檔案變更放進暫存區，等於勾入這一次要提交的內容。</p>
+<div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>git add README.md
+git diff --cached
+git status
+git commit -m &quot;docs: 新增報表核對操作說明&quot;
+git log --oneline -n 3</code></pre></div>
+<p><code>git diff --cached</code> 查看準備留下的差異，有不該出現的內容就在提交前停手。<code>git commit</code> 為暫存內容建立本機提交，並附上摘要。<code>git log --oneline -n 3</code> 可以看最近最多三筆，提交識別碼和顯示內容會因操作而異。</p>
+<p>如果 Git 提示尚未設定提交作者，依組織規範設定這個練習儲存庫的作者識別即可，不需跟著網路教學在共同電腦上改全域設定。摘要寫出實際變更；團隊若有約定，可用 <code>feat:</code> 表示新功能、<code>fix:</code> 表示修正、<code>docs:</code> 表示純文件變更。</p>
+<h2 id="s3">先把非專案資料擋在版本之外</h2><p>在第一次暫存前，可用編輯器建好 <code>.gitignore</code>，每行放一個規則，例如 <code>.env</code>、<code>.venv/</code>、<code>venv/</code>、<code>__pycache__/</code>。它能讓尚未追蹤且符合規則的檔案通常不出現在一般新增流程，但不是權限工具，也不能把已提交的檔案從歷史自動移除。</p>
+<div class="box"><strong class="label">提醒</strong><p>不要把密碼、權杖或含真實姓名的報表放進任何 Git 版本，即使遠端是私人也一樣。若真把憑證提交了，先按組織流程撤銷或輪替憑證並通報，不能只刪掉工作目錄裡的那個檔案就算處理好。</p></div>
+<h2 id="s4">分支提出修改，合併前先審查</h2><p>分支是一條可獨立繼續提交的工作線。要為說明文件加入示例，可以在乾淨的工作目錄用 <code>git switch -c feature/report-guide</code> 建立並切換分支。先在分支上完成一小項改動、檢查差異，再請同事審查。</p>
+<p>下方示意分支已提交、且主分支確實叫 <code>main</code> 的本機合併。若專案採遠端審查，請走團隊的拉取請求流程，不要為了做練習先在正式主分支合併。</p>
+<div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>git switch -c feature/report-guide
+# 先編輯、暫存、確認差異並提交變更，再考慮合併
+# 以下僅在本機練習庫示意，主分支名稱先由 git status 確認
+git switch main
+git merge feature/report-guide</code></pre></div>
+<p>如果兩個分支都改到同一段文字，合併可能停在衝突。先用 <code>git status</code> 看哪幾個檔案未合併，打開看 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>、<code>=======</code>、<code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 分隔的內容。確認哪段應保留或怎麼整合後，移除標記、比對結果，再暫存已解決的檔案；按 <code>git status</code> 指示完成合併。看不懂兩邊意圖時先找原作者，不要隨手整份覆蓋。</p>
+<h2 id="s5">GitHub 是遠端服務，不是 Git 本身</h2><p>團隊常在 GitHub 建立儲存庫，設定合適的可見性和存取權。README.md 是讓接手的人知道怎麼讀或使用專案的說明文件。若本機已有提交歷史，建立新遠端時不要順手初始化另一份 README 歷史；或從已建好的遠端開始複製，在同一條歷史上工作。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">遠端動作</th><th scope="col">使用前確認</th></tr></thead><tbody><tr><td><code>git clone</code></td><td>下載遠端儲存庫到新的本機資料夾，先核對來源。</td></tr><tr><td><code>git pull</code></td><td>先抓取遠端更新並整合至目前分支，先看狀態，確定分支和團隊整合方式。</td></tr><tr><td><code>git push</code></td><td>把本機提交送到遠端；先檢查遠端、分支、差異與授權。</td></tr></tbody></table></div>
+<p>一般先同步團隊主分支，再從那裡開工作分支。完成提交後把工作分支推到有權限的遠端，在 GitHub 開 Pull Request（PR），也就是請同事審查和合併的請求。審查時看改動摘要、檢查結果與隱私；通過後按團隊規範合併。還沒連遠端或未獲授權時，到本機提交與差異檢查即停。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>把 Git 的儲存庫建在整個使用者或公司資料夾</h3><p>先在專用空資料夾確認位置，再初始化。暫存也只指名選好的檔案。</p><h3>以為提交等於公開</h3><p><code>commit</code> 留本機紀錄，<code>push</code> 才把提交送到選定的遠端。遠端是否公開取決於權限與可見性設定。</p><h3>寫入 .gitignore 才發現檔案早已提交</h3><p>忽略規則不會清掉歷史。若涉及憑證，要先輪替並按管理流程處理。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 哪個指令只查看狀態，既不提交也不推送？</h3><div class="choices"><button type="button"><code>git commit</code></button><button type="button"><code>git status</code></button><button type="button"><code>git push</code></button></div><p class="fb" role="status"></p><template class="hint">提示：是檢查，不是變更。</template><template class="why"><code>status</code> 用於查看本機工作區與暫存區狀況。</template><noscript><details><summary>看答案</summary><p><code>git status</code>。<code>status</code> 用於查看本機工作區與暫存區狀況。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. 要看已暫存、準備進入下一筆提交的差異，用哪個？</h3><div class="choices"><button type="button"><code>git log --oneline</code></button><button type="button"><code>git pull</code></button><button type="button"><code>git diff --cached</code></button></div><p class="fb" role="status"></p><template class="hint">提示：查的是這次要提交的內容，不是歷史。</template><template class="why"><code>--cached</code> 會比較暫存區與目前提交。</template><noscript><details><summary>看答案</summary><p><code>git diff --cached</code>。<code>--cached</code> 會比較暫存區與目前提交。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>3. 發現先前提交了密碼，第一件重要的事是？</h3><div class="choices"><button type="button">依組織規範撤銷或輪替，並通報</button><button type="button">只把檔名加進 <code>.gitignore</code></button><button type="button">做一筆空提交</button></div><p class="fb" role="status"></p><template class="hint">提示：舊版本還找得到密碼。</template><template class="why">先讓已外流或可能外流的憑證失效，再處理歷史。</template><noscript><details><summary>看答案</summary><p>依組織規範撤銷或輪替，並通報。先讓已外流或可能外流的憑證失效，再處理歷史。</p></details></noscript></section>
+<section class="q"><h3>4. 在空的專用練習資料夾先用編輯器存好 <code>README.md</code>，再輸入指令，只將它做成第一筆提交，最後查看最近紀錄。</h3><details><summary>看提示</summary><p>用檔名指定暫存範圍；提交前先看暫存差異。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>git init
+git status
+git add README.md
+git diff --cached
+git commit -m &quot;docs: 紀錄核對練習步驟&quot;
+git log --oneline -n 1</code></pre></div><p>出現一筆本機紀錄即可；不需要連線、推送或使用真實資料。</p></details></section>
+<section class="q"><h3>5. 在乾淨練習庫新增說明更新的分支，確認現在就在該分支。</h3><details><summary>看提示</summary><p>先查看工作目錄是否有未處理的修改。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>git status
+git switch -c docs/handoff-guide
+git status</code></pre></div><p>第二次查看應顯示新分支；暫不合併。</p></details></section>
+<section class="q"><h3>6. 本機練習合併停在 README.md 衝突。列出你會先執行的指令，手改、確認內容後，怎麼把它標成已處理？</h3><details><summary>看提示</summary><p>先看狀態，再編輯存檔，最後檢查暫存差異。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>終端機指令</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>git status
+# 用編輯器完成合併並移除所有衝突標記後再繼續
+git add README.md
+git diff --cached
+git status</code></pre></div><p>確認兩邊有用內容都保留後，再按狀態提示完成，此練習不接觸遠端。</p></details></section>
+<h2>用在工作上</h2><p>用 Git 管理公司允許版本化的欄位對照文件與範例程式，把原始帳務檔留在核准的受控位置。每次更改欄名規則各留一筆描述清楚的提交，等同事審查後才進主線。</p>
+<h2>自我檢查</h2><ul><li>我能說清楚工作目錄、暫存區與本機提交的差別。</li><li>我知道推送前要檢查遠端、分支、權限與敏感資料。</li><li>我會先檢視衝突再手動整合，不直接覆蓋他人的變更。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://git-scm.com/docs/gittutorial" rel="noopener" target="_blank">Git tutorial</a></li><li><a href="https://git-scm.com/docs/gitignore" rel="noopener" target="_blank">gitignore</a></li><li><a href="https://git-scm.com/docs/git-pull" rel="noopener" target="_blank">git-pull</a></li><li><a href="https://git-scm.com/docs/git-merge" rel="noopener" target="_blank">git-merge</a></li><li><a href="https://docs.github.com/en/get-started/start-your-journey/hello-world" rel="noopener" target="_blank">GitHub Hello World</a></li><li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" rel="noopener" target="_blank">Removing sensitive data from a repository</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="offline-crawler-and-game-projects.html" rel="prev">← 第 16 章　專案實作：爬蟲 / 遊戲</a><a href="file-reading-writing-csv-json.html" rel="next">補充 B　檔案 I/O 讀寫 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

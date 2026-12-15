@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Decorator 裝飾器：用 @ 加入共用的執行紀錄</title>
+<meta name="description" content="用工作排程和報表預覽認識 Python 裝飾器。從手動包裝函式開始，再用 @ 簡化、保留回傳值、轉交參數，辨別紀錄和真正的權限驗證。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/decorators-for-work-routines.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Decorator 裝飾器：用 @ 加入共用的執行紀錄">
+<meta property="og:description" content="用工作排程和報表預覽認識 Python 裝飾器。從手動包裝函式開始，再用 @ 簡化、保留回傳值、轉交參數，辨別紀錄和真正的權限驗證。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/decorators-for-work-routines.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python Decorator 裝飾器：用 @ 加入共用的執行紀錄", "description": "用工作排程和報表預覽認識 Python 裝飾器。從手動包裝函式開始，再用 @ 簡化、保留回傳值、轉交參數，辨別紀錄和真正的權限驗證。", "url": "https://python-coach-api.vercel.app/lessons/decorators-for-work-routines.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 11 章</p><h1>Decorator 裝飾器</h1>
+<div class="goal"><strong>學完這章</strong><p>能寫一個共用裝飾器，讓兩個工作函式都留下開始及完成紀錄，且仍回傳原本的結果。</p></div>
+<p>報表送件前有一張交辦單，接單人先蓋收件章、請同事照原流程工作、辦完再蓋完成章。印章統一由接單人處理，工作內容還是由原來的同事決定。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">把函式本身當作一份待辦</a></li><li><a href="#s2">先用手包一層</a></li><li><a href="#s3">用 @ 讓讀者在宣告前就看懂</a></li><li><a href="#s4">把原工作收到的資料轉交原工作</a></li><li><a href="#s5">紀錄可以共用，驗證不能裝作安全</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">把函式本身當作一份待辦</h2><p>月底要計算不同部門的報表筆數，先只完成一個最小動作：呼叫函式拿回本月的筆數。如果只把函式名稱寫在等號右邊，並沒有立刻執行，只是讓另一個名稱也指向同一個函式。括號出現後才是呼叫。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> count_rows():
+    <span class="k">return</span> 18
+
+job = count_rows
+print(job())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">18</pre></div></div>
+<p>這和先前學過的物件參考觀念相通。<code>job = count_rows</code> 不會產生一份新工作，也不是把十八存在 <code>job</code> 裡。若寫成 <code>job = count_rows()</code>，右邊會先執行，<code>job</code> 才會接到整數。裝飾器需要先接住函式，才有辦法決定等下什麼時候執行。</p>
+<h2 id="s2">先用手包一層</h2><p>現在希望辦公室的同類程式都有開始紀錄，但不打算在每份報表函式裡手動加印。做一個 <code>with_log</code>，接收原函式 <code>job</code>，再建立一個裡層的 <code>run</code>。<code>run</code> 記得外層傳來的工作，留待真的被呼叫時再執行。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> with_log(job):
+    <span class="k">def</span> run():
+        print(<span class="s">&quot;開始核對&quot;</span>)
+        result = job()
+        print(<span class="s">&quot;核對完成&quot;</span>)
+        <span class="k">return</span> result
+    <span class="k">return</span> run
+
+<span class="k">def</span> count_rows():
+    <span class="k">return</span> 18
+
+wrapped_count = with_log(count_rows)
+print(wrapped_count())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">開始核對
+核對完成
+18</pre></div></div>
+<p>外層回傳 <code>run</code>，不是 <code>run()</code>。有括號就會提早執行；這裡只想交回尚未執行的包裝函式。裡層先取得原本的回傳值，印完「核對完成」再回傳相同值，原先等著收數字的程式不必修改。</p>
+<p>這裡的完成訊息只在工作順利回傳後出現，不代表失敗的工作也完成。先不要在任何情況都印成功；想把失敗記錄下來，可以等到錯誤處理章再加入對應的處理。</p>
+<h2 id="s3">用 @ 讓讀者在宣告前就看懂</h2><p>如果希望之後呼叫 <code>count_rows()</code> 都能自動加上紀錄，就讓包裝後的函式接手原名。簡單的單層裝飾器使用 <code>@with_log</code>，就像定義函式後再做一次 <code>count_rows = with_log(count_rows)</code>。兩種寫法選一種即可。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> with_log(job):
+    <span class="k">def</span> run():
+        print(<span class="s">&quot;執行匯出預覽&quot;</span>)
+        <span class="k">return</span> job()
+    <span class="k">return</span> run
+
+@with_log
+<span class="k">def</span> preview_export():
+    <span class="k">return</span> <span class="s">&quot;摘要.pdf&quot;</span>
+
+print(preview_export())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">執行匯出預覽
+摘要.pdf</pre></div></div>
+<p>裝飾器在定義函式時準備好包裝，但這個範例的訊息放在 <code>run</code> 裡，所以真正呼叫預覽時才印。若你只想替少數使用場景加紀錄，也可以保留原函式名，再另外取一個有紀錄的名稱，不必一律使用 <code>@</code>。</p>
+<h2 id="s4">把原工作收到的資料轉交原工作</h2><p>匯出時可能要指定報表與版面。包裝函式的 <code>*args</code> 會接住按順序傳來的引數，<code>**kwargs</code> 會接住寫成 <code>名稱=值</code> 傳來的引數；呼叫 <code>job(*args, **kwargs)</code> 時則把兩包資料拆開照原樣傳遞。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> functools <span class="k">import</span> wraps
+
+<span class="k">def</span> log_preview(job):
+    @wraps(job)
+    <span class="k">def</span> run(*args, **kwargs):
+        print(<span class="s">&quot;預覽開始&quot;</span>)
+        <span class="k">return</span> job(*args, **kwargs)
+    <span class="k">return</span> run
+
+@log_preview
+<span class="k">def</span> preview(report, layout=<span class="s">&quot;簡版&quot;</span>):
+    <span class="k">return</span> <span class="s">f&quot;{report}：{layout}&quot;</span>
+
+print(preview(<span class="s">&quot;採購月報&quot;</span>, layout=<span class="s">&quot;詳版&quot;</span>))
+print(preview.__name__)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">預覽開始
+採購月報：詳版
+preview</pre></div></div>
+<p><code>preview()</code> 的 <code>layout</code> 預設為「簡版」；呼叫時沒傳 <code>layout</code> 就採用簡版，範例明確指定「詳版」。<code>functools</code> 是 Python 隨附的工具。<code>@wraps(job)</code> 幫包裝函式保留原函式名稱等資訊，讓你用 <code>.__name__</code> 看這項工作時，仍顯示 <code>preview</code> 而不是一律顯示 <code>run</code>。它不會幫你轉交引數，轉交那一步仍要自己寫。</p>
+<h2 id="s5">紀錄可以共用，驗證不能裝作安全</h2><p>裝飾器也能集中做權限檢查，例如沒有通過已驗證的權限判斷就不呼叫原工作。但本章的本機列印範例不是登入。不要以輸入任意名字、檢查畫面選項或寫死一個布林值當成正式登入。真正的系統應在服務端確認身分和權限，也不要在紀錄裡印密碼、驗證碼或整份私人報表。</p>
+<div class="box"><strong class="label">提醒</strong><p>先拿無機密的工作名稱和固定筆數來測。若不同工作要留下完全不同的紀錄、失敗條件也不同，直接在各自的流程寫清楚，有時比多層包裝更好維護。</p></div>
+<h2 id="mistakes">常見錯誤</h2><h3>定義函式時就看到執行訊息</h3><p>查看外層是否寫成 <code>return run()</code>。如果要等真的呼叫工作，回傳函式本身 <code>run</code>。</p><h3>訊息有印，試算的結果卻變成 <code>None</code></h3><p>若包裝把結果留在局部變數卻沒有回傳，呼叫端拿不到。最後加上 <code>return result</code>。</p><h3>套上裝飾器後，原本可傳的引數變成不能傳</h3><p>讓包裝接收所需的引數，再轉交給原函式。只寫空括號適合本來就不需引數的工作。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. <code>job = count_rows</code> 這行會做什麼？</h3><div class="choices"><button type="button">立刻執行計算</button><button type="button">讓 <code>job</code> 指向函式，還不執行</button><button type="button">讓 <code>job</code> 變成回傳的整數</button></div><p class="fb" role="status"></p><template class="hint">提示：觀察名稱後面有沒有括號。</template><template class="why">沒有呼叫括號，指派的是函式物件。</template><noscript><details><summary>看答案</summary><p>讓 <code>job</code> 指向函式，還不執行。沒有呼叫括號，指派的是函式物件。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. 使用 <code>@with_log</code> 後，哪個寫法最像這個單層裝飾器的效果？</h3><div class="choices"><button type="button"><code>work = work(with_log)</code></button><button type="button"><code>work = with_log(work())</code></button><button type="button"><code>work = with_log(work)</code></button></div><p class="fb" role="status"></p><template class="hint">提示：裝飾器接收的是原函式，不是它的回傳值。</template><template class="why">先交原工作給裝飾器，再把包裝結果接回名稱。</template><noscript><details><summary>看答案</summary><p><code>work = with_log(work)</code>。先交原工作給裝飾器，再把包裝結果接回名稱。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>3. 包裝內必須印紀錄也要讓呼叫端拿回原結果，怎麼做？</h3><div class="choices"><button type="button">先記下 <code>result = job()</code>，印完再 <code>return result</code></button><button type="button">只印 <code>job()</code> 的結果</button><button type="button">外層改成 <code>return run()</code></button></div><p class="fb" role="status"></p><template class="hint">提示：顯示和回傳是兩件事。</template><template class="why">回傳 <code>result</code> 才不會把原函式的用途變成只有列印。</template><noscript><details><summary>看答案</summary><p>先記下 <code>result = job()</code>，印完再 <code>return result</code>。回傳 <code>result</code> 才不會把原函式的用途變成只有列印。</p></details></noscript></section>
+<section class="q"><h3>4. 手動包裝 <code>preview()</code>，讓呼叫的新函式先印「開始」再回傳原本的「草稿」。最後印回傳值。</h3><details><summary>看提示</summary><p>外層交回函式物件，最後呼叫它。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
+    <span class="k">def</span> wrapped():
+        print(<span class="s">&quot;開始&quot;</span>)
+        <span class="k">return</span> work()
+    <span class="k">return</span> wrapped
+
+<span class="k">def</span> preview():
+    <span class="k">return</span> <span class="s">&quot;草稿&quot;</span>
+
+ready = track(preview)
+print(ready())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">開始
+草稿</pre></div></div><p>建立包裝不等於執行它；到最後一行才會先印紀錄。</p></details></section>
+<section class="q"><h3>5. 寫一個使用 <code>@track</code> 的函式，工作中印「核對標題」，順利結束後由裝飾器印「完成」，執行前印「開始」。</h3><details><summary>看提示</summary><p>工作前後各放一行，完成後要保留原本的回傳值。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
+    <span class="k">def</span> wrapped():
+        print(<span class="s">&quot;開始&quot;</span>)
+        result = work()
+        print(<span class="s">&quot;完成&quot;</span>)
+        <span class="k">return</span> result
+    <span class="k">return</span> wrapped
+
+@track
+<span class="k">def</span> check():
+    print(<span class="s">&quot;核對標題&quot;</span>)
+
+check()</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">開始
+核對標題
+完成</pre></div></div><p>紀錄包在工作兩側，不必在原函式內重複寫。</p></details></section>
+<section class="q"><h3>6. 包裝 <code>quote(units, rate=3)</code>，原函式回傳數量乘以費率。包裝後先印「試算」，照原樣轉交引數，最後印 <code>quote(4, rate=5)</code> 的回傳值。</h3><details><summary>看提示</summary><p>用 <code>*args</code> 和 <code>**kwargs</code> 接住再拆開。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> track(work):
+    <span class="k">def</span> wrapped(*args, **kwargs):
+        print(<span class="s">&quot;試算&quot;</span>)
+        <span class="k">return</span> work(*args, **kwargs)
+    <span class="k">return</span> wrapped
+
+@track
+<span class="k">def</span> quote(units, rate=3):
+    <span class="k">return</span> units * rate
+
+print(quote(4, rate=5))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">試算
+20</pre></div></div><p>指定的費率五會傳進原函式，不會被包裝忽略。</p></details></section>
+<h2>用在工作上</h2><p>月結有三個檢查函式，分別核對欄位、交易筆數與報表名稱。裝飾器統一標註每個檢查開始和正常完成，個別函式則只維護檢查規則，不把私有內容印進紀錄。</p>
+<h2>自我檢查</h2><ul><li>我能分辨把函式交出去和立刻呼叫函式。</li><li>我能說清楚 <code>@</code> 何時準備包裝、工作何時真正執行。</li><li>我會保留原函式的回傳值並轉交原本的引數。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/reference/compound_stmts.html#function-definitions" rel="noopener" target="_blank">8. Compound statements: function definitions</a></li><li><a href="https://docs.python.org/3/glossary.html#term-decorator" rel="noopener" target="_blank">Glossary: decorator</a></li><li><a href="https://docs.python.org/3/library/functools.html#functools.wraps" rel="noopener" target="_blank">functools.wraps</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="python-functions.html" rel="prev">← 第 10 章　函式 Function</a><a href="classes-and-objects-for-reports.html" rel="next">第 12 章　物件導向 OOP / 類別 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

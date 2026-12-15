@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 函式入門：用 def 和 return 整理報表</title>
+<meta name="description" content="用交接報表及件數核對練習 Python 函式。分清楚參數、引數、回傳值和畫面輸出，理解函式裡的名稱在哪裡可以用，再替重複工作寫一段好交接的程式。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/python-functions.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 函式入門：用 def 和 return 整理報表">
+<meta property="og:description" content="用交接報表及件數核對練習 Python 函式。分清楚參數、引數、回傳值和畫面輸出，理解函式裡的名稱在哪裡可以用，再替重複工作寫一段好交接的程式。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/python-functions.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 函式入門：用 def 和 return 整理報表", "description": "用交接報表及件數核對練習 Python 函式。分清楚參數、引數、回傳值和畫面輸出，理解函式裡的名稱在哪裡可以用，再替重複工作寫一段好交接的程式。", "url": "https://python-coach-api.vercel.app/lessons/python-functions.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 10 章</p><h1>函式 Function</h1>
+<div class="goal"><strong>學完這章</strong><p>你能寫出接收報表檔名與筆數的函式、將回傳的摘要交給下一個步驟，並解釋函式內外的同名變數為何不一定相同。</p></div>
+<p>函式像一張可重複使用的交接表。表上先印好要填的欄位，交給不同同事就能填入不同內容，交回一份結果。填表的人和收件的人可以分開，不必每次都重畫整張表。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">定義一次，想通知時再呼叫</a></li><li><a href="#s2">用參數接收不同的報表資料</a></li><li><a href="#s3">印出來不是交回去</a></li><li><a href="#s4">函式內取的名字，不會四處改掉</a></li><li><a href="#s5">替下一位接手的人留使用說明</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">定義一次，想通知時再呼叫</h2><p>每週都要提醒同事先確認報表日期欄。先把提醒寫在函式裡。<code>def</code> 後面是函式名稱，接括號與冒號，縮排內是要做的事。讀到 <code>def</code> 時，Python 會建立這個函式並綁定名字，但還不會印出提醒。要真正執行，另外寫一行函式名稱加括號。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> remind_review():
+    print(<span class="s">&quot;交接前先核對報表日期&quot;</span>)
+
+print(<span class="s">&quot;開始&quot;</span>)
+remind_review()
+print(<span class="s">&quot;結束&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">開始
+交接前先核對報表日期
+結束</pre></div></div>
+<p>可用動作加對象替函式命名，例如 <code>remind_review</code> 表示提醒複核。把函式當成有明確工作的單位：一個函式決定提醒的文字，另一段程式決定要對誰顯示。這裡先寫沒有資料要傳進去的最小版本，所以兩處括號都是空的。</p>
+<h2 id="s2">用參數接收不同的報表資料</h2><p>把提醒改成報表摘要。每次會變的資訊是檔名和資料筆數，便在定義的括號裡寫 <code>filename</code>、<code>rows</code>。這兩個名字叫參數。呼叫時傳進去的實際檔名與數字叫引數。以下用 <code>return</code> 把摘要字串交給呼叫端，讓呼叫端自行決定要印出，還是接著合併訊息。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> make_summary(filename, rows):
+    <span class="k">return</span> <span class="s">f&quot;{filename}：共 {rows} 筆&quot;</span>
+
+morning_note = make_summary(<span class="s">&quot;到貨.csv&quot;</span>, 28)
+afternoon_note = make_summary(<span class="s">&quot;退回.csv&quot;</span>, 6)
+print(morning_note)
+print(afternoon_note)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">到貨.csv：共 28 筆
+退回.csv：共 6 筆</pre></div></div>
+<p>第一個引數會對到第一個參數，第二個引數會對到第二個參數。把數字放在檔名位置，程式有時照樣跑，卻會回傳用錯資料的文字。若想讓用途更清楚，呼叫時也能寫 <code>make_summary(filename=&quot;到貨.csv&quot;, rows=28)</code>，直接註明每個值給哪個參數。</p>
+<div class="box"><strong class="label">提醒</strong><p>範例中的 28 與 6 是已核對的資料，不是函式讀取檔案算出來的。函式接受一個檔名，只表示接收一段文字。</p></div>
+<h2 id="s3">印出來不是交回去</h2><p>想在終端機立即看到一行資料，可以呼叫 <code>print()</code>。想把結果存下來供其他步驟使用，則需要 <code>return</code>。若執行到函式底部仍沒有回傳值，Python 會回傳 <code>None</code>。下面第一行輸出是函式裡印的，後面一行則讓你看到呼叫所得到的結果。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> show_pending(items):
+    print(<span class="s">f&quot;待複核 {items} 筆&quot;</span>)
+
+result = show_pending(3)
+print(result)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">待複核 3 筆
+None</pre></div></div>
+<p>如果呼叫端要把結果跟「下午交接」串起來，應回傳那段摘要，不能只印。<code>return</code> 也會結束這次函式呼叫，所以可以在資料不足時先回傳，讓後面的步驟只處理正常資料。下面用零代表沒有待複核資料，不是筆數不明。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> pending_message(items):
+    <span class="k">if</span> items == 0:
+        <span class="k">return</span> <span class="s">&quot;無待複核資料&quot;</span>
+    <span class="k">return</span> <span class="s">f&quot;待複核 {items} 筆&quot;</span>
+
+print(pending_message(0))
+print(pending_message(12))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">無待複核資料
+待複核 12 筆</pre></div></div>
+<h2 id="s4">函式內取的名字，不會四處改掉</h2><p>參數和在函式裡指定的名稱，通常是這次呼叫的區域名稱。即使剛好跟函式外的變數拼法相同，也不表示它們一定是同一個名稱。以下在函式內把 <code>rows</code> 改指向新結果，函式外的 <code>rows</code> 仍指向原來的整數。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>rows = 31
+
+<span class="k">def</span> add_late_rows(rows):
+    rows = rows + 4
+    <span class="k">return</span> rows
+
+print(add_late_rows(rows))
+print(rows)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">35
+31</pre></div></div>
+<p>函式外、定義在這個模組頂層的名稱，可以視為模組的全域名稱。函式可讀取這類外部名稱；如果要在函式內重新指定全域名稱，就必須用 <code>global</code> 明說。初學時先用參數傳入和 <code>return</code> 傳出，呼叫前後的變化比較看得出來。上面的區域示範是在重新指定整數，不代表函式裡對傳入串列做 <code>.append()</code> 也不會影響外部；原本共同指向的串列，仍是同一份可變物件。</p>
+<h2 id="s5">替下一位接手的人留使用說明</h2><p>在函式主體的第一個陳述式放入字串，就能讓它成為文件字串，也叫 docstring。下面用三個雙引號包起來，簡短說明資料的單位及回傳內容。<code>.__doc__</code> 是讀取該段說明的屬性，不會再執行一次函式。這不是在字串裡抄整段程式，而是讓交接的人知道函式的約定。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> skipped_rows(total, imported):
+    <span class="s">&quot;&quot;&quot;傳入總筆數與匯入筆數，回傳略過的筆數。&quot;&quot;&quot;</span>
+    <span class="k">return</span> total - imported
+
+print(skipped_rows.__doc__)
+print(skipped_rows(50, 47))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">傳入總筆數與匯入筆數，回傳略過的筆數。
+3</pre></div></div>
+<p>這個函式的前提是兩個數字都為非負整數，匯入筆數不能比總筆數多。docstring 不會強制驗證資料。實際使用前，請在呼叫的位置或函式內另加判斷，別讓矛盾的筆數當成正常結果。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>只寫定義，以為程式會自己通知</h3><p><code>def</code> 不執行函式主體。需要時在縮排外另寫一行呼叫。</p><h3>函式確實有印出數字，下一步卻拿到 None</h3><p>只用了 <code>print()</code> 沒有回傳。若下一步還要使用資料，改用 <code>return</code>。</p><h3>以為同名變數一定會同步</h3><p>區分函式內重新指定名字，與修改同一個可變物件。要外部使用新結果，直接接回傳值。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 下面哪段程式會執行已定義的 <code>remind_review</code> 函式？</h3><div class="choices"><button type="button">只寫 <code>remind_review</code></button><button type="button">寫 <code>remind_review()</code></button><button type="button">只保留 <code>def</code> 那一段</button></div><p class="fb" role="status"></p><template class="hint">提示：名稱後有呼叫用的括號。</template><template class="why">函式名稱本身指向函式；加上括號才呼叫。</template><noscript><details><summary>看答案</summary><p>寫 <code>remind_review()</code>。函式名稱本身指向函式；加上括號才呼叫。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 下一步需要把函式產生的金額存到變數，函式應該怎麼做？</h3><div class="choices"><button type="button">用 <code>return</code> 回傳金額</button><button type="button">只用 <code>print()</code> 印出金額</button><button type="button">把金額寫到文件字串</button></div><p class="fb" role="status"></p><template class="hint">提示：「畫面看得到」和「呼叫端拿得到」不同。</template><template class="why">呼叫時可用變數接住回傳值。</template><noscript><details><summary>看答案</summary><p>用 <code>return</code> 回傳金額。呼叫時可用變數接住回傳值。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 外部 <code>count</code> 是 2，函式接收該整數，在裡面做 <code>count = count + 1</code>，但外部沒接回傳值。外部的 <code>count</code> 是多少？</h3><div class="choices"><button type="button">3</button><button type="button">沒有這個變數</button><button type="button">2</button></div><p class="fb" role="status"></p><template class="hint">提示：被重新指定的是函式內的名稱。</template><template class="why">重新指定區域參數不會改掉外部的名字。</template><noscript><details><summary>看答案</summary><p>2。重新指定區域參數不會改掉外部的名字。</p></details></noscript></section>
+<section class="q"><h3>4. 寫 <code>format_import()</code>，傳入 <code>簽收.csv</code> 與 17，回傳正好是「簽收.csv｜匯入 17 筆」，再由呼叫端印出。</h3><details><summary>看提示</summary><p>先用兩個參數接收檔名和筆數。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> format_import(filename, rows):
+    <span class="k">return</span> <span class="s">f&quot;{filename}｜匯入 {rows} 筆&quot;</span>
+
+message = format_import(<span class="s">&quot;簽收.csv&quot;</span>, 17)
+print(message)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">簽收.csv｜匯入 17 筆</pre></div></div><p>文字交給呼叫端輸出，因此也可用於後續合併。</p></details></section>
+<section class="q"><h3>5. 定義 <code>can_batch()</code>：筆數至少 10 就回傳 <code>True</code>，否則回傳 <code>False</code>；分別印出傳入 9 和 10 的結果。</h3><details><summary>看提示</summary><p>用比較運算式當回傳值。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> can_batch(rows):
+    <span class="k">return</span> rows &gt;= 10
+
+print(can_batch(9))
+print(can_batch(10))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">False
+True</pre></div></div><p>門檻包含十，用大於等於；兩個資料可驗證界線。</p></details></section>
+<section class="q"><h3>6. 將金額校對工作拆成函式。傳入原金額和退款額，回傳差額。先補一行 docstring，再算 1250 元扣 320 元，印出差額。</h3><details><summary>看提示</summary><p>說明輸入是金額而不是筆數，且為相同幣別。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> net_amount(original, refund):
+    <span class="s">&quot;&quot;&quot;傳入同幣別的原金額與退款額，回傳兩者差額。&quot;&quot;&quot;</span>
+    <span class="k">return</span> original - refund
+
+print(net_amount(1250, 320))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">930</pre></div></div><p>函式只做計算；同幣別是使用前提，並不會因 docstring 自動檢查。</p></details></section>
+<h2>用在工作上</h2><p>月底交接常要列出每個部門的匯入筆數。先定一個摘要函式，讓每張報表共用一套文字格式。先用一筆空報表及一筆正常報表測試，再用迴圈逐份產生摘要。這樣格式要改時，集中改一處即可。</p>
+<h2>自我檢查</h2><ul><li>我能分辨 def 的定義與呼叫。</li><li>我知道參數和引數分別在哪一行出現。</li><li>我能解釋 <code>return</code> 和 <code>print()</code> 的差別。</li><li>我知道重新指定區域名稱不會跟著改掉外部的同名名稱。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">Python 官方教學：定義函式和文件字串</a></li><li><a href="https://docs.python.org/3/tutorial/classes.html" rel="noopener" target="_blank">Python 官方教學：作用域與命名空間</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="turtle-graphics.html" rel="prev">← 第 9 章　Turtle 海龜繪圖</a><a href="decorators-for-work-routines.html" rel="next">第 11 章　Decorator 裝飾器 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

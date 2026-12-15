@@ -1,0 +1,280 @@
+{
+  "id": 2,
+  "title": "變數、物件型別與運算式",
+  "slug": "variables-and-types",
+  "seo_title": "Python 變數與型別入門：把文字數量換成可計算的裝箱單",
+  "description": "跟著一張出貨單，學會替資料命名、用 type() 辨認型別，保留編號前面的零，再把文字數量轉成整數，算出能裝滿幾箱、剩下幾件。適合第一次寫 Python 的上班族。",
+  "goal": "看著一筆出貨資料，你能保留原本的單號，把數量換成整數，算出滿箱數和剩下的件數。",
+  "analogy": "把變數想成索引卡上的名字，旁邊畫一支箭頭指向資料。兩個名字可以指向同一份資料；改畫其中一支箭頭，另一支不會跟著移動。",
+  "sections": [
+    {
+      "h": "先印出今天要出貨的件數",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "倉庫收到一張單，單號是 0027，數量也是 27。兩欄看起來都是數字，工作卻不同：單號要照原樣貼在箱子上，數量要拿來算還差幾件。先只處理數量。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "items = 27\nprint(items)",
+          "expect": "27"
+        },
+        {
+          "type": "p",
+          "text": "第一行的 `=` 是指定：先算右邊，再讓左邊的名字 `items` 指向結果。這個名字就叫變數。第二行呼叫 `print()`，也就是請 Python 把括號裡那筆資料顯示出來。若只寫第一行，執行這份程式時不會自動印出件數。"
+        }
+      ]
+    },
+    {
+      "h": "留一份原始數量，再扣掉退回的貨",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "點貨時發現兩件外盒壓壞。主管要看原訂數量，也要看現在能出多少。下面的程式先讓兩個名字指向同一個整數，接著只改其中一個名字指向的結果。先猜猜最後一行會印出哪兩個數字。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "ordered = 27\nready = ordered\nready = ready - 2\nprint(ordered, ready)",
+          "expect": "27 25"
+        },
+        {
+          "type": "p",
+          "text": "第三行用原來的 `ready` 算出 25，才把 `ready` 改指向 25。它沒有把 27 改造成 25，也沒有把 `ordered` 一起改掉。`print()` 裡用逗號分隔要印的項目，預設會在項目間加一個空格。"
+        },
+        {
+          "type": "p",
+          "text": "替變數取名時，先用英文字母或底線開頭，後面可以加數字。用 `box_size` 表示每箱容量，比 `b` 更容易交接。中文也能當名字。不要用空格和連字號，不能以數字開頭，也不能用 `for` 這類保留字。`items` 和 `Items` 是不同名字。"
+        }
+      ]
+    },
+    {
+      "h": "辨認資料的型別",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Python 裡的資料都是物件。每個物件都有型別，決定它能做哪些運算。名字本身不限定型別。像 `order_id` 這個名字，不會自動替你保留前導零；要保留原樣，就把單號寫成有引號的字串。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "出貨欄位",
+            "程式裡的值",
+            "型別與用途"
+          ],
+          "rows": [
+            [
+              "單號",
+              "`\"0027\"`",
+              "`str` 字串，保留文字原貌"
+            ],
+            [
+              "件數",
+              "`27`",
+              "`int` 整數，拿來計數"
+            ],
+            [
+              "重量（公斤）",
+              "`4.5`",
+              "`float` 浮點數，可表示帶小數的量"
+            ],
+            [
+              "已核對",
+              "`False`",
+              "`bool` 布林值，只有 `True` 和 `False`"
+            ],
+            [
+              "交貨時間未填",
+              "`None`",
+              "`NoneType`，這裡表示尚無資料"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`None` 是一個值，不是它的型別名稱。時間尚未填寫，跟已經填了零分鐘是不同的事。要看型別，可以呼叫 `type()`；下例再用 `.__name__` 讀出型別的簡短名稱。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "order_id = \"0027\"\nitems = 27\nweight = 4.5\nchecked = False\ndelivery_time = None\nprint(type(order_id).__name__, type(items).__name__)\nprint(type(weight).__name__, type(checked).__name__)\nprint(type(delivery_time).__name__)",
+          "expect": "str int\nfloat bool\nNoneType"
+        }
+      ]
+    },
+    {
+      "h": "先轉成數字，才做加法",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "從表單抄來的數量可能是文字。兩個字串用 `+` 會接在一起，兩個整數用 `+` 才是加總。`int()` 可以把符合整數格式的文字轉成整數；下面兩筆是同一張單的兩批貨。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "first = \"20\"\nsecond = \"7\"\nprint(first + second)\nitems = int(first) + int(second)\nprint(items)\nprint(\"共\" + str(items) + \"件\")",
+          "expect": "207\n27\n共27件"
+        },
+        {
+          "type": "p",
+          "text": "最後一行先用 `str()` 把整數轉回文字，好讓三段字串接在一起。只有輸出這一刻需要文字，`items` 仍然指向整數。數字 `4.5` 交給 `int()` 會得到 `4`，但文字 `\"4.5\"` 不是整數格式，直接做 `int(\"4.5\")` 會出現 `ValueError`。這列若記的是重量，就用 `float()` 讀取，不要先丟掉小數。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "weight_text = \"4.5\"\nweight = float(weight_text)\nprint(weight + 0.5)",
+          "expect": "5.0"
+        },
+        {
+          "type": "note",
+          "text": "`float()` 能讀取小數文字，但許多十進位小數只能用浮點數近似表示。這裡只算重量；若工作上要精確加總整元金額，直接用整數儲存元數。"
+        }
+      ]
+    },
+    {
+      "h": "分箱要分清楚三種除法",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "一箱放 8 件，這次有 25 件可出貨。`25 / 8` 是一個運算式，也就是能算出一個值的寫法。若要告訴倉管有幾箱是滿的，還得把整箱和零頭分開。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "ready = 25\nbox_size = 8\nprint(ready / box_size)\nprint(ready // box_size)\nprint(ready % box_size)",
+          "expect": "3.125\n3\n1"
+        },
+        {
+          "type": "p",
+          "text": "一般除法 `/` 算出比例。`//` 將商向下取整，這裡得到 3 箱；`%` 取餘數，所以另有 1 件。用乘法 `*` 驗算，`3 * 8 + 1` 正好是 25。若零頭也要裝箱，實際得準備 4 個箱子。"
+        },
+        {
+          "type": "p",
+          "text": "乘除通常先於加減。如果想先扣掉破損品，寫成 `(27 - 2) // 8`。兩個星號 `**` 表示次方，不是乘以二；要算正方形標籤的面積，邊長 6 公分就用 `6 ** 2`，得到 36 平方公分。"
+        },
+        {
+          "type": "note",
+          "text": "向下取整不是一律丟掉小數：`-5 // 2` 是 `-3`，而 `int(-2.5)` 會朝零截去小數，得到 `-2`。裝箱前要先確認件數非負、容量大於零。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "單號從 0027 變成 27",
+      "text": "若先用 `int(\"0027\")`，整數就不再記得原本有幾個零。再用 `str()` 也只會得到 `\"27\"`。單號從頭到尾都保留字串。"
+    },
+    {
+      "title": "數量加一卻出現 TypeError",
+      "text": "`\"27\" + 1` 混用了文字和數字。要算件數就寫 `int(\"27\") + 1`，要印標籤則用 `print(\"件數\", 27)`。"
+    },
+    {
+      "title": "有小數點的文字轉不成整數",
+      "text": "`int(\"4.5\")` 會出現 `ValueError`。重量可用 `float(\"4.5\")`；若欄位只允許整件，先回頭核對資料，不要擅自捨去半件。"
+    },
+    {
+      "title": "每箱容量填 0",
+      "text": "除數為零時，`/`、`//` 和 `%` 都會引發 `ZeroDivisionError`。先取得實際容量再試算。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "要讓單號 0085 原樣顯示，哪個寫法合適？",
+      "choices": [
+        "`order_id = 85`",
+        "`order_id = \"0085\"`",
+        "`order_id = int(\"0085\")`"
+      ],
+      "correct": 1,
+      "hint": "這筆資料會拿去做加減法嗎？",
+      "why": "選字串。兩個整數寫法都只保留數值 85。"
+    },
+    {
+      "kind": "choice",
+      "q": "下面哪一個可以直接當變數名稱？",
+      "choices": [
+        "`box_2`",
+        "`2box`",
+        "`box-2`"
+      ],
+      "correct": 0,
+      "hint": "看開頭字元，再看中間有沒有運算符號。",
+      "why": "底線可以用在名字裡，數字不能放在開頭，連字號會被當成減法。"
+    },
+    {
+      "kind": "choice",
+      "q": "依序執行 `paid = 12`、`saved = paid`、`paid = paid + 3`，此時 `saved` 是多少？",
+      "choices": [
+        "15",
+        "3",
+        "12"
+      ],
+      "correct": 2,
+      "hint": "觀察最後一行等號左邊的名字。",
+      "why": "最後只有 `paid` 改指向 15，`saved` 仍指向 12。"
+    },
+    {
+      "kind": "code",
+      "q": "建立任務名稱「點貨」、待處理件數 9、是否完成為假這三個變數，用一行印出三個型別的簡短名稱。",
+      "hint": "用 `type(變數).__name__`，在 `print()` 裡以逗號隔開。",
+      "run": true,
+      "code": "task = \"點貨\"\nitems = 9\nfinished = False\nprint(type(task).__name__, type(items).__name__, type(finished).__name__)",
+      "expect": "str int bool",
+      "why": "文字、整數和布林值各自有不同的型別。若把假寫成 `\"False\"`，查到的會是字串。"
+    },
+    {
+      "kind": "code",
+      "q": "兩個倉庫各回報字串 `\"18\"` 和 `\"6\"`。先把兩個數量相加，再印出「可出貨24件」，不要留空格。",
+      "hint": "加總前兩筆都轉成整數，組訊息時把總數轉回字串。",
+      "run": true,
+      "code": "east = \"18\"\nwest = \"6\"\ntotal = int(east) + int(west)\nprint(\"可出貨\" + str(total) + \"件\")",
+      "expect": "可出貨24件",
+      "why": "先加字串會變成 186；先轉數字才會得到 24。"
+    },
+    {
+      "kind": "code",
+      "q": "單號 `\"0051\"` 原訂 `\"51\"` 件，扣掉 3 件破損品，每箱 7 件。依序印出單號、滿箱數、剩餘件數，項目間各隔一格。",
+      "hint": "只有數量轉成整數。先算能出的件數，再分別用 `//` 和 `%`。",
+      "run": true,
+      "code": "order_id = \"0051\"\nordered = \"51\"\nready = int(ordered) - 3\nbox_size = 7\nprint(order_id, ready // box_size, ready % box_size)",
+      "expect": "0051 6 6",
+      "why": "可出 48 件，6 箱用掉 42 件，還有 6 件。單號未轉型，所以前導零還在。"
+    }
+  ],
+  "workplace": "交接出貨單時，保留文字單號，把原訂件數與可出貨件數分開，再附上滿箱和零頭兩欄。接班同事就能驗算，還能看出是否要多拿一個箱子。",
+  "checklist": [
+    "我能說明兩個名字指向同一個整數時，重新指定其中一個名字會怎樣。",
+    "我能用 `type()` 分辨數量是文字還是整數。",
+    "我能保留單號的零、換算件數，並驗算分箱結果。"
+  ],
+  "sources": [
+    {
+      "title": "3. Data model",
+      "url": "https://docs.python.org/3/reference/datamodel.html"
+    },
+    {
+      "title": "2. Lexical analysis",
+      "url": "https://docs.python.org/3/reference/lexical_analysis.html"
+    },
+    {
+      "title": "Built-in functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    },
+    {
+      "title": "Built-in Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "title": "7. Simple statements",
+      "url": "https://docs.python.org/3/reference/simple_stmts.html"
+    }
+  ]
+}

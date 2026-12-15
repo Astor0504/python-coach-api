@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一次學 Python：從每週重複工作挑一個能驗收的小目標</title>
+<meta name="description" content="想學 Python 卻不知道從哪件事下手？用每週催交報表的情境，拆出資料、規則和輸出，寫一張可以照著練習、也能自己檢查答案的目標卡。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/choose-a-first-python-project.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第一次學 Python：從每週重複工作挑一個能驗收的小目標">
+<meta property="og:description" content="想學 Python 卻不知道從哪件事下手？用每週催交報表的情境，拆出資料、規則和輸出，寫一張可以照著練習、也能自己檢查答案的目標卡。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/choose-a-first-python-project.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "第一次學 Python：從每週重複工作挑一個能驗收的小目標", "description": "想學 Python 卻不知道從哪件事下手？用每週催交報表的情境，拆出資料、規則和輸出，寫一張可以照著練習、也能自己檢查答案的目標卡。", "url": "https://python-coach-api.vercel.app/lessons/choose-a-first-python-project.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 1 章</p><h1>開始之前：學習動機與目標</h1>
+<div class="goal"><strong>學完這章</strong><p>把一件重複工作拆成三個步驟，用兩筆假資料說明什麼結果才算做對。</p></div>
+<p>想像你要請同事代班。紙條上只寫「麻煩處理一下」，他就得回頭問你。把哪裡要看、怎麼判斷、最後交什麼寫清楚，才是一張能用的交接單。程式也需要這麼具體的指示。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先看看最後想拿到什麼</a></li><li><a href="#s2">從最常重打的那一步開始</a></li><li><a href="#s3">把催交任務拆成三步</a></li><li><a href="#s4">寫出預期結果，再決定要不要用</a></li><li><a href="#s5">替下一次練習留一張目標卡</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先看看最後想拿到什麼</h2><p>每週五上午，你得對照回報清單，找出還沒交週報的組別。週報中午截止，上午正好可以先提醒。最煩的不是看表，而是一直重抄組名、日期和提醒文字。第一個小目標可以只是產生一行可供複製的草稿，讓你看過再決定要不要寄。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>print(<span class="s">&quot;南區組：請在週五中午前補交週報。&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">南區組：請在週五中午前補交週報。</pre></div></div>
+<p>上面一行就是一段 Python 程式。<code>print()</code> 是請電腦在畫面上顯示內容，英文雙引號把要顯示的文字圍起來，括號和引號都用半形。這一行不會查看清單、判斷誰欠件，也沒有寄出任何訊息。它只是先做出你要的成品樣子。</p>
+<div class="box"><strong class="label">提醒</strong><p>有 Python 3.10 以上的練習環境，就把程式碼放進編輯區執行，只貼程式那一行，不要把預期結果也貼進去。若手邊只有手機，先拿備忘錄寫下預期結果，這章的規劃練習一樣能做。</p></div>
+<h2 id="s2">從最常重打的那一步開始</h2><p>有些人想省時間，有些人希望少漏一筆。先挑其中一種當這次的理由，因為檢查成效的方法不一樣。省時間就記錄同一份清單做兩次各花幾分鐘；怕漏件就先手工圈出正確名單，再對照程式結果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">手上的事</th><th scope="col">先交給程式的部分</th><th scope="col">仍由人判斷</th></tr></thead><tbody><tr><td>催交週報</td><td>列出註記為未交的組名</td><td>是否有人已口頭請假</td></tr><tr><td>會議改期</td><td>把新日期放入同一段文字</td><td>哪一天適合每個人</td></tr><tr><td>收件核對</td><td>列出同一編號出現的次數</td><td>兩份資料是不是要合併</td></tr></tbody></table></div>
+<p>拿紙筆列出最近一週做過至少兩次的工作。若一件事可以用「每一筆都照這個規則」講清楚，就是合適的起點。若每次都要先問主管看法，先摘出其中的抄寫、排序或比對，別把最後的決定包進來。</p>
+<h2 id="s3">把催交任務拆成三步</h2><ul><li>讀資料：每筆只看組名和繳交狀態，先不用碰姓名、信箱或附件。</li><li>套規則：只有狀態剛好是「未交」才列進提醒名單；空白和看不懂的狀態另外列給人核對。</li><li>交結果：印出提醒草稿和待核對清單，讓人看過，不自動寄出。</li></ul>
+<p>這三步就是輸入、處理、輸出。輸入是你提供的材料，處理是你定下的做法，輸出是你能看到或拿去用的結果。Python 能按照明確的規則重複做事，卻不會知道你們的空白欄位代表什麼，規則仍要你先說清楚。</p>
+<p>下一段先把三步印出來當備忘。每個 <code>print()</code> 預設印完就換行；三行裡引用的都是固定文字，並沒有真的讀取資料。依照順序讀一次，你能指出哪一步最需要和同事確認嗎？</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>print(<span class="s">&quot;讀取組名與繳交狀態&quot;</span>)
+print(<span class="s">&quot;分出未交與待核對的組別&quot;</span>)
+print(<span class="s">&quot;顯示草稿，交給人工確認&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">讀取組名與繳交狀態
+分出未交與待核對的組別
+顯示草稿，交給人工確認</pre></div></div>
+<h2 id="s4">寫出預期結果，再決定要不要用</h2><p>下面三筆都是虛構的。先遮住最後一欄，自己逐筆判斷，再核對答案。這些答案要在寫出自動化程式之前就決定，才不會看到程式列了兩行，就以為一定該有兩行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">組名</th><th scope="col">狀態</th><th scope="col">應該看到什麼</th></tr></thead><tbody><tr><td>南區組</td><td>未交</td><td>一行提醒草稿</td></tr><tr><td>北區組</td><td>已交</td><td>不出現在兩份清單裡</td></tr><tr><td>東區組</td><td>空白</td><td>只列在待核對清單</td></tr></tbody></table></div>
+<p>這次的驗收標準可以寫成一句話：「用這三筆資料測試，只產生南區組的提醒，東區組交給人查，不能寄出。」如果下次全部已交，沒有提醒才是正確結果。為了分辨「沒欠件」和「程式沒跑」，還可以要求最後多印一行處理了幾筆。</p>
+<h2 id="s5">替下一次練習留一張目標卡</h2><p>把練習限制在十五分鐘：前五分鐘選一件重複工作，中間五分鐘寫三個步驟和兩筆假資料，最後五分鐘對照預期結果。想練改字，就把下方兩行換成你的工作。等到學會條件判斷與迴圈，再把第二步真正交給電腦。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>print(<span class="s">&quot;目標：找出未交週報的組別&quot;</span>)
+print(<span class="s">&quot;驗收：只列指定組別，不寄信&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">目標：找出未交週報的組別
+驗收：只列指定組別，不寄信</pre></div></div>
+<div class="box"><strong class="label">提醒</strong><p>初次試做只用虛構資料。不要把公司名冊、帳號或密碼貼進線上練習區。之後若要改檔，先用副本預覽差異，不直接刪除或覆寫原檔。</p></div>
+<h2 id="mistakes">常見錯誤</h2><h3>目標只寫「學會 Python」</h3><p>這句話沒有交付物。改成「列出三筆假資料中的缺件組別」，就有辦法核對成效。</p><h3>把印出文字當成已經完成工作</h3><p>印出「已寄出」只是顯示字樣，不是寄信。把草稿標清楚，不能只靠這行字判定外部動作成功。</p><h3>所有測試資料都長得一樣</h3><p>若每一筆都未交，程式把所有組別印出來也可能看似正確。加一筆已交資料再檢查。</p>
+<h2 id="practice">練習（5 題）</h2><section class="q" data-correct="1"><h3>1. 只執行 <code>print(&quot;已備份&quot;)</code>，你能確定什麼？</h3><div class="choices"><button type="button">檔案已複製</button><button type="button">畫面會顯示「已備份」</button><button type="button">舊檔已被刪除</button></div><p class="fb" role="status"></p><template class="hint">提示：這行程式有指定原始檔或目的地嗎？</template><template class="why">它只負責顯示字樣，沒有任何檔案操作。</template><noscript><details><summary>看答案</summary><p>畫面會顯示「已備份」。它只負責顯示字樣，沒有任何檔案操作。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 哪一項最適合當第一個能自行驗收的目標？</h3><div class="choices"><button type="button">印出清單裡狀態為未交的組名</button><button type="button">把整個部門變得更有效率</button><button type="button">讓主管更滿意每封信</button></div><p class="fb" role="status"></p><template class="hint">提示：拿一張小清單，能不能先算出答案？</template><template class="why">第一項有資料、判斷規則和看得到的結果；其他兩項還得先定義衡量方式。</template><noscript><details><summary>看答案</summary><p>印出清單裡狀態為未交的組名。第一項有資料、判斷規則和看得到的結果；其他兩項還得先定義衡量方式。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 依照本章規則，繳交狀態空白該怎麼辦？</h3><div class="choices"><button type="button">直接催交</button><button type="button">當成已交不處理</button><button type="button">列入待核對清單</button></div><p class="fb" role="status"></p><template class="hint">提示：沒有填寫和確定未交不同。</template><template class="why">資料不足時，先把它交給人核對，避免誤催。</template><noscript><details><summary>看答案</summary><p>列入待核對清單。資料不足時，先把它交給人核對，避免誤催。</p></details></noscript></section>
+<section class="q"><h3>4. 用一行程式顯示「草稿：請補交週報」，不要加收件人。</h3><details><summary>看提示</summary><p>把完整文字放進一對英文雙引號，再交給 <code>print()</code>。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>print(<span class="s">&quot;草稿：請補交週報&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">草稿：請補交週報</pre></div></div><p>輸出只有草稿，並沒有發送動作。</p></details></section>
+<section class="q"><h3>5. 練習寫交接卡：分三行顯示「讀取假名單」、「檢查缺件」、「列出待補項目」。</h3><details><summary>看提示</summary><p>一個步驟用一個 <code>print()</code>。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>print(<span class="s">&quot;讀取假名單&quot;</span>)
+print(<span class="s">&quot;檢查缺件&quot;</span>)
+print(<span class="s">&quot;列出待補項目&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">讀取假名單
+檢查缺件
+列出待補項目</pre></div></div><p>先把工作說清楚。再自行換成一件你本週做過兩次的工作，為它寫出一筆應列出和一筆應排除的資料。</p></details></section>
+<h2>用在工作上</h2><p>週五交班前，先交給同事一張目標卡：兩個欄位、三步規則、三筆假資料及正確名單。請他只看卡片判斷一次；若答案不同，先改規則，再寫程式。</p>
+<h2>自我檢查</h2><ul><li>我能說出一個學習理由，以及怎麼知道自己達成了。</li><li>我能把重複工作拆成輸入、處理和輸出。</li><li>我能用兩筆不同的假資料寫出預期結果。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/appetite.html" rel="noopener" target="_blank">1. Whetting Your Appetite</a></li><li><a href="https://docs.python.org/3/tutorial/interpreter.html" rel="noopener" target="_blank">2. Using the Python Interpreter</a></li><li><a href="https://docs.python.org/3/library/functions.html" rel="noopener" target="_blank">Built-in functions</a></li></ul>
+<nav class="next" aria-label="前後章"><span></span><a href="from-procedure-to-python.html" rel="next">第 2 章　Python 程式設計概論 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

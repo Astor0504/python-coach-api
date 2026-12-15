@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python input、print 與字串整理：把零散文字做成提醒訊息</title>
+<meta name="description" content="用排班提醒練習讀取鍵盤輸入、去掉多餘空白、統一英文大小寫、分拆欄位與替換文字。從字串相加到 f-string，做出可預覽的工作提醒。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/input-print-and-string-cleanup.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python input、print 與字串整理：把零散文字做成提醒訊息">
+<meta property="og:description" content="用排班提醒練習讀取鍵盤輸入、去掉多餘空白、統一英文大小寫、分拆欄位與替換文字。從字串相加到 f-string，做出可預覽的工作提醒。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/input-print-and-string-cleanup.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python input、print 與字串整理：把零散文字做成提醒訊息", "description": "用排班提醒練習讀取鍵盤輸入、去掉多餘空白、統一英文大小寫、分拆欄位與替換文字。從字串相加到 f-string，做出可預覽的工作提醒。", "url": "https://python-coach-api.vercel.app/lessons/input-print-and-string-cleanup.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 4 章</p><h1>使用者輸入輸出與字串操作</h1>
+<div class="goal"><strong>學完這章</strong><p>把輸入的姓名和工作項目整理乾淨，再用一行格式固定的字串印出提醒。</p></div>
+<p>想像桌上有一張通知單，稱呼和工作內容先留白。有人填好後，你先擦掉格子邊緣多出的空白，再把兩個欄位嵌進固定的句子裡，不必每張重寫。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先讓使用者說一句話</a></li><li><a href="#s2">兩種接起文字的方法</a></li><li><a href="#s3">清理輸入，不要動到原意</a></li><li><a href="#s4">把一行分成幾欄</a></li><li><a href="#s5">替換文字，再做一次完整預覽</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先讓使用者說一句話</h2><p>櫃台每天都要發出不同的交班提醒。先不要做整張名單，先讓一個人輸入今天要交接的項目。執行下方程式，看到「項目：」後輸入「補標籤」並按下 Enter。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>work = input(<span class="s">&quot;項目：&quot;</span>)
+print(work)</code></pre><div class="out"><b>執行時輸入</b><pre>補標籤</pre></div><div class="out"><b>執行結果</b><pre tabindex="0">項目：補標籤</pre></div></div>
+<p><code>input()</code> 先顯示括號中的提示，再等你輸入一行。按 Enter 後它把那行文字交回來，不包含結尾的換行。前面學過的 <code>=</code> 讓 <code>work</code> 指向這段文字。下一行 <code>print(work)</code> 才把收到的內容顯示出來。</p>
+<div class="box"><strong class="label">提醒</strong><p>範例的預期輸出只計算程式印出的字，不包含你自己打的字。提示後面沒有換行，所以預期輸出中的提示和答案會連在一起。在會回顯鍵盤輸入的終端機上，你可能看到自己打的字也出現一次。</p></div>
+<h2 id="s2">兩種接起文字的方法</h2><p>假設工作是「補標籤」。三段字串可以用 <code>+</code> 串接，Python 不會主動補上空格或標點。若改用 <code>print()</code> 的逗號分隔多項資料，它預設會在項目之間留一個空格。看看這兩種寫法放在中文句子裡的差異。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>work = <span class="s">&quot;補標籤&quot;</span>
+print(<span class="s">&quot;今天請&quot;</span> + work + <span class="s">&quot;。&quot;</span>)
+print(<span class="s">&quot;今天請&quot;</span>, work, <span class="s">&quot;。&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">今天請補標籤。
+今天請 補標籤 。</pre></div></div>
+<p>要把好幾個欄位裝進句子，本章優先用格式化字串，也叫 f-string。開頭的 <code>f</code> 要寫在第一個引號外面，大括號內填變數名稱。真正要顯示的逗號、空格和句號，照原本閱讀的順序寫。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>name = <span class="s">&quot;小芸&quot;</span>
+work = <span class="s">&quot;補標籤&quot;</span>
+count = 12
+print(<span class="s">f&quot;{name}，今天請{work}，共 {count} 件。&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">小芸，今天請補標籤，共 12 件。</pre></div></div>
+<p><code>count</code> 是整數也能直接放進大括號。若改用字串相加，得先用 <code>str(count)</code> 把整數變成文字。省去這一步後，更容易專注檢查通知的內容。</p>
+<h2 id="s3">清理輸入，不要動到原意</h2><p>從試算表複製過來的組別代號經常帶空白，同一欄還有人用大寫、有人用小寫。字串後方加一個點，再接操作名稱和括號，就能呼叫字串提供的功能，這種功能叫做方法。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>raw = <span class="s">&quot;  wc 07  &quot;</span>
+clean = raw.strip()
+print(<span class="s">f&quot;原文：[{raw}]&quot;</span>)
+print(<span class="s">f&quot;清理：[{clean}]&quot;</span>)
+print(clean.upper())
+print(clean.lower())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">原文：[  wc 07  ]
+清理：[wc 07]
+WC 07
+wc 07</pre></div></div>
+<p>方括號在這個例子只是顯示邊界的文字。<code>strip()</code> 預設會去掉兩端的空白字元，但保留中間的那一格。<code>upper()</code> 和 <code>lower()</code> 在這裡把英文字母轉成大寫和小寫，數字不變。這些方法都回傳結果，不會原地改寫字串。若想保留結果，記得取個名字接住它。</p>
+<h2 id="s4">把一行分成幾欄</h2><p>假設同事固定用半形直線 <code>|</code> 分隔組別和工作。<code>split(&quot;|&quot;)</code> 會找到這個分隔符號，把左右的內容分開，回傳一個依序排列的串列。先印整份結果，看看資料有沒有多出預料外的欄位。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>row = <span class="s">&quot;wc07|補標籤&quot;</span>
+print(row.split(<span class="s">&quot;|&quot;</span>))
+print(<span class="s">&quot;wc07||補標籤&quot;</span>.split(<span class="s">&quot;|&quot;</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;wc07&#x27;, &#x27;補標籤&#x27;]
+[&#x27;wc07&#x27;, &#x27;&#x27;, &#x27;補標籤&#x27;]</pre></div></div>
+<p>第二行資料有兩條相鄰的直線。指定分隔符號後，中間的空欄會被保留，不會自動省略。這跟不傳參數的 <code>split()</code> 不同，後者把連續的空白字元視為一組分隔，也會忽略兩端的空白。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>row = <span class="s">&quot;  wc07   補標籤  &quot;</span>
+print(row.split())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;wc07&#x27;, &#x27;補標籤&#x27;]</pre></div></div>
+<div class="box"><strong class="label">提醒</strong><p>內容本身可能有空格時，不適合直接按空白拆欄。例如「核對 A 組」會拆成三段。這一招只用在格式說好的簡單文字；含引號、逗號的正式 CSV 要用專門的讀取工具。</p></div>
+<h2 id="s5">替換文字，再做一次完整預覽</h2><p>通知格式把「補貼紙」統一叫做「補標籤」。用 <code>replace(舊文字, 新文字)</code> 就能換掉符合的部分。它預設會替換所有符合的片段，並不理解句意，因此只對指定的工作欄位做替換，別整份名冊一起換。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>name = input(<span class="s">&quot;姓名：&quot;</span>).strip()
+work = input(<span class="s">&quot;工作：&quot;</span>).strip()
+label = work.replace(<span class="s">&quot;補貼紙&quot;</span>, <span class="s">&quot;補標籤&quot;</span>)
+print(<span class="s">f&quot;{name}，交班前請{label}。&quot;</span>)</code></pre><div class="out"><b>執行時輸入</b><pre> 小芸 
+ 補貼紙 </pre></div><div class="out"><b>執行結果</b><pre tabindex="0">姓名：工作：小芸，交班前請補標籤。</pre></div></div>
+<p>把 <code>.strip()</code> 接在 <code>input()</code> 後面，就是直接整理剛收到的字串。試著分別輸入「 小芸 」和「 補貼紙 」，再檢查稱呼前面有沒有多一格、工作名稱有沒有換好。這一章只顯示草稿，不會寄出訊息。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>輸入 8 和 2 卻得到 82</h3><p><code>input()</code> 回傳字串，直接相加會串接。只有確定兩欄都是整數文字時，才先各用 <code>int()</code> 轉型再加。</p><h3>通知出現字面上的 {name}</h3><p>核對第一個引號前有沒有 <code>f</code>，並用半形大括號。一般字串不會自動填值。</p><h3>清完空白還是印到原文</h3><p>只呼叫 <code>raw.strip()</code> 後又印 <code>raw</code>，仍然是原字串。先用 <code>clean = raw.strip()</code>，再印 <code>clean</code>。</p><h3>姓名只有空白仍然有通知</h3><p><code>strip()</code> 可能傳回空字串。若稱呼是必填，先人工擋下空白草稿，下一章再用條件判斷處理。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="0"><h3>1. 從 <code>input()</code> 讀到 008，沒有再轉型，收到的是什麼？</h3><div class="choices"><button type="button">字串 <code>&quot;008&quot;</code></button><button type="button">整數 <code>8</code></button><button type="button">浮點數 <code>8.0</code></button></div><p class="fb" role="status"></p><template class="hint">提示：輸入看起來像數字，不代表要拿來計算。</template><template class="why"><code>input()</code> 讀回一行文字，開頭的零仍然在。</template><noscript><details><summary>看答案</summary><p>字串 <code>&quot;008&quot;</code>。<code>input()</code> 讀回一行文字，開頭的零仍然在。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. <code>&quot;  A  B  &quot;.strip()</code> 的結果是哪一個？</h3><div class="choices"><button type="button"><code>&quot;AB&quot;</code>（中間零格）</button><button type="button"><code>&quot;A B&quot;</code>（中間一格）</button><button type="button"><code>&quot;A  B&quot;</code>（中間兩格）</button></div><p class="fb" role="status"></p><template class="hint">提示：不要把兩端和內部分隔混在一起。</template><template class="why">只有兩端的空白被去掉，中間兩格都保留。</template><noscript><details><summary>看答案</summary><p><code>&quot;A  B&quot;</code>（中間兩格）。只有兩端的空白被去掉，中間兩格都保留。</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>3. <code>&quot;A||C&quot;.split(&quot;|&quot;)</code> 的結果有幾個項目？</h3><div class="choices"><button type="button">2</button><button type="button">3</button><button type="button">1</button></div><p class="fb" role="status"></p><template class="hint">提示：兩個分隔符號之間也有一欄。</template><template class="why">結果是 A、空字串、C，共三項。</template><noscript><details><summary>看答案</summary><p>3。結果是 A、空字串、C，共三項。</p></details></noscript></section>
+<section class="q"><h3>4. 讀入組別代碼，提示為「組別：」。把輸入的 <code> ab09 </code> 清掉兩端空白、轉成大寫，再印出來。</h3><details><summary>看提示</summary><p>先 <code>strip()</code>，再對結果呼叫 <code>upper()</code>。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>team = input(<span class="s">&quot;組別：&quot;</span>).strip()
+print(team.upper())</code></pre><div class="out"><b>執行時輸入</b><pre> ab09 </pre></div><div class="out"><b>執行結果</b><pre tabindex="0">組別：AB09</pre></div></div><p>數字和順序都沒有改變，只處理兩端空白和字母大小寫。</p></details></section>
+<section class="q"><h3>5. 將「補貼紙、補貼紙」中的兩個工作名稱都換成「補標籤」，再印出結果。</h3><details><summary>看提示</summary><p><code>replace()</code> 預設處理全部符合的片段。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>tasks = <span class="s">&quot;補貼紙、補貼紙&quot;</span>
+print(tasks.replace(<span class="s">&quot;補貼紙&quot;</span>, <span class="s">&quot;補標籤&quot;</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">補標籤、補標籤</pre></div></div><p>頓號沒有包含在舊文字裡，因此照常保留。</p></details></section>
+<section class="q"><h3>6. 依序用「姓名：」「項目：」提示輸入「 小宇 」和「 核對清單 」。去除兩端空白，再用 f-string 顯示「小宇，今天請核對清單。」</h3><details><summary>看提示</summary><p>兩個輸入各自清理，標點寫在大括號外。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>name = input(<span class="s">&quot;姓名：&quot;</span>).strip()
+work = input(<span class="s">&quot;項目：&quot;</span>).strip()
+print(<span class="s">f&quot;{name}，今天請{work}。&quot;</span>)</code></pre><div class="out"><b>執行時輸入</b><pre> 小宇 
+ 核對清單 </pre></div><div class="out"><b>執行結果</b><pre tabindex="0">姓名：項目：小宇，今天請核對清單。</pre></div></div><p>兩個提示由程式印出，也算在預期輸出裡；通知只填入清理過的內容。</p></details></section>
+<h2>用在工作上</h2><p>每班交接時，用固定句型排出一行提醒。確認組別、姓名、工作名稱與空白都正確，再由值班人員決定是否傳送，不把真實名單貼上公開練習網站。</p>
+<h2>自我檢查</h2><ul><li>我知道 <code>input()</code> 回傳文字，並能區分提示與回顯。</li><li>我能用字串方法清理、分割、替換指定內容。</li><li>我能用 f-string 組出固定格式的草稿。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/library/functions.html" rel="noopener" target="_blank">Built-in functions</a></li><li><a href="https://docs.python.org/3/library/stdtypes.html" rel="noopener" target="_blank">Built-in Types</a></li><li><a href="https://docs.python.org/3/tutorial/inputoutput.html" rel="noopener" target="_blank">7. Input and output</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="variables-and-types.html" rel="prev">← 第 3 章　變數、物件型別與運算式</a><a href="if-else-work-decisions.html" rel="next">第 5 章　if else 條件判斷 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

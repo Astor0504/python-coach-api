@@ -1,0 +1,218 @@
+{
+  "id": 9,
+  "title": "函式 Function",
+  "slug": "python-functions",
+  "seo_title": "Python 函式入門：用 def 和 return 整理報表",
+  "description": "用交接報表及件數核對練習 Python 函式。分清楚參數、引數、回傳值和畫面輸出，理解函式裡的名稱在哪裡可以用，再替重複工作寫一段好交接的程式。",
+  "goal": "你能寫出接收報表檔名與筆數的函式、將回傳的摘要交給下一個步驟，並解釋函式內外的同名變數為何不一定相同。",
+  "analogy": "函式像一張可重複使用的交接表。表上先印好要填的欄位，交給不同同事就能填入不同內容，交回一份結果。填表的人和收件的人可以分開，不必每次都重畫整張表。",
+  "sections": [
+    {
+      "h": "定義一次，想通知時再呼叫",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "每週都要提醒同事先確認報表日期欄。先把提醒寫在函式裡。`def` 後面是函式名稱，接括號與冒號，縮排內是要做的事。讀到 `def` 時，Python 會建立這個函式並綁定名字，但還不會印出提醒。要真正執行，另外寫一行函式名稱加括號。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def remind_review():\n    print(\"交接前先核對報表日期\")\n\nprint(\"開始\")\nremind_review()\nprint(\"結束\")",
+          "expect": "開始\n交接前先核對報表日期\n結束"
+        },
+        {
+          "type": "p",
+          "text": "可用動作加對象替函式命名，例如 `remind_review` 表示提醒複核。把函式當成有明確工作的單位：一個函式決定提醒的文字，另一段程式決定要對誰顯示。這裡先寫沒有資料要傳進去的最小版本，所以兩處括號都是空的。"
+        }
+      ]
+    },
+    {
+      "h": "用參數接收不同的報表資料",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "把提醒改成報表摘要。每次會變的資訊是檔名和資料筆數，便在定義的括號裡寫 `filename`、`rows`。這兩個名字叫參數。呼叫時傳進去的實際檔名與數字叫引數。以下用 `return` 把摘要字串交給呼叫端，讓呼叫端自行決定要印出，還是接著合併訊息。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def make_summary(filename, rows):\n    return f\"{filename}：共 {rows} 筆\"\n\nmorning_note = make_summary(\"到貨.csv\", 28)\nafternoon_note = make_summary(\"退回.csv\", 6)\nprint(morning_note)\nprint(afternoon_note)",
+          "expect": "到貨.csv：共 28 筆\n退回.csv：共 6 筆"
+        },
+        {
+          "type": "p",
+          "text": "第一個引數會對到第一個參數，第二個引數會對到第二個參數。把數字放在檔名位置，程式有時照樣跑，卻會回傳用錯資料的文字。若想讓用途更清楚，呼叫時也能寫 `make_summary(filename=\"到貨.csv\", rows=28)`，直接註明每個值給哪個參數。"
+        },
+        {
+          "type": "note",
+          "text": "範例中的 28 與 6 是已核對的資料，不是函式讀取檔案算出來的。函式接受一個檔名，只表示接收一段文字。"
+        }
+      ]
+    },
+    {
+      "h": "印出來不是交回去",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "想在終端機立即看到一行資料，可以呼叫 `print()`。想把結果存下來供其他步驟使用，則需要 `return`。若執行到函式底部仍沒有回傳值，Python 會回傳 `None`。下面第一行輸出是函式裡印的，後面一行則讓你看到呼叫所得到的結果。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def show_pending(items):\n    print(f\"待複核 {items} 筆\")\n\nresult = show_pending(3)\nprint(result)",
+          "expect": "待複核 3 筆\nNone"
+        },
+        {
+          "type": "p",
+          "text": "如果呼叫端要把結果跟「下午交接」串起來，應回傳那段摘要，不能只印。`return` 也會結束這次函式呼叫，所以可以在資料不足時先回傳，讓後面的步驟只處理正常資料。下面用零代表沒有待複核資料，不是筆數不明。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def pending_message(items):\n    if items == 0:\n        return \"無待複核資料\"\n    return f\"待複核 {items} 筆\"\n\nprint(pending_message(0))\nprint(pending_message(12))",
+          "expect": "無待複核資料\n待複核 12 筆"
+        }
+      ]
+    },
+    {
+      "h": "函式內取的名字，不會四處改掉",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "參數和在函式裡指定的名稱，通常是這次呼叫的區域名稱。即使剛好跟函式外的變數拼法相同，也不表示它們一定是同一個名稱。以下在函式內把 `rows` 改指向新結果，函式外的 `rows` 仍指向原來的整數。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "rows = 31\n\ndef add_late_rows(rows):\n    rows = rows + 4\n    return rows\n\nprint(add_late_rows(rows))\nprint(rows)",
+          "expect": "35\n31"
+        },
+        {
+          "type": "p",
+          "text": "函式外、定義在這個模組頂層的名稱，可以視為模組的全域名稱。函式可讀取這類外部名稱；如果要在函式內重新指定全域名稱，就必須用 `global` 明說。初學時先用參數傳入和 `return` 傳出，呼叫前後的變化比較看得出來。上面的區域示範是在重新指定整數，不代表函式裡對傳入串列做 `.append()` 也不會影響外部；原本共同指向的串列，仍是同一份可變物件。"
+        }
+      ]
+    },
+    {
+      "h": "替下一位接手的人留使用說明",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "在函式主體的第一個陳述式放入字串，就能讓它成為文件字串，也叫 docstring。下面用三個雙引號包起來，簡短說明資料的單位及回傳內容。`.__doc__` 是讀取該段說明的屬性，不會再執行一次函式。這不是在字串裡抄整段程式，而是讓交接的人知道函式的約定。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def skipped_rows(total, imported):\n    \"\"\"傳入總筆數與匯入筆數，回傳略過的筆數。\"\"\"\n    return total - imported\n\nprint(skipped_rows.__doc__)\nprint(skipped_rows(50, 47))",
+          "expect": "傳入總筆數與匯入筆數，回傳略過的筆數。\n3"
+        },
+        {
+          "type": "p",
+          "text": "這個函式的前提是兩個數字都為非負整數，匯入筆數不能比總筆數多。docstring 不會強制驗證資料。實際使用前，請在呼叫的位置或函式內另加判斷，別讓矛盾的筆數當成正常結果。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "只寫定義，以為程式會自己通知",
+      "text": "`def` 不執行函式主體。需要時在縮排外另寫一行呼叫。"
+    },
+    {
+      "title": "函式確實有印出數字，下一步卻拿到 None",
+      "text": "只用了 `print()` 沒有回傳。若下一步還要使用資料，改用 `return`。"
+    },
+    {
+      "title": "以為同名變數一定會同步",
+      "text": "區分函式內重新指定名字，與修改同一個可變物件。要外部使用新結果，直接接回傳值。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "下面哪段程式會執行已定義的 `remind_review` 函式？",
+      "choices": [
+        "只寫 `remind_review`",
+        "寫 `remind_review()`",
+        "只保留 `def` 那一段"
+      ],
+      "correct": 1,
+      "hint": "名稱後有呼叫用的括號。",
+      "why": "函式名稱本身指向函式；加上括號才呼叫。"
+    },
+    {
+      "kind": "choice",
+      "q": "下一步需要把函式產生的金額存到變數，函式應該怎麼做？",
+      "choices": [
+        "用 `return` 回傳金額",
+        "只用 `print()` 印出金額",
+        "把金額寫到文件字串"
+      ],
+      "correct": 0,
+      "hint": "「畫面看得到」和「呼叫端拿得到」不同。",
+      "why": "呼叫時可用變數接住回傳值。"
+    },
+    {
+      "kind": "choice",
+      "q": "外部 `count` 是 2，函式接收該整數，在裡面做 `count = count + 1`，但外部沒接回傳值。外部的 `count` 是多少？",
+      "choices": [
+        "3",
+        "沒有這個變數",
+        "2"
+      ],
+      "correct": 2,
+      "hint": "被重新指定的是函式內的名稱。",
+      "why": "重新指定區域參數不會改掉外部的名字。"
+    },
+    {
+      "kind": "code",
+      "q": "寫 `format_import()`，傳入 `簽收.csv` 與 17，回傳正好是「簽收.csv｜匯入 17 筆」，再由呼叫端印出。",
+      "hint": "先用兩個參數接收檔名和筆數。",
+      "run": true,
+      "code": "def format_import(filename, rows):\n    return f\"{filename}｜匯入 {rows} 筆\"\n\nmessage = format_import(\"簽收.csv\", 17)\nprint(message)",
+      "expect": "簽收.csv｜匯入 17 筆",
+      "why": "文字交給呼叫端輸出，因此也可用於後續合併。"
+    },
+    {
+      "kind": "code",
+      "q": "定義 `can_batch()`：筆數至少 10 就回傳 `True`，否則回傳 `False`；分別印出傳入 9 和 10 的結果。",
+      "hint": "用比較運算式當回傳值。",
+      "run": true,
+      "code": "def can_batch(rows):\n    return rows >= 10\n\nprint(can_batch(9))\nprint(can_batch(10))",
+      "expect": "False\nTrue",
+      "why": "門檻包含十，用大於等於；兩個資料可驗證界線。"
+    },
+    {
+      "kind": "code",
+      "q": "將金額校對工作拆成函式。傳入原金額和退款額，回傳差額。先補一行 docstring，再算 1250 元扣 320 元，印出差額。",
+      "hint": "說明輸入是金額而不是筆數，且為相同幣別。",
+      "run": true,
+      "code": "def net_amount(original, refund):\n    \"\"\"傳入同幣別的原金額與退款額，回傳兩者差額。\"\"\"\n    return original - refund\n\nprint(net_amount(1250, 320))",
+      "expect": "930",
+      "why": "函式只做計算；同幣別是使用前提，並不會因 docstring 自動檢查。"
+    }
+  ],
+  "workplace": "月底交接常要列出每個部門的匯入筆數。先定一個摘要函式，讓每張報表共用一套文字格式。先用一筆空報表及一筆正常報表測試，再用迴圈逐份產生摘要。這樣格式要改時，集中改一處即可。",
+  "checklist": [
+    "我能分辨 def 的定義與呼叫。",
+    "我知道參數和引數分別在哪一行出現。",
+    "我能解釋 `return` 和 `print()` 的差別。",
+    "我知道重新指定區域名稱不會跟著改掉外部的同名名稱。"
+  ],
+  "sources": [
+    {
+      "title": "Python 官方教學：定義函式和文件字串",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    },
+    {
+      "title": "Python 官方教學：作用域與命名空間",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    }
+  ]
+}

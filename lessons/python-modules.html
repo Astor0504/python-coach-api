@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 模組入門：用 import 共用報表工具</title>
+<meta name="description" content="從排班與裝箱報表學會用 import 載入數學、日期及抽樣工具，分辨標準函式庫和自訂模組，並把共用函式拆到另一份檔案，讓交接時只改一處。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/python-modules.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 模組入門：用 import 共用報表工具">
+<meta property="og:description" content="從排班與裝箱報表學會用 import 載入數學、日期及抽樣工具，分辨標準函式庫和自訂模組，並把共用函式拆到另一份檔案，讓交接時只改一處。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/python-modules.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 模組入門：用 import 共用報表工具", "description": "從排班與裝箱報表學會用 import 載入數學、日期及抽樣工具，分辨標準函式庫和自訂模組，並把共用函式拆到另一份檔案，讓交接時只改一處。", "url": "https://python-coach-api.vercel.app/lessons/python-modules.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 14 章</p><h1>模組 Module 使用與設計</h1>
+<div class="goal"><strong>學完這章</strong><p>你能選擇兩種匯入寫法，並把兩支報表程式都會用到的摘要函式拆成一份可再利用的模組。</p></div>
+<p>模組像一個標好用途的工具抽屜。可以先記住整格抽屜的名字，再點名裡面的工具；也可以把需要的工具取出放在桌上直接叫它。別把抽屜的名稱和工具本身混在一起。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先借一個工具算包裝箱</a></li><li><a href="#s2">決定用整個模組名稱，還是只匯入需要的名字</a></li><li><a href="#s3">抽查可以用 random，但不要拿來做保密</a></li><li><a href="#s4">把共用摘要拆成自己的模組</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先借一個工具算包裝箱</h2><p>假設一批文件有二十五份，每箱最多十份。前兩箱裝得滿，最後五份仍需要一箱。如果直接把小數去掉會少算。Python 的標準函式庫隨 Python 提供常見工具，<code>math</code> 就是其中的數學模組。<code>import math</code> 載入模組，<code>math.ceil()</code> 取大於或等於輸入值的最小整數，這裡正好用來算箱數。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> math
+copies = 25
+capacity = 10
+print(math.ceil(copies / capacity))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3</pre></div></div>
+<p>句點左側是來源 <code>math</code>，右側是要使用的名字 <code>ceil</code>。二十五除以十為二點五，往上取整到三。若正好二十份，結果是二，不會平白再增加一箱。雖然平常也會用 <code>int()</code>，但它會去掉小數部分，這個情境不是要做那件事。</p>
+<h2 id="s2">決定用整個模組名稱，還是只匯入需要的名字</h2><p>工作程式可能同時用好幾個模組。保留模組前綴，接手者能一眼看出函式出自哪裡。如果同個名稱會常用，又只有一種來源，可以直接匯入該名稱。<code>from math import ceil</code> 之後呼叫 <code>ceil()</code>，但不會連帶在你的程式建立名為 <code>math</code> 的名字。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> math <span class="k">import</span> ceil
+labels = 41
+per_sheet = 20
+pages = ceil(labels / per_sheet)
+print(<span class="s">f&quot;需要 {pages} 張標籤紙&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">需要 3 張標籤紙</pre></div></div>
+<p>如果只是模組名稱太長，或已有變數同名，可以用 <code>as</code> 換成清楚的別名。別名只影響當前程式怎麼稱呼它，不會替原來的模組改名。下面換一個應用：交接日期用固定的年月日，避免每次執行得到不同檔名。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> datetime <span class="k">as</span> dates
+run_date = dates.date(2027, 1, 6)
+print(<span class="s">f&quot;班表_{run_date.isoformat()}.csv&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">班表_2027-01-06.csv</pre></div></div>
+<p>上面只組合一段文字，並未建立檔案，也不需要查詢系統時間。<code>date()</code> 建立日期物件，<code>isoformat()</code> 回傳年、月、日的固定寫法。實際上班要用當天日期，可改用 <code>dates.date.today()</code>；測試範例則把要驗證的日期傳進去。跨時區交接要先寫清楚哪個日期才是報表所屬那一天。</p>
+<h2 id="s3">抽查可以用 random，但不要拿來做保密</h2><p><code>random</code> 可以從固定名單抽出一件做抽查。若要保證單次挑到的是合法項目，可以用 <code>in</code> 檢查抽到的項目是否來自原名單，而不要規定每次必須印出同一個項目。示範只印檢查結果。這段先準備有至少一件的清單；空清單沒有項目可供抽出。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> random
+tasks = [<span class="s">&quot;標題&quot;</span>, <span class="s">&quot;日期&quot;</span>, <span class="s">&quot;總計&quot;</span>]
+selected = random.choice(tasks)
+print(selected <span class="k">in</span> tasks)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">True</pre></div></div>
+<p>若要重做同一批測試，也可以用固定的種子建立一個專用的亂數產生器；此處只驗證選項落在清單內，並不依賴抽到哪一個。<code>random</code> 不適合拿來產生驗證碼、密碼或其他安全用途的秘密值。不同需求要選不同工具。</p>
+<h2 id="s4">把共用摘要拆成自己的模組</h2><p>倉儲和客服各做一份日報，都想用相同格式印出已核對筆數。寫兩遍會出現其中一份忘了更新的情況。存第一段為 <code>handoff_tools.py</code>；它只放可共用的函式和必要定義。再把第二段存成同一資料夾的 <code>show_handoff.py</code>，從那份程式匯入模組。這是兩檔練習，不必手動安裝任何套件。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> review_note(team, checked):
+    <span class="k">return</span> <span class="s">f&quot;{team}：已核對 {checked} 筆&quot;</span></code></pre></div>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> handoff_tools <span class="k">import</span> review_note
+
+print(review_note(<span class="s">&quot;倉儲&quot;</span>, 18))
+print(review_note(<span class="s">&quot;客服&quot;</span>, 7))</code></pre></div>
+<p>執行第二份檔案，應看到「倉儲：已核對 18 筆」和「客服：已核對 7 筆」。<code>import</code> 的名稱不加 <code>.py</code>。如果你把印通知或寫檔放在第一份的最外層，首次匯入模組時就可能執行，外部程式不一定想要這個動作。自己測試工具時，可把示範動作放到 <code>if __name__ == &quot;__main__&quot;:</code> 下；當該檔案是直接執行的入口時才進入那段。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> handoff_label():
+    <span class="k">return</span> <span class="s">&quot;午班交接&quot;</span>
+
+<span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:
+    print(handoff_label())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">午班交接</pre></div></div>
+<p>如果新模組與標準模組同名，例如存成 <code>random.py</code>，匯入時可能先找到你同目錄的檔案。用 <code>handoff_tools</code> 這種貼近用途的名稱，並避免放其他長得很像的檔名。第一次把工具分開時，先完成簡單的匯入與輸出，再加上真實報表流程。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>一匯入就看到程式開始寄通知或改檔</h3><p>共用模組的最外層不要放不必要的副作用。把執行動作留在入口程式或明確的函式呼叫裡。</p><h3>Python 說找不到 math</h3><p>若用了 <code>from math import ceil</code>，直接用 <code>ceil()</code>；要用 <code>math.ceil()</code>，還需要 <code>import math</code>。</p><h3>同事打開你的模組卻取得不同工具</h3><p>避免用標準函式庫名稱當自訂檔名。自訂模組請和入口程式一起交接。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 要計算 14 份資料每組 4 份所需的總組數，哪個結果正確？</h3><div class="choices"><button type="button">3</button><button type="button">4</button><button type="button">14</button></div><p class="fb" role="status"></p><template class="hint">提示：最後不足一組也需要一組。</template><template class="why">十四除以四為三點五，往上取整為四。</template><noscript><details><summary>看答案</summary><p>4。十四除以四為三點五，往上取整為四。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 寫了 <code>import datetime as dates</code> 之後，要用哪個開頭呼叫日期類別？</h3><div class="choices"><button type="button"><code>dates.date</code></button><button type="button"><code>datetime.date</code></button><button type="button"><code>date.date</code></button></div><p class="fb" role="status"></p><template class="hint">提示：使用 <code>as</code> 右端的名字。</template><template class="why">別名 <code>dates</code> 是這段匯入綁定的名字。</template><noscript><details><summary>看答案</summary><p><code>dates.date</code>。別名 <code>dates</code> 是這段匯入綁定的名字。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 下列哪一件最適合放在共用模組函式外？</h3><div class="choices"><button type="button">讀真實交接資料後覆寫報表</button><button type="button">在模組匯入時通知整個團隊</button><button type="button">定義一個回傳交接文字的函式</button></div><p class="fb" role="status"></p><template class="hint">提示：匯入只為了使用工具，不應自動觸發工作。</template><template class="why">函式定義先備妥工具，不會自己執行主體。</template><noscript><details><summary>看答案</summary><p>定義一個回傳交接文字的函式。函式定義先備妥工具，不會自己執行主體。</p></details></noscript></section>
+<section class="q"><h3>4. 用 <code>math.ceil()</code> 計算 39 份標籤每頁 8 份要幾頁，印出頁數。</h3><details><summary>看提示</summary><p>除法先算需要幾頁含小數。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> math
+print(math.ceil(39 / 8))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">5</pre></div></div><p>第四頁印完還有七份，要再印一頁。</p></details></section>
+<section class="q"><h3>5. 用 <code>from datetime import date</code> 建立 2027 年 2 月 3 日，並印出 <code>人力_2027-02-03.csv</code>。</h3><details><summary>看提示</summary><p>日期物件的 <code>isoformat()</code> 會補零。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> datetime <span class="k">import</span> date
+day = date(2027, 2, 3)
+print(<span class="s">f&quot;人力_{day.isoformat()}.csv&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">人力_2027-02-03.csv</pre></div></div><p>只組出檔名，不依賴今天日期，也不寫檔。</p></details></section>
+<section class="q"><h3>6. 模擬從兩項欄位挑一項抽查。印出它是否屬於原清單，不印抽中的文字。</h3><details><summary>看提示</summary><p>用 <code>choice()</code> 取一個，再用 <code>in</code> 驗證。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> random <span class="k">import</span> choice
+fields = [<span class="s">&quot;金額&quot;</span>, <span class="s">&quot;幣別&quot;</span>]
+print(choice(fields) <span class="k">in</span> fields)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">True</pre></div></div><p>不論抽到哪一項都在清單中，結果固定。</p></details></section>
+<h2>用在工作上</h2><p>把各部門每天會重用的日期格式和筆數摘要整理到同一個模組。交接時一起給入口檔和共用模組，並先用假報表驗證。未經同意，不要讓共用模組一匯入就讀私人名單、覆寫檔案或發通知。</p>
+<h2>自我檢查</h2><ul><li>我能區分模組名稱和模組裡的工具。</li><li>我能用 <code>from</code> 或 <code>as</code> 選定呼叫方式。</li><li>我能把共用函式存為獨立的 .py，再用另一個入口程式匯入。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/modules.html" rel="noopener" target="_blank">Python 官方教學：模組</a></li><li><a href="https://docs.python.org/3/library/math.html" rel="noopener" target="_blank">Python 標準函式庫：math</a></li><li><a href="https://docs.python.org/3/library/datetime.html" rel="noopener" target="_blank">Python 標準函式庫：datetime</a></li><li><a href="https://docs.python.org/3/library/random.html" rel="noopener" target="_blank">Python 標準函式庫：random</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="python-vscode-venv-setup.html" rel="prev">← 第 13 章　開發環境設定</a><a href="errors-and-tests.html" rel="next">第 15 章　錯誤處理與撰寫測試 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

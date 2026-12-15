@@ -1,0 +1,267 @@
+{
+  "id": 17,
+  "title": "檔案 I/O 讀寫",
+  "slug": "file-reading-writing-csv-json",
+  "seo_title": "Python 檔案讀寫：用 with 安全讀取文字、CSV 與 JSON",
+  "description": "用虛構的對帳清單練習開啟、逐行讀取和寫入檔案，分辨純文字、CSV 與 JSON，再學會用獨占建立與獨立輸出路徑來保護原始資料。",
+  "goal": "能把練習資料寫成文字、CSV 或 JSON，重新讀回其中一欄，並說明程式是否會覆寫原檔。",
+  "analogy": "程式暫時記住的資料像桌上的便條，關掉就可能不見；寫成檔案是抄到指定資料夾。先看文件名稱、放在哪一格，再決定要另開新頁還是在舊頁接著寫。",
+  "sections": [
+    {
+      "h": "先寫一個新檔，再立刻讀回來",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "先練習把一句報表提醒存成文字。同一小段同時建立和讀回檔案，不依賴上一段留下的資料。`TemporaryDirectory(dir=\".\")` 在目前資料夾建立範例專用暫存資料夾；離開外層 `with` 時只清理它新建的資料夾。別把正式資料放進這種練習資料夾。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"review.txt\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        f.write(\"請核對總額\\n\")\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        print(f.read().rstrip(\"\\n\"))",
+          "expect": "請核對總額"
+        },
+        {
+          "type": "p",
+          "text": "`open()` 開啟指定路徑，範例的 `path.open()` 做的是同一件事。`with` 把檔案交給一個區塊管，區塊結束時會自動關閉，不必在每條分支手動呼叫 `close()`，中途有例外也會收好。`as f` 取一個區塊內用的名稱。`encoding=\"utf-8\"` 明確指定文字編碼。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "模式",
+            "作用"
+          ],
+          "rows": [
+            [
+              "`r`",
+              "讀取；檔案不存在就失敗。"
+            ],
+            [
+              "`x`",
+              "獨占建立新檔；同名檔存在就拒絕。"
+            ],
+            [
+              "`w`",
+              "新建，或開檔時清空原有內容。"
+            ],
+            [
+              "`a`",
+              "接在末尾，不存在則新建。"
+            ],
+            [
+              "`rb`／`wb`",
+              "用位元組讀／寫，不指定文字編碼；`wb` 同樣會清空原檔。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "只想輸出新結果時用 `x` 並取一個明確檔名。不要把 `w` 當成會在覆寫前再次詢問的按鈕，它在成功開檔時就可能清空舊內容。這是先用虛構資料練習的原因。"
+        }
+      ]
+    },
+    {
+      "h": "按整份讀、只讀一行，或逐行處理",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`read()` 從目前讀到的位置拿到剩下的文字，`readline()` 只拿下一行，`readlines()` 把剩下的行做成串列。檔案很大時，用 `for line in f` 一次處理一行，不必先把整份文件放進記憶體。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"steps.txt\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        f.writelines([\"領取資料\\n\", \"比對差額\\n\", \"回報結果\\n\"])\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        print(f.readline().rstrip(\"\\n\"))\n        for line in f:\n            print(line.rstrip(\"\\n\"))",
+          "expect": "領取資料\n比對差額\n回報結果"
+        },
+        {
+          "type": "p",
+          "text": "`writelines()` 不替每個項目補換行，希望一筆一行就自行加 `\\n`。`rstrip(\"\\n\")` 在這裡只拿掉行尾換行，不會把原有的首尾空格一起刪掉。第一行已被 `readline()` 拿走，後面的迴圈從第二行開始。想從頭重讀，可以關閉再打開。"
+        },
+        {
+          "type": "p",
+          "text": "`Path(folder) / \"steps.txt\"` 把資料夾和檔名組合成一條路徑。舊專案也可能看到 `os.path.join(folder, \"steps.txt\")`，它在這裡做同樣的組合工作，但回傳字串。相對路徑從當前工作資料夾解讀，不一定是程式碼所在位置。"
+        }
+      ]
+    },
+    {
+      "h": "有固定欄位的表，交給 CSV 模組",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "CSV 看起來只是用逗號分欄，但描述也可能自帶逗號。用 `split(\",\")` 會拆錯欄。標準函式庫 `csv` 的 writer 和 reader 會遵循 CSV 規則處理引號和逗號，開啟時指定 `newline=\"\"`，讓模組處理換行。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"check.csv\"\n    with path.open(\"x\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"代號\", \"品項\", \"數量\"])\n        writer.writerow([\"0012\", \"標籤,備品\", 3])\n    with path.open(\"r\", encoding=\"utf-8\", newline=\"\") as f:\n        rows = list(csv.reader(f))\n        print(len(rows[1]))\n        print(rows[1][1])\n        print(int(rows[1][2]) + 1)",
+          "expect": "3\n標籤,備品\n4"
+        },
+        {
+          "type": "p",
+          "text": "讀回的數量欄是文字，要先用 `int()` 才做整數計算。這個例子檔案很小才用 `list()` 一次讀入；大量資料可逐列走訪。若用外部套件 pandas 的表格功能，要確認代號欄的前導零不能消失，並將輸出另存。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "需另外安裝 pandas；範例會自行建立並清理虛構資料，檢查機不執行外部套件。",
+          "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport pandas as pd\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    source = Path(folder) / \"check.csv\"\n    target = Path(folder) / \"check_export.csv\"\n    with source.open(\"x\", encoding=\"utf-8\", newline=\"\") as f:\n        f.write(\"代號,品項\\n0012,標籤\\n\")\n    frame = pd.read_csv(source, encoding=\"utf-8\", dtype={\"代號\": str})\n    frame.to_csv(target, index=False, encoding=\"utf-8\", mode=\"x\")\n    print(target.read_text(encoding=\"utf-8\"), end=\"\")"
+        },
+        {
+          "type": "p",
+          "text": "範例自己建立一份有「代號」欄的假資料，再列印輸出檔的原始文字，預期仍看到 `0012`。`index=False` 不另外寫出列索引；`mode=\"x\"` 不改到既有輸出檔。日後若另存一份結果供核對，先用文字編輯器檢查代號，不要讓試算表自動轉成數字而誤以為原檔漏了零。"
+        }
+      ]
+    },
+    {
+      "h": "需要保存巢狀設定，就用 JSON",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "若要保存「月份、通知開關、檢查項目」，有些值是一份串列，不適合硬放進 CSV 的單一欄。JSON 能保存這類結構。`dump()` 對檔案寫入，`load()` 從檔案讀取；`dumps()` 和 `loads()` 則是產生、讀取字串。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"settings.json\"\n    settings = {\"notify\": True, \"items\": [\"幣別\", \"金額\"]}\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        json.dump(settings, f, ensure_ascii=False, indent=2)\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        result = json.load(f)\n    print(result[\"items\"][0])\n    text = json.dumps({\"rows\": 4})\n    print(json.loads(text)[\"rows\"])",
+          "expect": "幣別\n4"
+        },
+        {
+          "type": "p",
+          "text": "`ensure_ascii=False` 搭配 UTF-8，讓中文字在輸出檔可直接閱讀。`indent=2` 只改排版空格，不改資料。普通 JSON 檔只寫一份完整資料，別用附加模式在後面再接另一份完整 JSON。"
+        }
+      ]
+    },
+    {
+      "h": "辨認路徑、編碼與已存在的輸出",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "若開檔看到 `FileNotFoundError`，先查工作資料夾、檔名、附檔名。`UnicodeDecodeError` 通常表示指定編碼不能解讀檔案的位元組。請先向資料提供者確認編碼，或重新匯出為 UTF-8，不要為了讓錯誤消失，就忽略無法讀出的字。"
+        },
+        {
+          "type": "p",
+          "text": "新檔保護遇到 `FileExistsError` 時，先保留舊檔、另取清楚的名稱，不用急著改成 `w`。程式第一次應處理副本或虛構測試資料，只把新結果輸出到已核准的位置。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "誤用 `w` 開啟原始月報",
+      "text": "`w` 開檔時會清空舊內容。使用獨占新建模式 `x` 或先輸出成不同檔名。"
+    },
+    {
+      "title": "第三欄之後全部錯位",
+      "text": "內容有逗號、引號時要交給 `csv.reader`，不要直接用逗號切字串。"
+    },
+    {
+      "title": "用錯編碼後為了跑完把錯誤忽略",
+      "text": "先核對編碼、檔名與來源，不能忽略會造成資料不完整的問題。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "只允許建立新檔，遇到同名檔必須拒絕。應選哪種模式？",
+      "choices": [
+        "`w`",
+        "`x`",
+        "`a`"
+      ],
+      "correct": 1,
+      "hint": "同名時要拒絕，而不是清空或附加。",
+      "why": "`x` 使用獨占建立，存在時不會動到舊內容。"
+    },
+    {
+      "kind": "choice",
+      "q": "要往很大的文字報表找特定資料，哪個方法會逐行處理，不先載入整份內容？",
+      "choices": [
+        "`f.readlines()`",
+        "`f.read()`",
+        "`for line in f`"
+      ],
+      "correct": 2,
+      "hint": "一次只看當前這一行。",
+      "why": "逐行走訪避免在開始前載入所有內容。"
+    },
+    {
+      "kind": "choice",
+      "q": "有一段 JSON 字串，沒有實體檔，要用哪個工具轉成資料？",
+      "choices": [
+        "`json.loads()`",
+        "`json.load()`",
+        "`json.dumps()`"
+      ],
+      "correct": 0,
+      "hint": "名稱結尾的 s 可在這裡想成 string。",
+      "why": "`loads` 讀的是字串，`load` 才會從檔案讀取。"
+    },
+    {
+      "kind": "code",
+      "q": "寫入三個交班項目，每筆一行。讀回時只移除換行，再逐行印出。",
+      "hint": "`writelines()` 不會自己補換行。",
+      "run": true,
+      "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"handoff.txt\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        f.writelines([\"收件\\n\", \"核對\\n\", \"歸檔\\n\"])\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            print(line.rstrip(\"\\n\"))",
+      "expect": "收件\n核對\n歸檔",
+      "why": "三行的換行由寫入時指定，迴圈逐行讀取。"
+    },
+    {
+      "kind": "code",
+      "q": "寫一筆 CSV 記錄，欄位為「範例,甲」與 9，讀回後印第一欄。",
+      "hint": "交給 `csv.writer` 處理欄位中的逗號。",
+      "run": true,
+      "code": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"orders.csv\"\n    with path.open(\"x\", encoding=\"utf-8\", newline=\"\") as f:\n        csv.writer(f).writerow([\"範例,甲\", 9])\n    with path.open(\"r\", encoding=\"utf-8\", newline=\"\") as f:\n        for row in csv.reader(f):\n            print(row[0])",
+      "expect": "範例,甲",
+      "why": "分隔符號在欄內時，正確寫讀可保留原文字。"
+    },
+    {
+      "kind": "code",
+      "q": "用 JSON 檔保存 `{'approved': False}`，讀回後印這個欄位。",
+      "hint": "先 `dump` 到檔案，再 `load`。",
+      "run": true,
+      "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory(dir=\".\") as folder:\n    path = Path(folder) / \"decision.json\"\n    with path.open(\"x\", encoding=\"utf-8\") as f:\n        json.dump({\"approved\": False}, f)\n    with path.open(\"r\", encoding=\"utf-8\") as f:\n        data = json.load(f)\n    print(data[\"approved\"])",
+      "expect": "False",
+      "why": "讀回的是 Python 布林值，不是字串。"
+    }
+  ],
+  "workplace": "從月報匯出取得 CSV 時，原檔留在唯讀位置。用不同的輸出名建立核對表，先查欄數、前導零與總筆數，確認沒錯再交給同事，不用讓程式回寫原檔。",
+  "checklist": [
+    "我能解釋 `r`、`w`、`x` 和 `a` 會怎麼碰檔案。",
+    "我會用 `with` 開檔和用 CSV 模組保留含逗號的欄位。",
+    "我知道 JSON 對檔案和對字串的工具各是哪一個。"
+  ],
+  "sources": [
+    {
+      "title": "Input and Output",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html"
+    },
+    {
+      "title": "csv — CSV File Reading and Writing",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "json — JSON encoder and decoder",
+      "url": "https://docs.python.org/3/library/json.html"
+    },
+    {
+      "title": "pathlib — Object-oriented filesystem paths",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "os.path — Common pathname manipulations",
+      "url": "https://docs.python.org/3/library/os.path.html"
+    },
+    {
+      "title": "pandas.read_csv",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"
+    },
+    {
+      "title": "pandas.DataFrame.to_csv",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_csv.html"
+    }
+  ]
+}

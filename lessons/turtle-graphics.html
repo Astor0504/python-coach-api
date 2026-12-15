@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Turtle 海龜繪圖：用前進、轉向和座標畫簡單平面圖</title>
+<meta name="description" content="跟著辦公室收件區的平面示意圖，學會在 Turtle 視窗移動畫筆、轉方向、畫正多邊形及圓。就算沒有繪圖視窗，也能用文字練習推算路徑與座標。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/turtle-graphics.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python Turtle 海龜繪圖：用前進、轉向和座標畫簡單平面圖">
+<meta property="og:description" content="跟著辦公室收件區的平面示意圖，學會在 Turtle 視窗移動畫筆、轉方向、畫正多邊形及圓。就算沒有繪圖視窗，也能用文字練習推算路徑與座標。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/turtle-graphics.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python Turtle 海龜繪圖：用前進、轉向和座標畫簡單平面圖", "description": "跟著辦公室收件區的平面示意圖，學會在 Turtle 視窗移動畫筆、轉方向、畫正多邊形及圓。就算沒有繪圖視窗，也能用文字練習推算路徑與座標。", "url": "https://python-coach-api.vercel.app/lessons/turtle-graphics.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 9 章</p><h1>Turtle 海龜繪圖</h1>
+<div class="goal"><strong>學完這章</strong><p>用 Turtle 畫出收件區的方框和分開的圓形標記，並說明移動畫筆時會不會留下線條。</p></div>
+<p>想像桌上放著一隻頂著筆的遙控車。前進是沿車頭方向走，轉向只換車頭朝哪裡，抬筆則讓它換位置卻不留下線。另有一張座標表，可以直接指定車要開到哪個點。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先在有桌面的 Python 開一條測試線</a></li><li><a href="#s2">走多遠與轉幾度是兩件事</a></li><li><a href="#s3">用迴圈把同一個動作做四次</a></li><li><a href="#s4">先抬筆換座標，再畫圓形標記</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先在有桌面的 Python 開一條測試線</h2><p>這一章先不碰真實比例或尺寸。把工作上的收件區想成幾個簡單圖形，先用程式畫出邊線。<code>import turtle</code> 讓程式使用 Python 提供的繪圖模組。模組像一袋已準備好的工具。<code>turtle.Turtle()</code> 製作一支可控制的畫筆，變數 <code>pen</code> 指向這支畫筆。接下來每次用 <code>pen</code> 開頭，都是指揮同一支筆。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+pen.forward(70)
+turtle.done()</code></pre></div>
+<p>在可顯示視窗、且 Python 有 Tk 支援的電腦上執行整段。畫筆從中央原點出發，預設朝右。第一條線會從中心向右伸。最後的 <code>turtle.done()</code> 把控制交回視窗事件迴圈，讓畫面留著，直到你關閉視窗。只看到圖，沒有在終端機印出文字，是正常的。</p>
+<div class="box"><strong class="label">提醒</strong><p>如果環境沒有桌面或缺少 Tk，先做本章的文字題即可。若只有網頁執行介面，不能假設它能在你的電腦彈出 Turtle 視窗。這裡不需要下載額外繪圖套件。</p></div>
+<h2 id="s2">走多遠與轉幾度是兩件事</h2><p>讓車頭朝左轉，不是把整台車挪到畫面的左側。<code>left(90)</code> 是朝目前車頭的左邊轉九十度，位置不變；<code>right(90)</code> 同理往右轉。<code>backward(20)</code> 是倒車二十個單位，車頭方向不變。筆若沒抬起，倒車也會畫線。下一段先往右，再轉向上移動，最後倒車到同一條直線上的中途位置。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+pen.forward(80)
+pen.left(90)
+pen.forward(50)
+pen.backward(20)
+turtle.done()</code></pre></div>
+<p>如果用座標記錄這一段，從 <code>(0, 0)</code> 走到 <code>(80, 0)</code>；轉身後仍在 <code>(80, 0)</code>。向上走到 <code>(80, 50)</code> 再倒車，終點為 <code>(80, 30)</code>。最後的倒車會沿原有路線部分重描，因此不一定會看到一段新線。</p>
+<h2 id="s3">用迴圈把同一個動作做四次</h2><p>有四條等長邊的收件方框，可以用上一章的 <code>for</code> 做四輪。每輪先走一條邊，再右轉九十度，連最後一輪的轉向也要保留，這樣位置和朝向才一起回到最初狀態。這裡的 <code>_</code> 是一個慣用變數名稱，表示我們只需要迴圈的次數，不會用到每輪取得的數字。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+<span class="k">for</span> _ <span class="k">in</span> range(4):
+    pen.forward(58)
+    pen.right(90)
+turtle.done()</code></pre></div>
+<p>要改成正六角形，重複六次並每次轉六十度。原因是沿著正多邊形外側走完一圈時，車頭總共轉三百六十度。不要把六角形的內角一百二十度拿來轉，否則每輪轉太多，同一小段路會重複走。沒有視窗也可以先用算式列出轉向。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>sides = 6
+turn = 360 / sides
+heading = 0
+<span class="k">for</span> _ <span class="k">in</span> range(sides):
+    heading = (heading - turn) % 360
+    print(int(heading))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">300
+240
+180
+120
+60
+0</pre></div></div>
+<p>這裡用零度代表朝右，向右轉則從原方向扣掉轉角。<code>% 360</code> 把方向整理回零度到未滿三百六十度的範圍。這只是計算轉向表，不會畫出六角形，也不會驗證每一條邊的位置。</p>
+<h2 id="s4">先抬筆換座標，再畫圓形標記</h2><p>畫完方框後，想在旁邊放一個圓圈標示掃描台。如果筆還貼著紙，直接用 <code>goto(x, y)</code> 會一路拉線。先呼叫 <code>penup()</code>，再移動到指定的絕對座標，最後 <code>pendown()</code>。絕對座標以畫面中心為原點，正的第一個數字向右，正的第二個數字向上。<code>goto()</code> 不會主動改變車頭朝向。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> turtle
+pen = turtle.Turtle()
+<span class="k">for</span> _ <span class="k">in</span> range(4):
+    pen.forward(52)
+    pen.right(90)
+
+pen.penup()
+pen.goto(100, -35)
+pen.pendown()
+pen.circle(18)
+turtle.done()</code></pre></div>
+<p><code>circle(18)</code> 的起筆點不是圓心。當筆朝右且半徑為正時，圓心在車頭左手邊，也就是起筆點上方十八個單位。所以這一圈約以 <code>(100, -17)</code> 為圓心。若需要圓心恰好對在指定點，應先根據起始朝向算出圓周上的起筆點。這個例子畫的是辨認位置用的示意圖，不是按實際尺寸製作的工程圖。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>繪圖視窗一閃就關</h3><p>確認你在支援 Tk 的桌面執行環境，而且 <code>turtle.done()</code> 放在最後。沒有桌面時，使用文字練習即可。</p><h3>方框和圓圈之間多了一條線</h3><p>移動前先抬筆，到位再放下；抬筆期間移動不留下線。</p><h3>正六角形變成重疊的小圖</h3><p>每輪用外轉角六十度，不是內角一百二十度。</p><h3>自己寫的檔案也叫 turtle.py</h3><p>改用 <code>receiving_map.py</code> 之類的檔名，避免程式誤匯入自己的檔案而非標準函式庫。</p>
+<h2 id="practice">練習（5 題）</h2><section class="q" data-correct="1"><h3>1. 預設位置朝右，執行 <code>left(90)</code> 後會發生什麼？</h3><div class="choices"><button type="button">向左走九十格</button><button type="button">留在原地，朝上</button><button type="button">留在原地，朝下</button></div><p class="fb" role="status"></p><template class="hint">提示：轉向不會走動。</template><template class="why">從畫面右方逆時針轉直角，方向朝上，位置不變。</template><noscript><details><summary>看答案</summary><p>留在原地，朝上。從畫面右方逆時針轉直角，方向朝上，位置不變。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 正六角形每一輪應該轉幾度？</h3><div class="choices"><button type="button">六十度</button><button type="button">九十度</button><button type="button">一百二十度</button></div><p class="fb" role="status"></p><template class="hint">提示：把整圈三百六十度平均分成六次。</template><template class="why">海龜每次轉的是外部的方向變化，不是圖形內角。</template><noscript><details><summary>看答案</summary><p>六十度。海龜每次轉的是外部的方向變化，不是圖形內角。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 若想換到新座標再開始畫，不想留一條連接線，應採哪個順序？</h3><div class="choices"><button type="button">放下、移動、抬起</button><button type="button">移動、抬起、放下</button><button type="button">抬起、移動、放下</button></div><p class="fb" role="status"></p><template class="hint">提示：決定有沒有線的是移動當下的筆狀態。</template><template class="why">抬筆時移動不會畫線，到新座標才放筆。</template><noscript><details><summary>看答案</summary><p>抬起、移動、放下。抬筆時移動不會畫線，到新座標才放筆。</p></details></noscript></section>
+<section class="q"><h3>4. 不用視窗，請算出正五邊形每次要轉的角度並印出整數。</h3><details><summary>看提示</summary><p>以整圈角度除以五，可以用整數除法。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>sides = 5
+print(360 // sides)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">72</pre></div></div><p>外轉角均分整圈；這題剛好整除。</p></details></section>
+<section class="q"><h3>5. 假設從畫面中央向右走六十，再轉向上走四十，倒退十。用兩個變數記錄座標並印出終點。</h3><details><summary>看提示</summary><p>倒退時還朝上，所以只要減去第二個座標。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>x = 0
+y = 0
+x = x + 60
+y = y + 40
+y = y - 10
+print(x, y)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">60 30</pre></div></div><p>向右改第一個座標；向上與倒車改第二個座標。</p></details></section>
+<h2>用在工作上</h2><p>場地交接時，可用方形表示收件區、圓形表示掃描台。先只標兩者的相對位置，相同大小的圖形用同一段迴圈重複畫。要用於施工或計算安全距離時，改用有真實尺寸的正式圖面。</p>
+<h2>自我檢查</h2><ul><li>我能區分移動、轉向與倒車。</li><li>我能用迴圈與外轉角畫正方形或正六角形。</li><li>我能先抬筆，再移動到指定座標畫圓，避免多畫連接線。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/library/turtle.html" rel="noopener" target="_blank">Python 標準函式庫：Turtle 海龜繪圖</a></li><li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">Python 官方教學：迴圈和 range</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="for-and-while-loops.html" rel="prev">← 第 8 章　for / while 迴圈</a><a href="python-functions.html" rel="next">第 10 章　函式 Function →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

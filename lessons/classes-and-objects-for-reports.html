@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 類別與物件入門：用 class、self 和繼承管理報表</title>
+<meta name="description" content="以報表清單為例，弄懂類別和物件的差別，練習用 self 讀取自己的資料、用 __init__ 設定初始狀態，再用繼承做出不同格式的預覽。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/classes-and-objects-for-reports.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 類別與物件入門：用 class、self 和繼承管理報表">
+<meta property="og:description" content="以報表清單為例，弄懂類別和物件的差別，練習用 self 讀取自己的資料、用 __init__ 設定初始狀態，再用繼承做出不同格式的預覽。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/classes-and-objects-for-reports.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 類別與物件入門：用 class、self 和繼承管理報表", "description": "以報表清單為例，弄懂類別和物件的差別，練習用 self 讀取自己的資料、用 __init__ 設定初始狀態，再用繼承做出不同格式的預覽。", "url": "https://python-coach-api.vercel.app/lessons/classes-and-objects-for-reports.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 12 章</p><h1>物件導向 OOP / 類別</h1>
+<div class="goal"><strong>學完這章</strong><p>能建立兩個各有獨立資料的報表物件，並從同一類別延伸一個有不同輸出格式的版本。</p></div>
+<p>印刷店有一份送件單的格式，每張送件單填不同名稱和份數。格式像類別，填好的一張單像物件。之後要加附件欄，可以做成沿用原格式的另一種表單。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先建立一種資料，做出兩份物件</a></li><li><a href="#s2">把報表會做的事寫成方法</a></li><li><a href="#s3">每份清單應各自擁有自己的列</a></li><li><a href="#s4">只有少數規則不同時，再用繼承</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先建立一種資料，做出兩份物件</h2><p>同事每天都要確認兩份報表的名稱與狀態。單用兩個字典可以存資料，但若每份報表都要產生相同格式的確認文字，就要把資料和操作一起考慮。用 <code>class</code> 定義一種報表物件，名稱慣例採每個英文單字開頭大寫。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, title):
+        self.title = title
+
+stock = Report(<span class="s">&quot;庫存週報&quot;</span>)
+orders = Report(<span class="s">&quot;出貨週報&quot;</span>)
+print(stock.title)
+print(orders.title)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">庫存週報
+出貨週報</pre></div></div>
+<p><code>Report</code> 是類別，<code>stock</code> 和 <code>orders</code> 指向兩個分別建立的物件，也稱為這個類別的實例。呼叫 <code>Report(...)</code> 建立物件後，Python 會呼叫 <code>__init__</code> 做初始化。它把收到的名稱存到正在設定的那份物件裡。讀取時用物件的名稱、點和屬性名，例如 <code>stock.title</code>。</p>
+<p><code>title</code> 是傳進初始化步驟的參數，<code>self.title</code> 則是物件上的屬性。前者只在該次呼叫中使用，後者儲存在那份報表上。如果寫成 <code>title = title</code>，只是在處理參數名稱，報表不會因此多出可查詢的 <code>title</code> 屬性。</p>
+<h2 id="s2">把報表會做的事寫成方法</h2><p>類別裡的函式稱為方法。要產生摘要，方法必須知道目前用的是哪份報表。定義時第一個參數慣例叫 <code>self</code>，表示此次要操作的物件。用 <code>report.summary()</code> 呼叫時，不必再手動把 <code>report</code> 放進括號。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, title, rows):
+        self.title = title
+        self.rows = rows
+
+    <span class="k">def</span> summary(self):
+        <span class="k">return</span> <span class="s">f&quot;{self.title}：{self.rows} 筆&quot;</span>
+
+report = Report(<span class="s">&quot;付款明細&quot;</span>, 14)
+print(report.summary())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">付款明細：14 筆</pre></div></div>
+<p><code>summary()</code> 回傳字幕般的一行文字，但不自己印資料。呼叫它的人可以用 <code>print()</code> 看結果，也可以留給另一段流程檢查。把「怎麼做摘要」放在類別內，把「是否要印」留在外面，同一個摘要就可以用在兩個地方。</p>
+<h2 id="s3">每份清單應各自擁有自己的列</h2><p>要讓報表記下檢查項目，可以在初始化時為每份物件建立一個空串列。把空串列寫在 <code>__init__</code> 裡，建立的每一份報表才會有一份新的，避免試加的項目出現在月底正式報表上。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Review:
+    <span class="k">def</span> __init__(self, title):
+        self.title = title
+        self.items = []
+
+    <span class="k">def</span> add_item(self, name):
+        self.items.append(name)
+
+preview = Review(<span class="s">&quot;預覽&quot;</span>)
+monthly = Review(<span class="s">&quot;月報&quot;</span>)
+preview.add_item(<span class="s">&quot;幣別&quot;</span>)
+print(preview.items)
+print(monthly.items)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;幣別&#x27;]
+[]</pre></div></div>
+<p>若把 <code>items = []</code> 寫在類別區塊，卻不在初始化中建立各自的 <code>self.items</code>，不同物件讀到的可能就是同一份類別串列。方法裡用 <code>append()</code> 是原地修改，等於同時改了所有讀到那份清單的人看到的內容。</p>
+<h2 id="s4">只有少數規則不同時，再用繼承</h2><p>正式匯出和試算預覽都要顯示原檔名。預覽版唯一的差別是要加上「預覽」標籤。可以定義 <code>PreviewReport(Report)</code>，讓新類別沿用基底類別的初始化和其他未改動的方法，只重新定義標籤規則。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, filename):
+        self.filename = filename
+
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> self.filename
+
+<span class="k">class</span> PreviewReport(Report):
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> <span class="s">f&quot;預覽：{self.filename}&quot;</span>
+
+print(Report(<span class="s">&quot;請款.csv&quot;</span>).label())
+print(PreviewReport(<span class="s">&quot;請款.csv&quot;</span>).label())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">請款.csv
+預覽：請款.csv</pre></div></div>
+<p>子類別沿用 <code>Report</code> 的 <code>__init__</code>，所以仍有 <code>self.filename</code>。子類別已定義自己的 <code>label()</code>，呼叫它時就不會執行基底類別原本的版本。這段只回傳文字，沒有真的讀寫或覆寫檔案。先拿可預覽的文字確認行為，才適合加上真實匯出。</p>
+<p>並非相關的兩件工作都要繼承。比如寄信的工具會用到報表，但寄信工具不是一種報表，不必把它寫成報表的子類別。要是只有一筆資料和一個簡單計算，使用字典加一個函式也可能更清楚。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>用 <code>title</code> 代替 <code>self.title</code></h3><p>方法若要使用該物件一路保存的名稱，要讀 <code>self.title</code>。只寫 <code>title</code> 可能會找不到同名變數。</p><h3>呼叫方法時再次傳入目前物件</h3><p>以 <code>report.summary()</code> 呼叫即可。用點呼叫時，Python 會自行填上 <code>self</code>。</p><h3>預覽和正式報表都出現同一筆新增項目</h3><p>檢查是否把串列設成類別屬性。若每份報表應獨立，就在 <code>__init__</code> 建立 <code>self.items = []</code>。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 要為每一份新報表保存傳入的檔名，在 <code>__init__</code> 裡寫哪一行？</h3><div class="choices"><button type="button"><code>filename = filename</code></button><button type="button"><code>self.filename = filename</code></button><button type="button"><code>return filename</code></button></div><p class="fb" role="status"></p><template class="hint">提示：檔名要留在正建立的物件上。</template><template class="why"><code>self.filename</code> 是屬性，方法之後仍能取用。</template><noscript><details><summary>看答案</summary><p><code>self.filename = filename</code>。<code>self.filename</code> 是屬性，方法之後仍能取用。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. <code>report.summary()</code> 呼叫時，<code>self</code> 是誰？</h3><div class="choices"><button type="button"><code>report</code> 這個實例</button><button type="button"><code>Report</code> 類別</button><button type="button">字串 <code>&quot;summary&quot;</code></button></div><p class="fb" role="status"></p><template class="hint">提示：看點的左側是誰。</template><template class="why">用這個物件呼叫方法，它會自動成為 <code>self</code>。</template><noscript><details><summary>看答案</summary><p><code>report</code> 這個實例。用這個物件呼叫方法，它會自動成為 <code>self</code>。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 兩份審核表的項目應各自可改，空串列適合放哪裡？</h3><div class="choices"><button type="button">放在類別裡，命名 <code>items</code></button><button type="button">讓兩份物件指向同一個全域串列</button><button type="button">在 <code>__init__</code> 中用 <code>self.items = []</code></button></div><p class="fb" role="status"></p><template class="hint">提示：要在每次建立實例時做出一份新的。</template><template class="why">這個指派每個物件各執行一次，不會使用共享的類別串列。</template><noscript><details><summary>看答案</summary><p>在 <code>__init__</code> 中用 <code>self.items = []</code>。這個指派每個物件各執行一次，不會使用共享的類別串列。</p></details></noscript></section>
+<section class="q"><h3>4. 建立 <code>Report</code> 類別，存入檔名「費用.csv」，用 <code>export()</code> 回傳「準備匯出：費用.csv」，並印出文字，不要真的寫檔。</h3><details><summary>看提示</summary><p>先在初始化存 <code>self.filename</code>，方法用同一個屬性。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self, filename):
+        self.filename = filename
+
+    <span class="k">def</span> export(self):
+        <span class="k">return</span> <span class="s">f&quot;準備匯出：{self.filename}&quot;</span>
+
+sheet = Report(<span class="s">&quot;費用.csv&quot;</span>)
+print(sheet.export())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">準備匯出：費用.csv</pre></div></div><p>這段只產生可核對的預覽文字，不碰實際檔案。</p></details></section>
+<section class="q"><h3>5. 做兩份 <code>Review</code> 實例。只在第一份加入「核對稅額」，並印第二份的項目數。</h3><details><summary>看提示</summary><p>讓每個實例各自建立空串列。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Review:
+    <span class="k">def</span> __init__(self):
+        self.items = []
+
+    <span class="k">def</span> add(self, item):
+        self.items.append(item)
+
+first = Review()
+second = Review()
+first.add(<span class="s">&quot;核對稅額&quot;</span>)
+print(len(second.items))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">0</pre></div></div><p>第二份仍是空串列，第一份的修改沒有回寫。</p></details></section>
+<section class="q"><h3>6. 讓 <code>DraftNotice</code> 繼承 <code>Notice</code> 的初始化，但把 <code>label()</code> 改成在標題前加「草稿：」。用「下午交班」測試。</h3><details><summary>看提示</summary><p>子類別不必重寫沒有改動的初始化。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> Notice:
+    <span class="k">def</span> __init__(self, title):
+        self.title = title
+
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> self.title
+
+<span class="k">class</span> DraftNotice(Notice):
+    <span class="k">def</span> label(self):
+        <span class="k">return</span> <span class="s">f&quot;草稿：{self.title}&quot;</span>
+
+print(DraftNotice(<span class="s">&quot;下午交班&quot;</span>).label())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">草稿：下午交班</pre></div></div><p>初始化沿用原本的流程；標籤文字由子類別決定。</p></details></section>
+<h2>用在工作上</h2><p>若不同分店的報表都有檔名、月份、檢查項目，你可以建立共用類別。先做一個只回傳摘要的預覽版，確認兩家分店各有自己的檢查資料，再討論是否需要額外格式。</p>
+<h2>自我檢查</h2><ul><li>我能分辨類別和每次呼叫建立的實例。</li><li>我會用 <code>self</code> 讀取目前物件自己的屬性。</li><li>我知道何時該用實例屬性，並能用簡單繼承保留共用行為。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/classes.html" rel="noopener" target="_blank">9. Classes</a></li><li><a href="https://docs.python.org/3/reference/datamodel.html#object.__init__" rel="noopener" target="_blank">3. Data model: object.__init__</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="decorators-for-work-routines.html" rel="prev">← 第 11 章　Decorator 裝飾器</a><a href="python-vscode-venv-setup.html" rel="next">第 13 章　開發環境設定 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

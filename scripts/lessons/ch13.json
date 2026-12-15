@@ -1,0 +1,237 @@
+{
+  "id": 12,
+  "title": "開發環境設定",
+  "slug": "python-vscode-venv-setup",
+  "seo_title": "Python 開發環境入門：VS Code、venv 和 pip",
+  "description": "從驗證 Python 版本到建立專案專用的虛擬環境，分清 macOS 與 Windows 操作步驟。用 VS Code 和 pip 確認執行、安裝都指向同一個環境。",
+  "goal": "能在新資料夾中建立專用 Python 環境，確認版本與 pip 路徑，再用同一環境跑一個小程式。",
+  "analogy": "同一台電腦就像共用的工作間，整理報表和做圖各有一個標成自己名字的工具箱。虛擬環境是工具箱，幫你把每個專案的套件放開，不會隨手換掉同事正在用的那一套。",
+  "sections": [
+    {
+      "h": "從一個可跑的小檔案開始",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "到目前為止，你可以用課程頁上的例子練習。若要把每週用的整理工作留在自己的電腦，先分清三樣東西：Python 負責執行程式碼，VS Code 負責編輯與協助執行，終端機則讓你輸入操作電腦的指令。只開著編輯器，並不代表電腦已經安裝 Python。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "print(\"報表練習環境可用\")",
+          "expect": "報表練習環境可用"
+        },
+        {
+          "type": "p",
+          "text": "稍後會把這行程式存成 `check_setup.py`。若是在工作電腦、公司不允許自己裝軟體，先用課程的執行功能，不要自行解除管理限制。沒有要用額外套件前，也不必為了這個例子安裝套件。"
+        }
+      ]
+    },
+    {
+      "h": "驗證自己的 Python 和編輯器",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "macOS 在「終端機」、Windows 在 PowerShell 查版本。先確認這台電腦是否已有符合要求的穩定 Python 3.10 或更新版本。若沒有，從文末的 Python 官方下載頁選擇作業系統的安裝方式，安裝後開一個新的終端機視窗再查一次。不要修改或移除系統原有的 Python。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# macOS\npython3 --version",
+          "skip_reason": "這是終端機指令，實際安裝版本因裝置而異。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# Windows PowerShell\npy --version",
+          "skip_reason": "須使用 Windows 的 Python 命令，實際安裝版本因裝置而異。"
+        },
+        {
+          "type": "p",
+          "text": "Windows 若原本已有可用的 `python`、卻沒有 `py`，可改用 `python --version` 確認。同樣要看回應顯示的實際版本，不要只看有沒有開啟視窗。接著依 Microsoft 文件安裝 VS Code，從它的 Extensions 頁安裝 Microsoft 發行的 Python 擴充功能。建立一個自己可寫入的空資料夾，再用 VS Code 的 Open Folder 開啟。"
+        }
+      ]
+    },
+    {
+      "h": "替這個資料夾建一個 .venv",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "從 VS Code 裡開 Terminal → New Terminal，先查看所在資料夾是否就是剛開的專案。下面兩個指令區選一組就好。第一行建立名為 `.venv` 的虛擬環境，第二行啟用它。啟用只會影響目前這個終端機，讓之後的 `python` 優先指到這個環境。Windows 若只有可用的 `python`、沒有 `py`，把建立環境的那行改為 `python -m venv .venv`。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# macOS 的 zsh 或 bash\npython3 -m venv .venv\nsource .venv/bin/activate\npython --version\npython -m pip --version",
+          "skip_reason": "會在自己的專案資料夾建立環境；檢查機不執行終端機指令。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "# Windows PowerShell\npy -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npython --version\npython -m pip --version",
+          "skip_reason": "會在自己的專案資料夾建立 Windows 環境；此區不支援線上執行。"
+        },
+        {
+          "type": "p",
+          "text": "`-m` 表示讓前面指定的 Python 執行某個工具模組。`venv` 建立虛擬環境，`pip` 管理套件。`python -m pip --version` 除了版本也會顯示 pip 的位置，請確認路徑在專案的 `.venv` 內。終端機顯示環境名稱是方便的提示，查路徑才知道用的是哪一份。"
+        },
+        {
+          "type": "note",
+          "text": "若公司電腦的 PowerShell 政策阻擋啟用，不必改安全設定。可從專案位置直接執行 `.\\.venv\\Scripts\\python.exe --version`，或請管理員提供允許的做法。macOS 也能直接呼叫 `.venv/bin/python`，不必先啟用。"
+        }
+      ]
+    },
+    {
+      "h": "讓 VS Code 和套件安裝指到同一處",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "在 VS Code 叫出命令選擇區（Mac 按 Shift＋Command＋P，Windows 按 Ctrl＋Shift＋P），執行 Python: Select Interpreter，選擇專案裡的 `.venv`。解譯器就是負責執行 Python 的程式。選好後把最前面的範例存成 `check_setup.py`，在已啟用的終端機執行下列指令。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "python check_setup.py",
+          "skip_reason": "需先存成檔案並啟用自己的環境；此處不執行終端機指令。"
+        },
+        {
+          "type": "p",
+          "text": "預期看見一行「報表練習環境可用」。若按 VS Code 的執行按鈕和在終端機打指令得到不同結果，先對照兩處解譯器的位置，重新開新終端機或直接指定 `.venv` 的 Python。"
+        },
+        {
+          "type": "p",
+          "text": "未來需要外部套件時，確認公司核准、來源可信、套件名稱與版本正確，再在該環境使用 `python -m pip install 套件名稱`，把最後四個中文字換成實際名稱。安裝可能連到套件來源。請不要把用於驗證的金鑰、密碼或私人下載網址放進程式碼、截圖或 Git。用好這個習慣，可以避免把套件意外裝到系統或另一個專案。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "code": "python -m pip list\npython -m pip check",
+          "skip_reason": "套件與相依性依本機環境而異；須在專案終端機執行。"
+        },
+        {
+          "type": "p",
+          "text": "`list` 列出目前環境的套件；`check` 檢查已安裝套件的相依性是否相容，不會檢查套件是否安全。工作告一段落，在已啟用的終端機輸入 `deactivate` 就能退出，不會刪除環境。下次打開新的終端機時，再確認這次要用的解譯器。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "在 `>>>` 後打 `python --version`",
+      "text": "這個提示符號表示你已進入 Python 互動介面。先輸入 `exit()` 返回系統終端機，再輸入指令。"
+    },
+    {
+      "title": "套件明明裝了，編輯器卻找不到",
+      "text": "執行程式的解譯器可能不同於安裝時用的。用 `python -m pip --version` 看路徑，並在 VS Code 重新選擇 `.venv`。"
+    },
+    {
+      "title": "用另一個專案的 .venv 取代自己的",
+      "text": "虛擬環境內可能記住原電腦和資料夾位置。用同一份版本要求及可信來源，在自己的專案重建，避免直接搬移。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "VS Code 打開了，但是沒有裝 Python。哪個說法正確？",
+      "choices": [
+        "只安裝編輯器就能執行",
+        "Python 擴充功能等同裝了解譯器",
+        "應先確認有可用的 Python 解譯器"
+      ],
+      "correct": 2,
+      "hint": "編輯和執行是不同工作。",
+      "why": "編輯器可以寫程式碼，真正執行仍要靠 Python。"
+    },
+    {
+      "kind": "choice",
+      "q": "目前終端機的 `python -m pip --version` 最適合查什麼？",
+      "choices": [
+        "這個 Python 使用的 pip 版本和路徑",
+        "電腦上全部 Python 的安裝清單",
+        "任何套件來源是否安全"
+      ],
+      "correct": 0,
+      "hint": "它只看這次執行的工具。",
+      "why": "版本資訊列出 pip 所在位置，可判斷是不是專案的環境。"
+    },
+    {
+      "kind": "choice",
+      "q": "同時維護兩個需要不同套件版本的專案，該怎麼安排？",
+      "choices": [
+        "兩個專案共用系統套件",
+        "每個專案各建一個虛擬環境",
+        "把套件安裝指令貼進每個 `.py` 檔"
+      ],
+      "correct": 1,
+      "hint": "讓兩個專案各自使用自己的工具箱。",
+      "why": "分開環境可避免一次安裝影響另一個專案。"
+    },
+    {
+      "kind": "code",
+      "q": "把 `check_setup.py` 的訊息改成「本週對帳可練習」，執行這一行。",
+      "hint": "把那句話放進 `print()` 的引號裡。",
+      "run": true,
+      "code": "print(\"本週對帳可練習\")",
+      "expect": "本週對帳可練習",
+      "why": "這支小程式不用額外安裝套件，適合確認能否正常執行。"
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "在自己的空資料夾，建立並啟用一個 `.venv`。查 Python 版本及 pip 路徑。",
+      "hint": "以下是 macOS 參考答案；Windows 請換成上文對應區塊。",
+      "run": false,
+      "code": "python3 -m venv .venv\nsource .venv/bin/activate\npython --version\npython -m pip --version",
+      "skip_reason": "需在自己的電腦中執行，所見路徑與版本依安裝而異。",
+      "why": "版本至少為 Python 3.10，pip 顯示的套件路徑應在 `.venv`。"
+    },
+    {
+      "kind": "code",
+      "lang": "bash",
+      "q": "不啟用環境，也用該環境確認已安裝套件沒有相依性問題。",
+      "hint": "直接指定環境內的 Python。下面是 macOS 參考答案；Windows 改用 `.\\.venv\\Scripts\\python.exe`。",
+      "run": false,
+      "code": ".venv/bin/python -m pip check",
+      "skip_reason": "需在自己的電腦中執行，所見路徑與版本依安裝而異。",
+      "why": "以具體路徑執行可避免用錯 Python，結果取決於自己環境的套件。"
+    }
+  ],
+  "workplace": "另外建立一個無真實金額的月結練習資料夾，所有本機實驗都在獨立環境裡。先用單行程式核對編輯器與終端機，再處理練習檔，不用一開始就去改正式報表或公司的軟體設定。",
+  "checklist": [
+    "我可以分辨 Python、VS Code 和終端機的作用。",
+    "我知道怎麼建立 `.venv`，並從 pip 路徑確認自己用的環境。",
+    "我能用專案自己的 Python 執行程式，且不必關閉公司安全設定。"
+  ],
+  "sources": [
+    {
+      "title": "Download Python",
+      "url": "https://www.python.org/downloads/"
+    },
+    {
+      "title": "Getting Started with Python in VS Code",
+      "url": "https://code.visualstudio.com/docs/python/python-tutorial"
+    },
+    {
+      "title": "venv — Creation of virtual environments",
+      "url": "https://docs.python.org/3/library/venv.html"
+    },
+    {
+      "title": "pip User Guide",
+      "url": "https://pip.pypa.io/en/stable/user_guide/"
+    },
+    {
+      "title": "Using Python on Windows",
+      "url": "https://docs.python.org/3/using/windows.html"
+    },
+    {
+      "title": "Using Python on macOS",
+      "url": "https://docs.python.org/3/using/mac.html"
+    }
+  ]
+}

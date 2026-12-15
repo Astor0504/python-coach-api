@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python List、Tuple、Set、Dict：依名單和報表需求選容器</title>
+<meta name="description" content="用活動名單、寄件清單和匯出設定認識 Python 四種容器。練習新增、更新、移除、查詢和去重，知道何時該用順序、查重或欄位名稱來管理資料。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/list-tuple-set-dict-at-work.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python List、Tuple、Set、Dict：依名單和報表需求選容器">
+<meta property="og:description" content="用活動名單、寄件清單和匯出設定認識 Python 四種容器。練習新增、更新、移除、查詢和去重，知道何時該用順序、查重或欄位名稱來管理資料。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/list-tuple-set-dict-at-work.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python List、Tuple、Set、Dict：依名單和報表需求選容器", "description": "用活動名單、寄件清單和匯出設定認識 Python 四種容器。練習新增、更新、移除、查詢和去重，知道何時該用順序、查重或欄位名稱來管理資料。", "url": "https://python-coach-api.vercel.app/lessons/list-tuple-set-dict-at-work.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 6 章</p><h1>容器：List、Tuple、Set、Dict</h1>
+<div class="goal"><strong>學完這章</strong><p>能把有順序的任務、不改的欄位規格、去重的編號和按欄位存取的設定放入適合的容器。</p></div>
+<p>同一個工作桌可以放待辦白板、固定欄位的印刷表、查有沒有報到的名冊，以及用標籤找資料的抽屜。資料長得像，不代表找它或改它的方法也一樣。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">要保留先後順序，用 list 串列</a></li><li><a href="#s2">順序固定且不換格，用 tuple 元組</a></li><li><a href="#s3">要查重或去重，用 set 集合</a></li><li><a href="#s4">要用欄位名稱取值，用 dict 字典</a></li><li><a href="#s5">一起看四個選擇</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">要保留先後順序，用 list 串列</h2><p>今天寄送三份檔案，要保留出件順序。用一對方括號包起檔名，中間用逗號分隔。位置從零開始，所以 <code>files[0]</code> 取第一筆。這個位置編號叫索引，跟試算表中從一開始的列號不同。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>files = [<span class="s">&quot;目錄.pdf&quot;</span>, <span class="s">&quot;說明.pdf&quot;</span>]
+print(files[0])
+files.append(<span class="s">&quot;同意書.pdf&quot;</span>)
+files[1] = <span class="s">&quot;新版說明.pdf&quot;</span>
+print(files)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">目錄.pdf
+[&#x27;目錄.pdf&#x27;, &#x27;新版說明.pdf&#x27;, &#x27;同意書.pdf&#x27;]</pre></div></div>
+<p><code>append()</code> 在尾端加一筆；用索引加等號則取代原本那格。串列可以原地修改，也容許兩筆內容相同。若你確實收到兩張內容一樣的申請單，仍可保留兩張，不必把它們合在一起。</p>
+<p>如果處理完第一筆，<code>files.pop(0)</code> 會取出並移除第一筆。之後原本的第二筆會變成第一筆。要先保留完整收到的檔名供查核時，不要在原始清單上直接拿掉資料。</p>
+<h2 id="s2">順序固定且不換格，用 tuple 元組</h2><p>假設匯出的前三欄依規格必須是編號、部門、金額。你要按位置讀出欄位，卻不希望匯出過程中有人把第二欄換掉。可以用元組保存這份規格，寫法和串列相似，常用圓括號包起。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>columns = (<span class="s">&quot;編號&quot;</span>, <span class="s">&quot;部門&quot;</span>, <span class="s">&quot;金額&quot;</span>)
+print(columns[1])
+print(len(columns))
+single_column = (<span class="s">&quot;編號&quot;</span>,)
+print(len(single_column))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">部門
+3
+1</pre></div></div>
+<p>元組也能用索引取值，<code>len()</code> 會計算項目數。元組建立後不能插入、拿掉或替換自己的項目。只有一項時也要有尾端逗號，否則括號裡只是原本那段字串，不會變成元組。</p>
+<div class="box"><strong class="label">提醒</strong><p>在這裡選元組是為了表達欄位規格不應原地更動，不是因為它在所有工作都比串列快。若項目裡放的是可變物件，元組並不保證那個物件的內容也不會改。</p></div>
+<h2 id="s3">要查重或去重，用 set 集合</h2><p>同一位訪客可能重複掃碼。若只想知道是否報到，或算出不重複的人數，可以用集合。加入已存在的同一個值，不會增加一筆。下方的 <code>in</code> 檢查包含關係，結果是真或假。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>visitors = {<span class="s">&quot;A12&quot;</span>, <span class="s">&quot;A12&quot;</span>, <span class="s">&quot;B04&quot;</span>}
+visitors.add(<span class="s">&quot;C08&quot;</span>)
+print(len(visitors))
+print(<span class="s">&quot;B04&quot;</span> <span class="k">in</span> visitors)
+visitors.discard(<span class="s">&quot;B04&quot;</span>)
+print(<span class="s">&quot;B04&quot;</span> <span class="k">in</span> visitors)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3
+True
+False</pre></div></div>
+<p><code>add()</code> 加一項；<code>discard()</code> 移除指定項目，找不到也不會出現錯誤訊息。空集合要用 <code>set()</code>，空的大括號是字典。集合的用途不是記錄誰先誰後，也不能用索引拿第一個人。範例只印人數和查詢結果，不依賴集合的顯示順序。</p>
+<p>別把去重當成修掉重複紀錄。報到畫面如果需要列出哪張碼掃了幾次，請保留原始串列，另外用集合計算不重複的總人數。兩份資料有不同用途。</p>
+<h2 id="s4">要用欄位名稱取值，用 dict 字典</h2><p>圖檔匯出有格式、通知開關與存檔區。與其背第幾格，不如替每個欄位取一個名稱。字典的一筆資料由鍵和值組成，中間用冒號。只要知道鍵，就能找到對應的值。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>settings = {<span class="s">&quot;format&quot;</span>: <span class="s">&quot;pdf&quot;</span>, <span class="s">&quot;notify&quot;</span>: <span class="k">False</span>}
+print(settings[<span class="s">&quot;format&quot;</span>])
+settings[<span class="s">&quot;notify&quot;</span>] = <span class="k">True</span>
+settings[<span class="s">&quot;folder&quot;</span>] = <span class="s">&quot;審核區&quot;</span>
+print(settings[<span class="s">&quot;notify&quot;</span>])
+print(settings.get(<span class="s">&quot;owner&quot;</span>, <span class="s">&quot;未指定&quot;</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">pdf
+True
+未指定</pre></div></div>
+<p>方括號裡放鍵而不是位置。未出現過的鍵會新增一筆，已存在的鍵會換成新值。直接用方括號查不到鍵時會收到 <code>KeyError</code>，<code>get()</code> 則能在沒有該鍵時給你預設值。若承辦人一定要填，不要用預設值掩蓋缺欄，改成先檢查並提醒。</p>
+<p>用 <code>&quot;owner&quot; in settings</code> 查的是鍵 <code>owner</code> 有沒有出現，不是到所有值裡找同樣的文字。只要先想清楚要問的是「有沒有這個欄位」還是「欄位裡寫什麼」，就比較不會選錯用法。</p>
+<h2 id="s5">一起看四個選擇</h2><p>整理會議報到資料時，可以用串列保留每次掃描、元組保存固定欄位、集合數出不同人數、字典記錄每位訪客的通知方式。同一個工作不必只選一種容器，重要的是後續怎麼查、怎麼改。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">我需要做什麼</th><th scope="col">先試哪種</th></tr></thead><tbody><tr><td>按順序領取或加待辦</td><td>list 串列</td></tr><tr><td>讓欄位順序固定，不原地換項目</td><td>tuple 元組</td></tr><tr><td>不重複地計數或查是否出現</td><td>set 集合</td></tr><tr><td>照欄位名稱查找或更新</td><td>dict 字典</td></tr></tbody></table></div>
+<h2 id="mistakes">常見錯誤</h2><h3>把第一件事寫成 <code>files[1]</code></h3><p>索引從零開始。<code>files[1]</code> 是第二筆；若串列只有第一筆，這樣會超出範圍。</p><h3>寫 <code>files = files.append(...)</code></h3><p><code>append()</code> 已經改了原來的串列，不回傳新串列。請單獨呼叫 <code>files.append(...)</code>。</p><h3>需要還原掃描順序卻只保留 set</h3><p>集合不負責保存順序或重複次數；原始紀錄應保存在串列等有順序的容器。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="2"><h3>1. 記錄各筆請假申請的送達順序，而且允許同一人出現兩次，選哪個？</h3><div class="choices"><button type="button">set 集合</button><button type="button">dict 字典，以人名當鍵</button><button type="button">list 串列</button></div><p class="fb" role="status"></p><template class="hint">提示：想保留順序，也不能吃掉重複申請。</template><template class="why">串列符合兩項需求。</template><noscript><details><summary>看答案</summary><p>list 串列。串列符合兩項需求。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 一項內容的元組是哪個？</h3><div class="choices"><button type="button"><code>(&quot;核對&quot;,)</code></button><button type="button"><code>(&quot;核對&quot;)</code></button><button type="button"><code>[&quot;核對&quot;]</code></button></div><p class="fb" role="status"></p><template class="hint">提示：只有一項時檢查逗號。</template><template class="why">尾端逗號形成單項元組；方括號那個是串列。</template><noscript><details><summary>看答案</summary><p><code>(&quot;核對&quot;,)</code>。尾端逗號形成單項元組；方括號那個是串列。</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>3. 已設定 <code>settings = {&quot;notify&quot;: False}</code>，執行 <code>&quot;notify&quot; in settings</code> 會得到什麼？</h3><div class="choices"><button type="button"><code>False</code></button><button type="button"><code>True</code></button><button type="button"><code>KeyError</code></button></div><p class="fb" role="status"></p><template class="hint">提示：是在查鍵有沒有出現，還是在問它的值？</template><template class="why"><code>notify</code> 這個鍵存在，值 <code>False</code> 不影響查詢結果。</template><noscript><details><summary>看答案</summary><p><code>True</code>。<code>notify</code> 這個鍵存在，值 <code>False</code> 不影響查詢結果。</p></details></noscript></section>
+<section class="q"><h3>4. 建立要核對的檔名串列「人數.csv、鐘點.csv」，將「合計.csv」加到尾端，印出第三筆。</h3><details><summary>看提示</summary><p>先用 <code>append()</code>，從零數到第三格。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>files = [<span class="s">&quot;人數.csv&quot;</span>, <span class="s">&quot;鐘點.csv&quot;</span>]
+files.append(<span class="s">&quot;合計.csv&quot;</span>)
+print(files[2])</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">合計.csv</pre></div></div><p>尾端新項目是索引二。</p></details></section>
+<section class="q"><h3>5. 將代碼 A01、A01、B09 放入集合，新增 C08，分兩行印不重複代碼數量和是否含 A01。</h3><details><summary>看提示</summary><p>一個集合不用保存重複的 A01。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>codes = {<span class="s">&quot;A01&quot;</span>, <span class="s">&quot;A01&quot;</span>, <span class="s">&quot;B09&quot;</span>}
+codes.add(<span class="s">&quot;C08&quot;</span>)
+print(len(codes))
+print(<span class="s">&quot;A01&quot;</span> <span class="k">in</span> codes)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3
+True</pre></div></div><p>三個不同代碼，A01 仍在集合。</p></details></section>
+<section class="q"><h3>6. 用字典存下 <code>format</code> 是 csv、<code>notify</code> 是 <code>False</code>，把格式改成 xlsx。分兩行印格式和收件人；收件人鍵 <code>recipient</code> 若不存在印「未設定」。</h3><details><summary>看提示</summary><p>更新同一個鍵，並用 <code>get()</code> 的第二個參數放預設值。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>export = {<span class="s">&quot;format&quot;</span>: <span class="s">&quot;csv&quot;</span>, <span class="s">&quot;notify&quot;</span>: <span class="k">False</span>}
+export[<span class="s">&quot;format&quot;</span>] = <span class="s">&quot;xlsx&quot;</span>
+print(export[<span class="s">&quot;format&quot;</span>])
+print(export.get(<span class="s">&quot;recipient&quot;</span>, <span class="s">&quot;未設定&quot;</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">xlsx
+未設定</pre></div></div><p>格式鍵已存在而被更新；未設定的收件人有明確提示。</p></details></section>
+<h2>用在工作上</h2><p>每月對帳時，原始交易編號留在串列，集合只拿來算不同編號的筆數。再用字典存這次報表的月份與格式，不用在排程裡到處改固定數字。</p>
+<h2>自我檢查</h2><ul><li>我知道哪個容器會保留重複項目和先後順序。</li><li>我能說明單項元組和空集合的正確寫法。</li><li>我能分辨字典用方括號取值和用 <code>get()</code> 的差異。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener" target="_blank">5. Data Structures</a></li><li><a href="https://docs.python.org/3/library/stdtypes.html" rel="noopener" target="_blank">Built-in Types</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="if-else-work-decisions.html" rel="prev">← 第 5 章　if else 條件判斷</a><a href="mutable-and-immutable-objects.html" rel="next">第 7 章　可變與不可變物件 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

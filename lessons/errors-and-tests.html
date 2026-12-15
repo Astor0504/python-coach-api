@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 錯誤處理與測試：try、except 和 unittest</title>
+<meta name="description" content="用每月報表筆數與收件紀錄，練習辨認常見錯誤、使用 try 和 except 留下可採取的提醒，再用 unittest 驗證正常值、邊界值與預期的例外。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/errors-and-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 錯誤處理與測試：try、except 和 unittest">
+<meta property="og:description" content="用每月報表筆數與收件紀錄，練習辨認常見錯誤、使用 try 和 except 留下可採取的提醒，再用 unittest 驗證正常值、邊界值與預期的例外。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/errors-and-tests.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 錯誤處理與測試：try、except 和 unittest", "description": "用每月報表筆數與收件紀錄，練習辨認常見錯誤、使用 try 和 except 留下可採取的提醒，再用 unittest 驗證正常值、邊界值與預期的例外。", "url": "https://python-coach-api.vercel.app/lessons/errors-and-tests.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 15 章</p><h1>錯誤處理與撰寫測試</h1>
+<div class="goal"><strong>學完這章</strong><p>你能在匯入欄位無法轉成數字時保留錯誤提示，並用單元測試驗證報表函式的正常和異常結果。</p></div>
+<p>處理例外像收件櫃設了退件槽。遇到已知道怎麼處理的缺件，就貼上原因退回；遇到沒料想到的故障，應讓人看到問題，不是把缺件單當作已收件。測試則像先拿幾張假單演練，檢查兩個槽有沒有放對。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">讓格式錯誤成為可理解的提示</a></li><li><a href="#s2">從訊息的最後一行找原因</a></li><li><a href="#s3">收尾與成功是兩回事</a></li><li><a href="#s4">用自訂例外表達報表規則</a></li><li><a href="#s5">用小測試保護摘要函式</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">讓格式錯誤成為可理解的提示</h2><p>月底會收到不同同事填的筆數。要求填純整數，卻可能收到「未結算」。<code>int()</code> 無法把這段文字轉成整數，會引發 <code>ValueError</code>。用 <code>try</code> 表示先嘗試這段工作，用 <code>except ValueError</code> 表示只針對這類問題有預先定好的處理方式。不要因此把尚未結算的資料填成零。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>raw = <span class="s">&quot;未結算&quot;</span>
+<span class="k">try</span>:
+    rows = int(raw)
+<span class="k">except</span> ValueError:
+    print(<span class="s">&quot;筆數不是整數，請退回補填&quot;</span>)
+<span class="k">else</span>:
+    print(<span class="s">f&quot;收到 {rows} 筆&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">筆數不是整數，請退回補填</pre></div></div>
+<p>若把 <code>raw</code> 改成 <code>&quot;25&quot;</code>，轉換成功，便進到 <code>else</code> 印出筆數。這個 <code>else</code> 是接在例外處理之後，意思是 <code>try</code> 沒有引發例外才執行。讓 <code>try</code> 只包住會有預期錯誤的轉換，其餘整理動作放在成功路徑；這樣比較不會把後面真正的程式缺陷誤認成輸入錯誤。</p>
+<h2 id="s2">從訊息的最後一行找原因</h2><p>當錯誤沒被接住，終端機列出的呼叫路徑稱為 traceback。先看最下方的例外類型，再往上找自己檔案的行號。這不是說看到錯誤都要包起來，而是先確認是哪種問題。像縮排不對或少冒號，可能連本檔都讀不過，不能指望同一段的 <code>try</code> 替你掩蓋。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">常見類型</th><th scope="col">工作例子</th><th scope="col">先做什麼</th></tr></thead><tbody><tr><td><code>ValueError</code></td><td>用 <code>int()</code> 轉換「未填」</td><td>查原欄位內容，別補零</td></tr><tr><td><code>TypeError</code></td><td>把數字和文字直接相加</td><td>確認每個值的型別及單位</td></tr><tr><td><code>KeyError</code></td><td>字典缺少「單號」卻直接取值</td><td>核對欄名或缺漏規則</td></tr><tr><td><code>FileNotFoundError</code></td><td>預期的月報不在該位置</td><td>檢查資料夾及檔名</td></tr><tr><td><code>ZeroDivisionError</code></td><td>以零筆資料算平均</td><td>先定義無資料時應顯示什麼</td></tr></tbody></table></div>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>row = {<span class="s">&quot;件數&quot;</span>: 12}
+<span class="k">try</span>:
+    order_id = row[<span class="s">&quot;單號&quot;</span>]
+<span class="k">except</span> KeyError:
+    print(<span class="s">&quot;缺少單號，這筆留待人工確認&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">缺少單號，這筆留待人工確認</pre></div></div>
+<p>這一筆還有件數，但沒有單號。把它列為待核對，比直接當成完整資料更安全。若輸入包含客戶資料，對外提示不要回傳整列內容或完整私人路徑；顯示對方能修正的欄位就好。</p>
+<h2 id="s3">收尾與成功是兩回事</h2><p>有些動作不管成功失敗都要做，例如結束一次處理紀錄。<code>finally</code> 在正常流程及例外離開 <code>try</code> 時都會走到。下面先預告開始，遇到文字筆數時印提醒，最後仍顯示本次檢查結束。<code>finally</code> 可用於清理，但不是錯誤捕捉，也不表示本次成功。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>raw = <span class="s">&quot;待補&quot;</span>
+print(<span class="s">&quot;開始檢查&quot;</span>)
+<span class="k">try</span>:
+    print(int(raw))
+<span class="k">except</span> ValueError:
+    print(<span class="s">&quot;待補筆數&quot;</span>)
+<span class="k">finally</span>:
+    print(<span class="s">&quot;本次檢查結束&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">開始檢查
+待補筆數
+本次檢查結束</pre></div></div>
+<p>若改成 <code>&quot;12&quot;</code>，中間會印出十二，首尾的訊息不變。收尾文字使用「結束」，而不是「成功」，就不會讓交接的人誤以為待補件已處理。清理區塊最好也不要用 <code>return</code> 中斷，以免原本該被看見的錯誤被遮掉。</p>
+<h2 id="s4">用自訂例外表達報表規則</h2><p><code>int(&quot;-4&quot;)</code> 可以成功，卻不代表負數是有效的匯入筆數。這時可以在報表函式內用 <code>raise</code> 明確回報規則沒滿足。以下 <code>class</code> 建立一種新的例外型別，括號表示它屬於 <code>ValueError</code> 家族。<code>pass</code> 表示沒有另加行為，只是給這種錯誤一個專屬名稱。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> NegativeRowsError(ValueError):
+    <span class="k">pass</span>
+
+<span class="k">def</span> imported_rows(value):
+    count = int(value)
+    <span class="k">if</span> count &lt; 0:
+        <span class="k">raise</span> NegativeRowsError(<span class="s">&quot;匯入筆數不可為負數&quot;</span>)
+    <span class="k">return</span> count
+
+<span class="k">try</span>:
+    print(imported_rows(<span class="s">&quot;-4&quot;</span>))
+<span class="k">except</span> NegativeRowsError <span class="k">as</span> error:
+    print(error)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">匯入筆數不可為負數</pre></div></div>
+<p>這個函式不會吞掉所有錯誤。如果收到 <code>&quot;待補&quot;</code>，會由轉換本身引發一般的 <code>ValueError</code>。其他程式可特別處理負數，或接住較廣泛的 <code>ValueError</code>。若兩種處理都排在同一個 <code>try</code> 後面，先寫較專門的 <code>NegativeRowsError</code>，避免先被較廣的處理攔下。</p>
+<h2 id="s5">用小測試保護摘要函式</h2><p>單元測試就是拿小而確定的輸入檢查某段程式。這裡預先選三種情況：一般資料、零筆的邊界、無法轉換的文字。<code>TestCase</code> 提供測試工具；測試載入器預設尋找名字以 <code>test</code> 開頭的方法；本課慣例寫成 <code>test_</code> 加上要驗證的情境。<code>self</code> 在這裡代表正在執行測試的物件。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> unittest
+
+<span class="k">def</span> count_message(raw):
+    count = int(raw)
+    <span class="k">return</span> <span class="s">f&quot;已核對 {count} 筆&quot;</span>
+
+<span class="k">class</span> CountMessageTest(unittest.TestCase):
+    <span class="k">def</span> test_regular(self):
+        self.assertEqual(count_message(<span class="s">&quot;8&quot;</span>), <span class="s">&quot;已核對 8 筆&quot;</span>)
+
+    <span class="k">def</span> test_zero(self):
+        self.assertEqual(count_message(<span class="s">&quot;0&quot;</span>), <span class="s">&quot;已核對 0 筆&quot;</span>)
+
+    <span class="k">def</span> test_invalid(self):
+        <span class="k">with</span> self.assertRaises(ValueError):
+            count_message(<span class="s">&quot;待補&quot;</span>)
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(CountMessageTest)
+result = unittest.TestResult()
+suite.run(result)
+print(<span class="s">&quot;測試數：&quot;</span>, result.testsRun)
+print(<span class="s">&quot;全數通過：&quot;</span>, result.wasSuccessful())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">測試數： 3
+全數通過： True</pre></div></div>
+<p><code>assertEqual()</code> 比較實際結果與你預先寫好的期望值；<code>with self.assertRaises()</code> 會檢查區塊內是否真的引發指定例外。最後把三個測試交給測試套件執行，讀出通過狀態。這只是驗證列出的規則，並不代表空格、小數或非常大的數字都符合你的業務要求。若那些也會碰到，先訂規則，再補案例。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>看到不管哪一種錯誤都顯示已完成</h3><p>只捕捉你知道如何處理的錯誤，並且區分待處理、失敗與成功。</p><h3>測試跟著程式用同一條公式算答案</h3><p>先從需求獨立算出期望值，否則一個錯誤公式可能同時影響測試和程式。</p><h3>拿正式檔案反覆觸發測試</h3><p>先用人造資料及記憶體中的字串驗證，別覆寫真實日報。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 哪一種最可能由 <code>int(&quot;待補&quot;)</code> 引發？</h3><div class="choices"><button type="button"><code>FileNotFoundError</code></button><button type="button"><code>ValueError</code></button><button type="button"><code>ZeroDivisionError</code></button></div><p class="fb" role="status"></p><template class="hint">提示：值是字串，但內容不能轉成整數。</template><template class="why">遇到接受的型別卻不合法的內容，這裡的轉換引發 ValueError。</template><noscript><details><summary>看答案</summary><p><code>ValueError</code>。遇到接受的型別卻不合法的內容，這裡的轉換引發 ValueError。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 錯誤發生仍要印出「檢查結束」，適合在哪一區塊？</h3><div class="choices"><button type="button"><code>finally</code></button><button type="button">只放 <code>try</code> 成功之後</button><button type="button">只放成功的 <code>else</code></button></div><p class="fb" role="status"></p><template class="hint">提示：收尾不表示成功。</template><template class="why">正常和例外兩條路都會進到 finally 做收尾。</template><noscript><details><summary>看答案</summary><p><code>finally</code>。正常和例外兩條路都會進到 finally 做收尾。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 你要測試函式會拒收負數，應該檢查哪一件事？</h3><div class="choices"><button type="button">函式名稱包含數字</button><button type="button">呼叫後產生的執行時間</button><button type="button">傳入負數是否引發預先約定的例外</button></div><p class="fb" role="status"></p><template class="hint">提示：測試規則是否生效。</template><template class="why">預期應拒絕資料時，驗證該違規結果而非比對秒數。</template><noscript><details><summary>看答案</summary><p>傳入負數是否引發預先約定的例外。預期應拒絕資料時，驗證該違規結果而非比對秒數。</p></details></noscript></section>
+<section class="q"><h3>4. 把 <code>&quot;未提供&quot;</code> 轉成整數，遇到預期的錯誤就印「請補筆數」。</h3><details><summary>看提示</summary><p>只包住 int 轉換並接住 ValueError。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">try</span>:
+    print(int(<span class="s">&quot;未提供&quot;</span>))
+<span class="k">except</span> ValueError:
+    print(<span class="s">&quot;請補筆數&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">請補筆數</pre></div></div><p>不擅自用零補上缺值。</p></details></section>
+<section class="q"><h3>5. 定義 <code>RefundTooLargeError</code> 並確認退款 130 超過原額 100 時會印「退款超過原額」。</h3><details><summary>看提示</summary><p>自行用 <code>raise</code> 報告規則被違反。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">class</span> RefundTooLargeError(ValueError):
+    <span class="k">pass</span>
+
+<span class="k">def</span> subtract_refund(total, refund):
+    <span class="k">if</span> refund &gt; total:
+        <span class="k">raise</span> RefundTooLargeError(<span class="s">&quot;退款超過原額&quot;</span>)
+    <span class="k">return</span> total - refund
+
+<span class="k">try</span>:
+    subtract_refund(100, 130)
+<span class="k">except</span> RefundTooLargeError <span class="k">as</span> error:
+    print(error)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">退款超過原額</pre></div></div><p>算術本身算得出負數；規則需由程式先檢查。</p></details></section>
+<section class="q"><h3>6. 用 unittest 確認訂單總額 100 扣 100 後為零，最後只印測試是否通過。</h3><details><summary>看提示</summary><p>把核對放在 test_ 開頭的方法中。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> unittest
+
+<span class="k">def</span> cost_left(total, used):
+    <span class="k">return</span> total - used
+
+<span class="k">class</span> CostTest(unittest.TestCase):
+    <span class="k">def</span> test_equal(self):
+        self.assertEqual(cost_left(100, 100), 0)
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(CostTest)
+result = unittest.TestResult()
+suite.run(result)
+print(result.wasSuccessful())</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">True</pre></div></div><p>以固定的邊界值做測試，不比對含執行時間的報告。</p></details></section>
+<h2>用在工作上</h2><p>發送月報前，把「正常筆數、零筆、文字待補、負筆數」放入一組可重複跑的測試。匯入失敗時先保留問題清單，不產生看似完整的正式版，也不覆寫前一次已核對的報表。</p>
+<h2>自我檢查</h2><ul><li>我能區分格式問題、程式缺陷和工作規則。</li><li>我知道 <code>except</code> 收錯誤而 <code>finally</code> 負責收尾。</li><li>我能用正常、邊界和異常資料設計小型測試。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener" target="_blank">Python 官方教學：錯誤與例外</a></li><li><a href="https://docs.python.org/3/library/unittest.html" rel="noopener" target="_blank">Python 標準函式庫：unittest</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="python-modules.html" rel="prev">← 第 14 章　模組 Module 使用與設計</a><a href="offline-crawler-and-game-projects.html" rel="next">第 16 章　專案實作：爬蟲 / 遊戲 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

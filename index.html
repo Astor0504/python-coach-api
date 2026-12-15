@@ -696,7 +696,7 @@
     .welcome-card { padding: 20px 16px; }
   }
 </style>
-<link rel="stylesheet" href="python-trace.css?v=1">
+<link rel="stylesheet" href="python-trace.css?v=20261215">
 <script>
   if (location.protocol !== 'file:') {
     const insights = document.createElement('script');
@@ -734,6 +734,7 @@
       <div class="progress-fill" id="prog-fill" style="width:0%"></div>
     </div>
   </div>
+  <a class="lessons-link" href="lessons/index.html">完整課文與練習（19 章）→</a>
   <div class="chapter-list" id="chapter-list"></div>
   <!-- legal:start --><div class="legal-links" style="padding:8px 16px;font-size:12px;opacity:.75"><a href="about.html" style="color:inherit">關於與聯絡</a> · <a href="privacy.html" style="color:inherit">隱私權政策</a></div><!-- legal:end --><div class="sidebar-footer">
     <span class="status-dot"></span>
@@ -823,55 +824,55 @@
 
 <script>
 const CHAPTERS = [
-  { id: 0, num: "CH 01", title: "開始之前：學習動機與目標", emoji: "🎯",
+  { id: 0, num: "CH 01", title: "開始之前：學習動機與目標", slug: "choose-a-first-python-project", emoji: "🎯",
     context: "確認學習動機和目標、了解程式設計的基本概念",
     detail: "學習動機、目標設定、為什麼學程式" },
-  { id: 1, num: "CH 02", title: "Python 程式設計概論", emoji: "📖",
+  { id: 1, num: "CH 02", title: "Python 程式設計概論", slug: "from-procedure-to-python", emoji: "📖",
     context: "程式是什麼、演算法、流程圖、虛擬碼、Python 介紹",
     detail: "程式是什麼（data structure + algorithm）、演算法、流程圖、虛擬碼、Python 是直譯式語言" },
-  { id: 2, num: "CH 03", title: "變數、物件型別與運算式", emoji: "📦",
+  { id: 2, num: "CH 03", title: "變數、物件型別與運算式", slug: "variables-and-types", emoji: "📦",
     context: "Python 世界都是物件、變數命名、int/float/bool/str/None 型別、型別轉換、四則運算",
     detail: "Python 世界都是物件、變數命名規則（不能數字開頭、不能有特殊符號）、基本型別 int/float/bool/str/None、type() 函式、型別轉換 int()/float()/str()、四則運算（+/-/*///%/**)" },
-  { id: 3, num: "CH 04", title: "使用者輸入輸出與字串操作", emoji: "⌨️",
+  { id: 3, num: "CH 04", title: "使用者輸入輸出與字串操作", slug: "input-print-and-string-cleanup", emoji: "⌨️",
     context: "input()、print()、字串串接、字串方法 upper/lower/strip/split 等、f-string 格式化（現代 Python 首選寫法，比 + 串接更常用）",
     detail: "input() 輸入、print() 輸出、字串串接用 +、字串方法 upper()/lower()/strip()/split()/replace()" },
-  { id: 4, num: "CH 05", title: "if else 條件判斷", emoji: "🔀",
+  { id: 4, num: "CH 05", title: "if else 條件判斷", slug: "if-else-work-decisions", emoji: "🔀",
     context: "if/elif/else、比較運算子、邏輯運算子 and/or/not、巢狀條件",
     detail: "if/elif/else、比較運算子 ==/>/</>=/<=/ !=、邏輯運算子 and/or/not、巢狀 if" },
-  { id: 5, num: "CH 06", title: "容器：List、Tuple、Set、Dict", emoji: "🗂️",
+  { id: 5, num: "CH 06", title: "容器：List、Tuple、Set、Dict", slug: "list-tuple-set-dict-at-work", emoji: "🗂️",
     context: "list 列表、tuple 元組、set 集合、dict 字典的建立與操作",
     detail: "list（可變）、tuple（不可變、效能較好）、set（不重複）、dict（key-value），各自操作方法" },
-  { id: 6, num: "CH 07", title: "可變與不可變物件", emoji: "🔒",
+  { id: 6, num: "CH 07", title: "可變與不可變物件", slug: "mutable-and-immutable-objects", emoji: "🔒",
     context: "mutable vs immutable、pass by reference vs value 概念",
     detail: "mutable vs immutable 概念、Python 變數是參考不是複製、id() 函式" },
-  { id: 7, num: "CH 08", title: "for / while 迴圈", emoji: "🔁",
+  { id: 7, num: "CH 08", title: "for / while 迴圈", slug: "for-and-while-loops", emoji: "🔁",
     context: "for 迴圈、while 迴圈、range()、break、continue、list comprehension（列表推導式）",
     detail: "for 迴圈搭配 range()、while 迴圈、break 跳出、continue 略過" },
-  { id: 8, num: "CH 09", title: "Turtle 海龜繪圖", emoji: "🐢",
+  { id: 8, num: "CH 09", title: "Turtle 海龜繪圖", slug: "turtle-graphics", emoji: "🐢",
     context: "turtle 模組、繪圖基礎、前進/轉向/畫圓",
     detail: "import turtle、forward/backward/left/right/circle/goto 等指令" },
-  { id: 9, num: "CH 10", title: "函式 Function", emoji: "⚙️",
+  { id: 9, num: "CH 10", title: "函式 Function", slug: "python-functions", emoji: "⚙️",
     context: "def 定義函式、參數、return 回傳值、docstring、作用域 scope",
     detail: "def 定義函式、parameters 參數、return 回傳值、docstring、global/local scope" },
-  { id: 10, num: "CH 11", title: "Decorator 裝飾器", emoji: "🎀",
+  { id: 10, num: "CH 11", title: "Decorator 裝飾器", slug: "decorators-for-work-routines", emoji: "🎀",
     context: "decorator 概念、@語法糖、實際應用場景",
     detail: "@decorator 語法、常見應用（登入驗證、logging）" },
-  { id: 11, num: "CH 12", title: "物件導向 OOP / 類別", emoji: "🏗️",
+  { id: 11, num: "CH 12", title: "物件導向 OOP / 類別", slug: "classes-and-objects-for-reports", emoji: "🏗️",
     context: "class 類別、__init__、self、屬性、方法、繼承",
     detail: "class 類別、__init__ 建構子、self、屬性 attribute、方法 method、繼承 inheritance" },
-  { id: 12, num: "CH 13", title: "開發環境設定", emoji: "💻",
+  { id: 12, num: "CH 13", title: "開發環境設定", slug: "python-vscode-venv-setup", emoji: "💻",
     context: "本機安裝 Python、VS Code、虛擬環境、pip",
     detail: "安裝 Python、VS Code、虛擬環境 venv、pip 安裝套件" },
-  { id: 13, num: "CH 14", title: "模組 Module 使用與設計", emoji: "📦",
+  { id: 13, num: "CH 14", title: "模組 Module 使用與設計", slug: "python-modules", emoji: "📦",
     context: "import 模組、自訂模組、常用標準函式庫",
     detail: "import 語法、自訂模組、常用標準函式庫 math/random/datetime 等" },
-  { id: 14, num: "CH 15", title: "錯誤處理與撰寫測試", emoji: "🛡️",
+  { id: 14, num: "CH 15", title: "錯誤處理與撰寫測試", slug: "errors-and-tests", emoji: "🛡️",
     context: "try/except/finally、自訂例外、unittest 測試",
     detail: "try/except/finally、常見錯誤類型、unittest 單元測試" },
-  { id: 15, num: "CH 16+", title: "專案實作：爬蟲 / 遊戲", emoji: "🚀",
+  { id: 15, num: "CH 16+", title: "專案實作：爬蟲 / 遊戲", slug: "offline-crawler-and-game-projects", emoji: "🚀",
     context: "Web Crawler 網路爬蟲、requests、BeautifulSoup、PyGame 小遊戲",
     detail: "requests+BeautifulSoup 網路爬蟲、PyGame 遊戲製作" },
-  { id: 16, num: "補充 A", title: "Git 版本控制", emoji: "🌿", bonus: true,
+  { id: 16, num: "補充 A", title: "Git 版本控制", slug: "git-version-history-and-branches", emoji: "🌿", bonus: true,
     context: "Git 核心概念、init/add/commit/push/pull、branch 分支、merge、GitHub 使用、.gitignore、解決 conflict、職場 Git 工作流程",
     detail: [
       "為什麼需要版本控制？用「存檔歷史紀錄」比喻",
@@ -884,7 +885,7 @@ const CHAPTERS = [
       "解決 merge conflict：什麼是衝突、怎麼手動解決",
       "職場 Git 規範：commit message 怎麼寫（feat/fix/docs 前綴）"
     ] },
-  { id: 17, num: "補充 B", title: "檔案 I/O 讀寫", emoji: "📁", bonus: true,
+  { id: 17, num: "補充 B", title: "檔案 I/O 讀寫", slug: "file-reading-writing-csv-json", emoji: "📁", bonus: true,
     context: "open() 函式、讀取 txt 文字檔、寫入檔案、with 陳述式（context manager）、讀寫 CSV 用 csv 模組和 pandas、讀寫 JSON 用 json 模組、常見錯誤處理",
     detail: [
       "為什麼需要檔案讀寫？程式關掉資料就消失的問題",
@@ -897,7 +898,7 @@ const CHAPTERS = [
       "路徑處理：os.path 和 pathlib.Path",
       "常見錯誤：FileNotFoundError、UnicodeDecodeError"
     ] },
-  { id: 18, num: "補充 C", title: "Type Hints 型別注解", emoji: "🏷️", bonus: true,
+  { id: 18, num: "補充 C", title: "Type Hints 型別注解", slug: "type-hints-and-mypy-at-work", emoji: "🏷️", bonus: true,
     context: "為什麼要用 type hints、基本語法 int/str/float/bool、List/Dict/Tuple/Optional、函式參數與回傳值注解、Union、mypy 靜態檢查、現代 Python 3.10+ 語法、面試常見考法",
     detail: [
       "為什麼要用 type hints？讓程式碼更清楚、減少 bug、IDE 提示、團隊協作",
@@ -1131,7 +1132,8 @@ function startLesson(chId) {
   document.getElementById('current-title').innerHTML = `
     <small>ACTIVE MISSION · ${ch.num}</small>
     <strong>${ch.title}</strong>
-    <span>${ch.bonus ? 'FIELD MODULE' : 'CORE TRACK'}</span>`;
+    <span>${ch.bonus ? 'FIELD MODULE' : 'CORE TRACK'}</span>
+    <a class="lesson-page-link" href="lessons/${ch.slug}.html">讀這章課文</a>`;
   renderSidebar();
   updateMarkDoneBtn();
 

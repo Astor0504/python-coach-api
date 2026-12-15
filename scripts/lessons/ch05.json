@@ -1,0 +1,239 @@
+{
+  "id": 4,
+  "title": "if else 條件判斷",
+  "slug": "if-else-work-decisions",
+  "seo_title": "Python if、elif、else 入門：用條件判斷把表單自動分流",
+  "description": "從表單分流開始，學會用 if、elif 和 else 寫出清楚的工作規則。透過可執行的範例檢查比較符號、組合條件、巢狀判斷和臨界值。",
+  "goal": "把收件規則寫成條件判斷，讓每份表單印出一個明確的下一步。",
+  "analogy": "把條件想成櫃台的分流牌。先看是不是缺件，再看是否急件，兩者都不是就進一般流程。每份表單只走第一個符合的入口，不會排完急件又排一般件。",
+  "sections": [
+    {
+      "h": "先做一個只有兩個出口的判斷",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "每天下午，你要把已經確認的預約交給櫃台，還沒確認的留在待辦。下面第一行先準備一個布林值，也就是第 3 章學過的真與假。這裡不必輸入資料，先讓規則單獨運作。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "confirmed = True\nif confirmed:\n    print(\"交給櫃台\")\nelse:\n    print(\"等待確認\")",
+          "expect": "交給櫃台"
+        },
+        {
+          "type": "p",
+          "text": "`if` 是「如果」，後面接條件和半形冒號。下一行縮排四格，表示它屬於這個分支。`else` 是「否則」，與 `if` 對齊，後面只有冒號，不加條件。把第一行換成 `False`，程式會改印「等待確認」。若只把最後的 `print()` 移到最左邊，會讓 `else` 沒有縮排內容，出現 `IndentationError`。若連 `else:` 那行也移除，靠左的 `print()` 就會在判斷之後執行，不論真假都印。"
+        },
+        {
+          "type": "p",
+          "text": "`else` 不是必填。若你只想提醒尚未確認的預約，寫一個 `if not confirmed:` 就夠了。另一種狀態沒有事做，不必替它硬補一個分支。"
+        }
+      ]
+    },
+    {
+      "h": "用比較符號寫出規則的邊界",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "收件有沒有超過批次門檻，要看實際份數，而不只是已確認或未確認。比較式的結果也是 `True` 或 `False`。先用整數測試，再把規則接回整批資料。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "寫法",
+            "在規則中的意思"
+          ],
+          "rows": [
+            [
+              "`==`／`!=`",
+              "相等／不相等"
+            ],
+            [
+              "`>`／`<`",
+              "大於／小於，不含邊界"
+            ],
+            [
+              "`>=`／`<=`",
+              "大於等於／小於等於，包含邊界"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "file_count = 10\nif file_count > 10:\n    print(\"批次處理\")\nelse:\n    print(\"逐一處理\")",
+          "expect": "逐一處理"
+        },
+        {
+          "type": "p",
+          "text": "「超過十份」用 `> 10`，「十份以上」用 `>= 10`。只測十二份，你會以為兩種寫法都對。要抓到這種差異，請把份數改成九、十、十一，各跑一次，確認剛好達到門檻的那筆也符合規則。"
+        },
+        {
+          "type": "p",
+          "text": "值的型別也會影響比較。假如 `file_count` 來自 `input()`，拿到的是字串。要先把代表份數的數字文字交給 `int()` 轉成整數，才能照數量和十比較。萬一還沒有處理非數字文字的規則，先用已知合法的資料練習，不要把它當成可直接收所有輸入的完成品。"
+        }
+      ]
+    },
+    {
+      "h": "同一筆只選一條路",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "表單可以同時是急件又缺件，但缺件時應該先補件。`elif` 代表「前面的路都沒走，再看看這個條件」。一個 `if` 可以接多個 `elif`，最後可加 `else` 作為預設路線。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "missing = 1\nurgent = True\nif missing > 0:\n    print(\"通知補件\")\nelif urgent:\n    print(\"送急件窗口\")\nelse:\n    print(\"一般處理\")",
+          "expect": "通知補件"
+        },
+        {
+          "type": "p",
+          "text": "把 `elif urgent` 改成另一個 `if urgent`，後半段就成了另一組獨立判斷，這份明明要補件的表單也可能被送去急件窗口。若條件本來就要同時執行，例如既記錄件數又提醒收件人，才用兩組獨立的 `if`。"
+        }
+      ]
+    },
+    {
+      "h": "把兩項條件組在一起",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`and` 表示兩項都要成立，`or` 表示至少一項成立，`not` 會把真和假對調。條件若要混用，先用括號清楚標示哪幾件事是一組，不必靠同事背順序。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "approved = False\nsigned = True\nurgent = True\nif approved and signed:\n    print(\"可以送出\")\nif urgent or not signed:\n    print(\"提醒承辦人\")",
+          "expect": "提醒承辦人"
+        },
+        {
+          "type": "p",
+          "text": "前一個條件不成立，所以沒有「可以送出」。後一個條件已有急件這一項成立，就會提醒承辦人。提醒只是通知，沒有取代核准。寫完之後念一次中文，如果念不出「至少一項」或「兩項都要」，就把那段規則拆清楚。"
+        }
+      ]
+    },
+    {
+      "h": "遇到第二道門，再往內縮一層",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "有些資料先過了第一關，第二關才有意義。沒收到的表單無法檢查缺了什麼；收到以後，才能決定是否要補件。把第二個 `if` 放進第一個 `if` 的內部，就能保留不同原因。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "received = True\nmissing_fields = 2\nif received:\n    if missing_fields == 0:\n        print(\"完成收件\")\n    else:\n        print(\"收到，請補資料\")\nelse:\n    print(\"尚未收到\")",
+          "expect": "收到，請補資料"
+        },
+        {
+          "type": "p",
+          "text": "內層 `else` 跟內層 `if` 對齊，處理收到但未齊全的表單。最外層 `else` 則只管尚未收到。若只想印「可以處理」，`if received and missing_fields == 0:` 比較短；若要說明卡在哪一關，保留兩層更容易讀出原因。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "比較時用了單一等號",
+      "text": "`=` 是讓名稱指向某個值；要問兩邊是否相等用 `==`。要問不相等則用 `!=`。"
+    },
+    {
+      "title": "門檻只有年資較長的人測過",
+      "text": "至少拿略低、剛好、略高三種資料測一次，並把預期的三個結果先寫下來。"
+    },
+    {
+      "title": "內外兩個 else 擺成同一層",
+      "text": "看它在回答哪個 `if` 的「否則」，再把兩行起始位置對齊。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "「至少六筆」是哪個條件？",
+      "choices": [
+        "`count > 6`",
+        "`count >= 6`",
+        "`count <= 6`"
+      ],
+      "correct": 1,
+      "hint": "剛好六筆也要算。",
+      "why": "大於或等於才包含六。"
+    },
+    {
+      "kind": "choice",
+      "q": "哪個條件會在容量不足或線路中斷時提醒，即使兩件事同時發生也照樣提醒？",
+      "choices": [
+        "`full and offline`",
+        "`not full and not offline`",
+        "`full or offline`"
+      ],
+      "correct": 2,
+      "hint": "其中一件出現就要提醒。",
+      "why": "兩個布林值至少一個為真時，`or` 在這題的條件就成立。"
+    },
+    {
+      "kind": "choice",
+      "q": "一組 if／elif／else 的前兩個條件都成立時，哪個分支會執行？",
+      "choices": [
+        "只有 `if`",
+        "`if` 和 `elif` 都會執行",
+        "只有 `elif`"
+      ],
+      "correct": 0,
+      "hint": "想想後面的備用分流牌。",
+      "why": "該組只執行第一個成立的分支。"
+    },
+    {
+      "kind": "code",
+      "q": "以 `files = 12` 測試：超過十份就印「批次」，否則印「逐一」。",
+      "hint": "比較用嚴格大於，不含十。",
+      "run": true,
+      "code": "files = 12\nif files > 10:\n    print(\"批次\")\nelse:\n    print(\"逐一\")",
+      "expect": "批次",
+      "why": "十二大於十，走第一個分支。"
+    },
+    {
+      "kind": "code",
+      "q": "額度設定為 20，申請 20 則印「用完額度」；少於 20 印「可用」；超過印「需簽核」。以申請 20 測試。",
+      "hint": "用一組分支處理三種互斥情況。",
+      "run": true,
+      "code": "limit = 20\nrequested = 20\nif requested > limit:\n    print(\"需簽核\")\nelif requested == limit:\n    print(\"用完額度\")\nelse:\n    print(\"可用\")",
+      "expect": "用完額度",
+      "why": "沒有超過額度，但剛好相等，所以走 `elif`。"
+    },
+    {
+      "kind": "code",
+      "q": "用品已送達時檢查數量：少於需求印「短缺」，足量印「可入庫」。還未送達印「等待到貨」。用已送達、12 份、需求 15 份測試。",
+      "hint": "外層判斷送達，內層再比較數量。",
+      "run": true,
+      "code": "arrived = True\nunits = 12\nneeded = 15\nif arrived:\n    if units < needed:\n        print(\"短缺\")\n    else:\n        print(\"可入庫\")\nelse:\n    print(\"等待到貨\")",
+      "expect": "短缺",
+      "why": "已送達才會進入內層。改成未送達，多少份都不會印短缺。"
+    }
+  ],
+  "workplace": "月底匯入報表前，先依缺欄、急件及一般件印出建議，不自動搬動原檔。拿三種真實規則加上邊界案例測過，再把分流結果交給同事核對。",
+  "checklist": [
+    "我可以說明 `=`、`==` 和 `!=` 的差別。",
+    "我會用剛好落在門檻的資料測試條件。",
+    "我會為互斥的分流安排優先順序，也能讀出巢狀 `else` 對應的是哪一關。"
+  ],
+  "sources": [
+    {
+      "title": "8. Compound statements",
+      "url": "https://docs.python.org/3/reference/compound_stmts.html"
+    },
+    {
+      "title": "Built-in Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html"
+    },
+    {
+      "title": "6. Expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html"
+    }
+  ]
+}

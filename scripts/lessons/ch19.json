@@ -1,0 +1,254 @@
+{
+  "id": 18,
+  "title": "Type Hints 型別注解",
+  "slug": "type-hints-and-mypy-at-work",
+  "seo_title": "Python Type Hints 型別注解：用 3.10 語法與 mypy 檢查",
+  "description": "用對帳與交班範例替函式、容器和可能缺少的資料加上型別注解。學會用 mypy 提前看到不一致，也知道型別注解不能替代輸入驗證。",
+  "goal": "能為回傳平均值的函式加上注解，說明空資料的結果，並區分靜態檢查和執行時的驗證。",
+  "analogy": "表單上標著「數量填整數、收件人填文字」，大家不用猜欄位的用途。型別注解就像這些標示。它方便人和工具檢查，但如果沒有另做驗證，標籤本身不會阻止別人填錯。",
+  "sections": [
+    {
+      "h": "從讀懂一個函式的輸入與輸出開始",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "月底要把幾份對帳資料送進同一個計算。你知道數量是整數，但接手的同事只看 `count`，可能傳整數也可能傳字串。型別注解把約定寫在名稱旁邊，不必翻整份程式去猜。變數可寫 `count: int = 4`；函式用冒號註記參數，右箭頭註記回傳值。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def report_line(shop: str, count: int) -> str:\n    return f\"{shop}：{count} 筆\"\n\nbranch: str = \"公益門市\"\ncount: int = 4\nprint(report_line(branch, count))",
+          "expect": "公益門市：4 筆"
+        },
+        {
+          "type": "p",
+          "text": "`str` 代表字串，`int` 代表整數，`float` 代表浮點數，`bool` 代表 `True` 或 `False`。函式括號裡的 `count: int` 表示呼叫時預期整數，箭頭後的 `str` 則表示呼叫者可以拿到一段文字。這些資訊也能讓支援的編輯器提供更有用的提示。"
+        }
+      ]
+    },
+    {
+      "h": "容器也能說清楚裡面放什麼",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "同樣叫串列，包含數量的和包含檔名的適合做的事不同。用中括號描述元素型別；字典要同時寫鍵和值；元組可依位置逐項標註不同型別。這些寫法用來描述資料，不要和先前取索引的中括號混淆。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "注解",
+            "約定內容"
+          ],
+          "rows": [
+            [
+              "`list[int]`",
+              "每個項目是整數的串列。"
+            ],
+            [
+              "`dict[str, int]`",
+              "用字串當鍵，對應整數值。"
+            ],
+            [
+              "`tuple[int, str]`",
+              "有兩個項目的元組，先整數、後字串。"
+            ],
+            [
+              "`set[float]`",
+              "集合中的項目預期是浮點數。"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "counts: dict[str, int] = {\"後勤\": 6, \"櫃台\": 9}\nrecord: tuple[int, str] = (counts[\"後勤\"], \"已確認\")\nprint(record[0])\nprint(record[1])",
+          "expect": "6\n已確認"
+        },
+        {
+          "type": "p",
+          "text": "從 Python 3.9 起可直接用 `list[int]` 這類內建容器注解。舊程式可能匯入 `typing` 裡的 `List`、`Dict`、`Tuple`；本章以 Python 3.10 以上為準，新範例用內建寫法。型別注解描述你要遵循的約定，不會把傳錯的資料自動轉型。"
+        }
+      ]
+    },
+    {
+      "h": "資料可能缺少時，把 None 寫進約定",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "當沒有任何資料，平均值不一定要報成零。零元與「本月沒收到資料」代表不同事情，回傳 `None` 可以在程式中保留差別。`float | None` 表示結果是浮點數或 `None`。使用結果之前先檢查，避免把沒有值的結果當數字來格式化或加總。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def average(values: list[int]) -> float | None:\n    if not values:\n        return None\n    return sum(values) / len(values)\n\nresult = average([80, 100])\nif result is not None:\n    print(f\"平均 {result:.1f}\")\nprint(average([]) is None)",
+          "expect": "平均 90.0\nTrue"
+        },
+        {
+          "type": "p",
+          "text": "`sum()` 加總每項，`len()` 取筆數。如果串列為空，`not values` 會成立，函式提早回傳 `None`，不會除以零。格式中的 `:.1f` 顯示一位小數，適合區分這個範例的平均結果與整數筆數。"
+        },
+        {
+          "type": "p",
+          "text": "`Optional[str]` 與 `str | None` 同義，`Union[int, str]` 等同 3.10 起可用的 `int | str`。能接受 `None` 不代表呼叫時可以不給引數；需要省略時，還要明確設定預設值，例如 `owner: str | None = None`。"
+        }
+      ]
+    },
+    {
+      "h": "可以接受函式，也要註明它的形狀",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "有時流程要接一個格式化函式，這樣同一段程式能用不同方式印出筆數。`Callable[[int], str]` 表示這個引數是一個能接一個整數、回傳字串的可呼叫物件。內層中括號列出輸入型別，逗號後是回傳型別。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from collections.abc import Callable\n\ndef render(count: int, format_count: Callable[[int], str]) -> str:\n    return format_count(count)\n\ndef order_count(count: int) -> str:\n    return f\"共有 {count} 張單\"\n\nprint(render(7, order_count))",
+          "expect": "共有 7 張單"
+        },
+        {
+          "type": "p",
+          "text": "舊程式也常見 `from typing import Callable`。若碰到尚未整理的外部資料，有人會在 `typing` 裡用 `Any` 暫時標示型別不受限制。這樣會讓很多檢查無法提醒你，別把所有困難的欄位都改成 `Any`。能確認結構、或能先檢查一個欄位，就先標記清楚。"
+        }
+      ]
+    },
+    {
+      "h": "用 mypy 找不一致，另外驗證真實輸入",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "mypy 是可選的靜態型別檢查工具，會分析程式，不必執行工作流程。若下面的函式明明約定回傳 `int`，卻回傳字串，Python 通常仍會照回傳語句執行；mypy 則能指出注解與結果不符。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def collected_count() -> int:\n    return \"9\"\n\nprint(type(collected_count()).__name__)",
+          "expect": "str"
+        },
+        {
+          "type": "p",
+          "text": "範例故意寫錯，請不要把這種函式交給月底流程。如果原意是回傳筆數，就回傳整數 `9`；若需求改成回傳原始輸入，才把注解與呼叫端一起修改。公司電腦允許安裝套件時，在該專案的虛擬環境安裝 mypy。將範例另存為 `check_types.py` 再檢查，無須使用真實資料。"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "run": false,
+          "skip_reason": "mypy 是外部套件，安裝需核准並連至套件來源；指令只在本機專案環境執行。",
+          "code": "python -m pip install mypy\npython -m mypy check_types.py"
+        },
+        {
+          "type": "note",
+          "text": "從表單或 CSV 進來的資料仍要實際檢查，例如確認能否轉成整數並處理缺漏。面試時可以用空清單的平均值說明你如何設計回傳型別，再說明執行時會怎麼驗證資料；不是只展示注解越多越好。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "以為寫 `count: int` 就會幫你轉型",
+      "text": "它只是注解。需要數字的外部文字要先驗證，再用 `int()` 等適當方式轉換。"
+    },
+    {
+      "title": "把 Optional 當成可以省略引數",
+      "text": "接受 `None` 和提供預設值不同；要省略須另外寫 `= None` 等預設。"
+    },
+    {
+      "title": "用 Any 蓋掉每個檢查訊息",
+      "text": "先查程式或注解哪一邊不符約定。必要的例外範圍保持小，才不會失去檢查作用。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "`name: str | None` 沒有預設值時，呼叫函式能省略 `name` 嗎？",
+      "choices": [
+        "不能；但可傳入字串或 `None`",
+        "可以；Python 會自動設定 `None`",
+        "可以；Python 會自動放空白字串"
+      ],
+      "correct": 0,
+      "hint": "可以接受的值和可以省略的引數是不同規則。",
+      "why": "沒有預設值就仍須提供這個引數。"
+    },
+    {
+      "kind": "choice",
+      "q": "部門名稱對應整數筆數，選哪個注解？",
+      "choices": [
+        "`list[int]`",
+        "`dict[str, int]`",
+        "`dict[int, str]`"
+      ],
+      "correct": 1,
+      "hint": "鍵在前、值在後。",
+      "why": "用字串當鍵，筆數當整數值。"
+    },
+    {
+      "kind": "choice",
+      "q": "哪個說法描述一般的型別注解？",
+      "choices": [
+        "會自動轉型",
+        "會阻止任何注解不相容的呼叫",
+        "能讓人和靜態檢查工具辨識預期型別"
+      ],
+      "correct": 2,
+      "hint": "想想範例故意回傳字串時發生什麼。",
+      "why": "注解沒有自動替你做執行時的驗證。"
+    },
+    {
+      "kind": "code",
+      "q": "替接收門市名稱、已結案與否的 `label()` 加注解。臺中店已結案時，印「臺中店：已結案」。",
+      "hint": "名稱用 `str`，狀態用 `bool`。",
+      "run": true,
+      "code": "def label(shop: str, closed: bool) -> str:\n    state = \"已結案\" if closed else \"待處理\"\n    return f\"{shop}：{state}\"\n\nprint(label(\"臺中店\", True))",
+      "expect": "臺中店：已結案",
+      "why": "這裡的單行條件運算式會在 `closed` 為真時選左側，否則選 `else` 後方的文字。"
+    },
+    {
+      "kind": "code",
+      "q": "為平均值函式加注解，整數清單沒有內容就回傳 `None`，用 `[6, 9]` 以及空清單測兩次。",
+      "hint": "除法的回傳型別與 `None` 都要標註。",
+      "run": true,
+      "code": "def mean_minutes(values: list[int]) -> float | None:\n    if not values:\n        return None\n    return sum(values) / len(values)\n\nprint(mean_minutes([6, 9]))\nprint(mean_minutes([]))",
+      "expect": "7.5\nNone",
+      "why": "有資料時回傳浮點數；空資料另用 `None` 表示。"
+    },
+    {
+      "kind": "code",
+      "q": "寫一個接收文字和查核函式的 `check()`。查核函式收字串、回傳布林值，去掉兩端空白後仍有文字才算通過。用「 審核 」和全空白兩筆測資，分別印查核結果。",
+      "hint": "用 `Callable[[str], bool]` 描述第二個引數。",
+      "run": true,
+      "code": "from collections.abc import Callable\n\ndef check(text: str, rule: Callable[[str], bool]) -> bool:\n    return rule(text)\n\ndef has_text(value: str) -> bool:\n    return bool(value.strip())\n\nprint(check(\" 審核 \", has_text))\nprint(check(\"   \", has_text))",
+      "expect": "True\nFalse",
+      "why": "`bool()` 對非空字串回傳 `True`；先去除空白，才能阻擋只有空格的輸入。"
+    }
+  ],
+  "workplace": "同事接手費用計算函式時，能立刻看懂它期待哪些欄位和缺漏會回傳什麼。兩人另外核對 CSV 資料格式和空欄規則，先用虛構試算表確認，再接正式月報。",
+  "checklist": [
+    "我能為參數、回傳值和容器元素加注解。",
+    "我知道 `str | None` 和預設引數的差別。",
+    "我能解釋靜態檢查不能替代外部資料驗證。"
+  ],
+  "sources": [
+    {
+      "title": "typing — Support for type hints",
+      "url": "https://docs.python.org/3/library/typing.html"
+    },
+    {
+      "title": "PEP 585 — Type Hinting Generics In Standard Collections",
+      "url": "https://peps.python.org/pep-0585/"
+    },
+    {
+      "title": "PEP 604 — Allow writing union types as X | Y",
+      "url": "https://peps.python.org/pep-0604/"
+    },
+    {
+      "title": "mypy: Getting started",
+      "url": "https://mypy.readthedocs.io/en/stable/getting_started.html"
+    }
+  ]
+}

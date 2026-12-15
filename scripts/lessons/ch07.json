@@ -1,0 +1,222 @@
+{
+  "id": 6,
+  "title": "可變與不可變物件",
+  "slug": "mutable-and-immutable-objects",
+  "seo_title": "Python 可變與不可變物件：搞懂指派、共享參考與複製",
+  "description": "用交班清單和試算報表理解 Python 的指派：名字可以共用同一個物件。練習分辨原地修改、重新指派、淺拷貝與深拷貝，避免讓預覽改到原始資料。",
+  "goal": "給你一段指派或複製程式碼時，你能正確預測改完副本後，原始資料會不會跟著變。",
+  "analogy": "桌上有一張工作清單，貼了「原單」和「試排」兩張便條。便條有兩張，清單仍只有一張。要在試排時不動原單，得準備另一份清單，再把「試排」便條移過去。",
+  "sections": [
+    {
+      "h": "先看兩個名字，是否指向同一份資料",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "你想在送出之前加一個測試檔名，於是把 `original` 指派給 `draft`。試著預測最後一行。假如你認為指派會影印出第二張清單，這個結果會和想像不一樣。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "original = [\"盤點.csv\"]\ndraft = original\ndraft.append(\"練習.csv\")\nprint(original)",
+          "expect": "['盤點.csv', '練習.csv']"
+        },
+        {
+          "type": "p",
+          "text": "`=` 在這裡只把 `draft` 這個名稱連到 `original` 已指向的串列，並沒有複製。`append()` 直接改那份串列，所以從任一名稱讀取，都會看到同一筆新增資料。這叫原地修改。串列、字典和集合都支援這類操作，因此稱為可變物件。"
+        },
+        {
+          "type": "p",
+          "text": "若改寫成 `draft = [\"練習.csv\"]`，就是讓 `draft` 改指向新串列，名為 `original` 的參考沒有跟著移動。讀到等號時，先分辨左邊是整個變數名稱，還是某個容器的欄位。像 `draft[0] = ...` 是去改容器的第一格，不是讓名稱改指別處。"
+        }
+      ]
+    },
+    {
+      "h": "不可變物件也能換新的值",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "字串、整數和元組是不可變物件。不可變不是說變數永遠固定，而是不能對原物件的值做原地修改。字串方法可以回傳算好的結果，等號則能讓名稱改指那個結果。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "label = \"沙鹿\"\npreview = label\npreview = preview + \"站\"\nprint(label)\nprint(preview)",
+          "expect": "沙鹿\n沙鹿站"
+        },
+        {
+          "type": "p",
+          "text": "原字串不會自己長出一個字。「試印」的名稱改指向新字串，原本的名稱還是指向「沙鹿」。相同道理，`total = total + 1` 是算出新整數後重新指派。元組不可變是說不能替換裡面放的項目；如果某項本身指向串列，那個串列仍可修改。"
+        }
+      ]
+    },
+    {
+      "h": "同樣的內容，不一定是同一份",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`==` 問兩邊的值是否相等，`is` 問是不是同一個物件。`id()` 回傳物件的身分整數，同一個仍存在的物件多次查詢會得到同一個數。它不是資料編號，也不適合記進報表供下個月核對。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "listed = [\"送件\"]\nalias = listed\nseparate = [\"送件\"]\nprint(listed == separate)\nprint(listed is separate)\nprint(id(listed) == id(alias))",
+          "expect": "True\nFalse\nTrue"
+        },
+        {
+          "type": "p",
+          "text": "前兩行結果一真一假，因為分別建立的兩份串列可以有一樣的內容。最後一行只比較身分，不顯示每次執行可能不同的數字。平常比對文字、整數和清單內容，用 `==`。不要拿 `is` 比較相同拼法的字串，因為程式執行時可能共用部分物件，也可能不共用。"
+        }
+      ]
+    },
+    {
+      "h": "把預覽拆出來：先分清要複製幾層",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "只有一層的字串清單，`copy()` 就足以讓兩份串列分開。這種複製叫淺拷貝：外層是新的，裡面的項目仍指向原來的物件。字串不可變，不妨共用。但如果裡面是字典或另一個串列，你改到的可能是兩邊共用的內層。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "original = [\"排班.xlsx\"]\npreview = original.copy()\npreview.append(\"備用.xlsx\")\nprint(original)\nprint(preview)",
+          "expect": "['排班.xlsx']\n['排班.xlsx', '備用.xlsx']"
+        },
+        {
+          "type": "p",
+          "text": "下面把每日任務放在字典的 `tasks` 欄，裡面又是一個串列。`from copy import deepcopy` 是借用 Python 隨附的複製工具。先照抄這行即可，之後的模組章會再解釋怎麼借用別的工具。`deepcopy()` 在這種普通容器的例子能把內層也分開。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from copy import deepcopy\n\noriginal = {\"tasks\": [\"核對\"]}\nshallow = original.copy()\ndeep = deepcopy(original)\nshallow[\"tasks\"].append(\"暫存\")\ndeep[\"tasks\"].append(\"試跑\")\nprint(original[\"tasks\"])\nprint(deep[\"tasks\"])",
+          "expect": "['核對', '暫存']\n['核對', '試跑']"
+        },
+        {
+          "type": "p",
+          "text": "如果只是改字典最外層的 `folder` 字串值，淺拷貝通常就足夠。需要改內層，才明確複製那一層或考慮深拷貝。先想想哪些資料應共用，哪些要獨立，比習慣性地把整個物件都複製更容易查錯。"
+        }
+      ]
+    },
+    {
+      "h": "交給函式時，名稱也只多一份",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "函式可想成一小段可以重複使用的工作流程。先認識它與資料的關係，不必現在背定義語法。呼叫時，函式內的參數名稱會指向你交進來的物件，不會自動得到一份新副本。"
+        },
+        {
+          "type": "p",
+          "text": "其他語言常區分「傳值」和「傳參考」。理解 Python 時，可以記成「共用傳進去的物件」：函式若在共享串列上呼叫 `append()`，外面看得到；若只把參數名指向別的串列，外面的變數不會被改名或改指。要讓函式成為安全的預覽流程，可以先在副本上動手，再交回新結果。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "試排也改了原清單",
+      "text": "先找 `draft = original` 是否讓兩個名稱指向同一個物件。只需改外層時，改用 `original.copy()`。"
+    },
+    {
+      "title": "用 `id()` 當作業務鍵",
+      "text": "身分是程式執行時辨識物件用的，不適合當會計、案號或檔案識別鍵。改用來源系統提供的穩定編號。"
+    },
+    {
+      "title": "有 `.copy()` 仍改到原始內層",
+      "text": "看副本和原本是否共用內層串列。視需要複製內層，或對整份結構做深拷貝。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "`work = approved` 後，對 `work` 指向的串列呼叫 `append()`。從 `approved` 讀取會怎樣？",
+      "choices": [
+        "會看到新增項目",
+        "只會看到舊清單",
+        "會得到另一個新串列"
+      ],
+      "correct": 0,
+      "hint": "先問 `=` 有沒有影印。",
+      "why": "兩個名稱指向同一個物件。"
+    },
+    {
+      "kind": "choice",
+      "q": "`label = \"未結\"`、`draft = label` 後執行 `draft = draft + \"清\"`，`label` 是什麼？",
+      "choices": [
+        "`\"未結清\"`",
+        "`None`",
+        "`\"未結\"`"
+      ],
+      "correct": 2,
+      "hint": "增加字元和改便條指向是兩件不同的事。",
+      "why": "字串原值不會改；只有 `draft` 指向結果。"
+    },
+    {
+      "kind": "choice",
+      "q": "要判斷兩份清單的項目與排序是否相同，用哪個運算子？",
+      "choices": [
+        "`is`",
+        "`==`",
+        "`=`"
+      ],
+      "correct": 1,
+      "hint": "你要比較內容，而不是物件身分。",
+      "why": "值相同比較用 `==`；`is` 檢查是不是同一個物件。"
+    },
+    {
+      "kind": "code",
+      "q": "從 `['一月.pdf']` 複製串列，在副本加上「二月.pdf」，只印原串列的長度和副本的長度。",
+      "hint": "先複製，再用 `len()` 分別計數。",
+      "run": true,
+      "code": "report = [\"一月.pdf\"]\npreview = report.copy()\npreview.append(\"二月.pdf\")\nprint(len(report))\nprint(len(preview))",
+      "expect": "1\n2",
+      "why": "各自的外層串列獨立。"
+    },
+    {
+      "kind": "code",
+      "q": "只用兩次串列建立，做出兩個都含整數 4 的串列。先印內容是否相同，再印是否為同一個物件。",
+      "hint": "不要用 `second = first` 來建立第二份。",
+      "run": true,
+      "code": "first = [4]\nsecond = [4]\nprint(first == second)\nprint(first is second)",
+      "expect": "True\nFalse",
+      "why": "兩個串列的值相等，但身分不同。"
+    },
+    {
+      "kind": "code",
+      "q": "原設定 `{\"export\": [\"csv\"]}` 保持不變，在副本的內層加入 `pdf`，分兩行印原設定的格式清單與副本清單。",
+      "hint": "用深拷貝隔開字典和裡面的串列。",
+      "run": true,
+      "code": "from copy import deepcopy\n\nsettings = {\"export\": [\"csv\"]}\npreview = deepcopy(settings)\npreview[\"export\"].append(\"pdf\")\nprint(settings[\"export\"])\nprint(preview[\"export\"])",
+      "expect": "['csv']\n['csv', 'pdf']",
+      "why": "副本的格式串列和原始的分開，新增不會回寫。"
+    }
+  ],
+  "workplace": "交接前要做一份部門報表預覽，先複製要調整的欄位清單。改好後同時印出原版和預覽版的欄位數量，確保同事還能拿原版範本重新匯出。",
+  "checklist": [
+    "我能區分名稱重新指派和容器原地修改。",
+    "我會用 `==` 比內容，用 `is` 檢查身分。",
+    "我知道淺拷貝在含有內層容器時為什麼可能不夠。"
+  ],
+  "sources": [
+    {
+      "title": "3. Data model",
+      "url": "https://docs.python.org/3/reference/datamodel.html"
+    },
+    {
+      "title": "Built-in functions: id",
+      "url": "https://docs.python.org/3/library/functions.html#id"
+    },
+    {
+      "title": "copy — Shallow and deep copy operations",
+      "url": "https://docs.python.org/3/library/copy.html"
+    },
+    {
+      "title": "Programming FAQ: argument passing",
+      "url": "https://docs.python.org/3/faq/programming.html#how-do-i-write-a-function-with-output-parameters-call-by-reference"
+    }
+  ]
+}

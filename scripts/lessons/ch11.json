@@ -1,0 +1,207 @@
+{
+  "id": 10,
+  "title": "Decorator 裝飾器",
+  "slug": "decorators-for-work-routines",
+  "seo_title": "Python Decorator 裝飾器：用 @ 加入共用的執行紀錄",
+  "description": "用工作排程和報表預覽認識 Python 裝飾器。從手動包裝函式開始，再用 @ 簡化、保留回傳值、轉交參數，辨別紀錄和真正的權限驗證。",
+  "goal": "能寫一個共用裝飾器，讓兩個工作函式都留下開始及完成紀錄，且仍回傳原本的結果。",
+  "analogy": "報表送件前有一張交辦單，接單人先蓋收件章、請同事照原流程工作、辦完再蓋完成章。印章統一由接單人處理，工作內容還是由原來的同事決定。",
+  "sections": [
+    {
+      "h": "把函式本身當作一份待辦",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "月底要計算不同部門的報表筆數，先只完成一個最小動作：呼叫函式拿回本月的筆數。如果只把函式名稱寫在等號右邊，並沒有立刻執行，只是讓另一個名稱也指向同一個函式。括號出現後才是呼叫。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def count_rows():\n    return 18\n\njob = count_rows\nprint(job())",
+          "expect": "18"
+        },
+        {
+          "type": "p",
+          "text": "這和先前學過的物件參考觀念相通。`job = count_rows` 不會產生一份新工作，也不是把十八存在 `job` 裡。若寫成 `job = count_rows()`，右邊會先執行，`job` 才會接到整數。裝飾器需要先接住函式，才有辦法決定等下什麼時候執行。"
+        }
+      ]
+    },
+    {
+      "h": "先用手包一層",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "現在希望辦公室的同類程式都有開始紀錄，但不打算在每份報表函式裡手動加印。做一個 `with_log`，接收原函式 `job`，再建立一個裡層的 `run`。`run` 記得外層傳來的工作，留待真的被呼叫時再執行。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def with_log(job):\n    def run():\n        print(\"開始核對\")\n        result = job()\n        print(\"核對完成\")\n        return result\n    return run\n\ndef count_rows():\n    return 18\n\nwrapped_count = with_log(count_rows)\nprint(wrapped_count())",
+          "expect": "開始核對\n核對完成\n18"
+        },
+        {
+          "type": "p",
+          "text": "外層回傳 `run`，不是 `run()`。有括號就會提早執行；這裡只想交回尚未執行的包裝函式。裡層先取得原本的回傳值，印完「核對完成」再回傳相同值，原先等著收數字的程式不必修改。"
+        },
+        {
+          "type": "p",
+          "text": "這裡的完成訊息只在工作順利回傳後出現，不代表失敗的工作也完成。先不要在任何情況都印成功；想把失敗記錄下來，可以等到錯誤處理章再加入對應的處理。"
+        }
+      ]
+    },
+    {
+      "h": "用 @ 讓讀者在宣告前就看懂",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "如果希望之後呼叫 `count_rows()` 都能自動加上紀錄，就讓包裝後的函式接手原名。簡單的單層裝飾器使用 `@with_log`，就像定義函式後再做一次 `count_rows = with_log(count_rows)`。兩種寫法選一種即可。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def with_log(job):\n    def run():\n        print(\"執行匯出預覽\")\n        return job()\n    return run\n\n@with_log\ndef preview_export():\n    return \"摘要.pdf\"\n\nprint(preview_export())",
+          "expect": "執行匯出預覽\n摘要.pdf"
+        },
+        {
+          "type": "p",
+          "text": "裝飾器在定義函式時準備好包裝，但這個範例的訊息放在 `run` 裡，所以真正呼叫預覽時才印。若你只想替少數使用場景加紀錄，也可以保留原函式名，再另外取一個有紀錄的名稱，不必一律使用 `@`。"
+        }
+      ]
+    },
+    {
+      "h": "把原工作收到的資料轉交原工作",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "匯出時可能要指定報表與版面。包裝函式的 `*args` 會接住按順序傳來的引數，`**kwargs` 會接住寫成 `名稱=值` 傳來的引數；呼叫 `job(*args, **kwargs)` 時則把兩包資料拆開照原樣傳遞。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from functools import wraps\n\ndef log_preview(job):\n    @wraps(job)\n    def run(*args, **kwargs):\n        print(\"預覽開始\")\n        return job(*args, **kwargs)\n    return run\n\n@log_preview\ndef preview(report, layout=\"簡版\"):\n    return f\"{report}：{layout}\"\n\nprint(preview(\"採購月報\", layout=\"詳版\"))\nprint(preview.__name__)",
+          "expect": "預覽開始\n採購月報：詳版\npreview"
+        },
+        {
+          "type": "p",
+          "text": "`preview()` 的 `layout` 預設為「簡版」；呼叫時沒傳 `layout` 就採用簡版，範例明確指定「詳版」。`functools` 是 Python 隨附的工具。`@wraps(job)` 幫包裝函式保留原函式名稱等資訊，讓你用 `.__name__` 看這項工作時，仍顯示 `preview` 而不是一律顯示 `run`。它不會幫你轉交引數，轉交那一步仍要自己寫。"
+        }
+      ]
+    },
+    {
+      "h": "紀錄可以共用，驗證不能裝作安全",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "裝飾器也能集中做權限檢查，例如沒有通過已驗證的權限判斷就不呼叫原工作。但本章的本機列印範例不是登入。不要以輸入任意名字、檢查畫面選項或寫死一個布林值當成正式登入。真正的系統應在服務端確認身分和權限，也不要在紀錄裡印密碼、驗證碼或整份私人報表。"
+        },
+        {
+          "type": "note",
+          "text": "先拿無機密的工作名稱和固定筆數來測。若不同工作要留下完全不同的紀錄、失敗條件也不同，直接在各自的流程寫清楚，有時比多層包裝更好維護。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "定義函式時就看到執行訊息",
+      "text": "查看外層是否寫成 `return run()`。如果要等真的呼叫工作，回傳函式本身 `run`。"
+    },
+    {
+      "title": "訊息有印，試算的結果卻變成 `None`",
+      "text": "若包裝把結果留在局部變數卻沒有回傳，呼叫端拿不到。最後加上 `return result`。"
+    },
+    {
+      "title": "套上裝飾器後，原本可傳的引數變成不能傳",
+      "text": "讓包裝接收所需的引數，再轉交給原函式。只寫空括號適合本來就不需引數的工作。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "`job = count_rows` 這行會做什麼？",
+      "choices": [
+        "立刻執行計算",
+        "讓 `job` 指向函式，還不執行",
+        "讓 `job` 變成回傳的整數"
+      ],
+      "correct": 1,
+      "hint": "觀察名稱後面有沒有括號。",
+      "why": "沒有呼叫括號，指派的是函式物件。"
+    },
+    {
+      "kind": "choice",
+      "q": "使用 `@with_log` 後，哪個寫法最像這個單層裝飾器的效果？",
+      "choices": [
+        "`work = work(with_log)`",
+        "`work = with_log(work())`",
+        "`work = with_log(work)`"
+      ],
+      "correct": 2,
+      "hint": "裝飾器接收的是原函式，不是它的回傳值。",
+      "why": "先交原工作給裝飾器，再把包裝結果接回名稱。"
+    },
+    {
+      "kind": "choice",
+      "q": "包裝內必須印紀錄也要讓呼叫端拿回原結果，怎麼做？",
+      "choices": [
+        "先記下 `result = job()`，印完再 `return result`",
+        "只印 `job()` 的結果",
+        "外層改成 `return run()`"
+      ],
+      "correct": 0,
+      "hint": "顯示和回傳是兩件事。",
+      "why": "回傳 `result` 才不會把原函式的用途變成只有列印。"
+    },
+    {
+      "kind": "code",
+      "q": "手動包裝 `preview()`，讓呼叫的新函式先印「開始」再回傳原本的「草稿」。最後印回傳值。",
+      "hint": "外層交回函式物件，最後呼叫它。",
+      "run": true,
+      "code": "def track(work):\n    def wrapped():\n        print(\"開始\")\n        return work()\n    return wrapped\n\ndef preview():\n    return \"草稿\"\n\nready = track(preview)\nprint(ready())",
+      "expect": "開始\n草稿",
+      "why": "建立包裝不等於執行它；到最後一行才會先印紀錄。"
+    },
+    {
+      "kind": "code",
+      "q": "寫一個使用 `@track` 的函式，工作中印「核對標題」，順利結束後由裝飾器印「完成」，執行前印「開始」。",
+      "hint": "工作前後各放一行，完成後要保留原本的回傳值。",
+      "run": true,
+      "code": "def track(work):\n    def wrapped():\n        print(\"開始\")\n        result = work()\n        print(\"完成\")\n        return result\n    return wrapped\n\n@track\ndef check():\n    print(\"核對標題\")\n\ncheck()",
+      "expect": "開始\n核對標題\n完成",
+      "why": "紀錄包在工作兩側，不必在原函式內重複寫。"
+    },
+    {
+      "kind": "code",
+      "q": "包裝 `quote(units, rate=3)`，原函式回傳數量乘以費率。包裝後先印「試算」，照原樣轉交引數，最後印 `quote(4, rate=5)` 的回傳值。",
+      "hint": "用 `*args` 和 `**kwargs` 接住再拆開。",
+      "run": true,
+      "code": "def track(work):\n    def wrapped(*args, **kwargs):\n        print(\"試算\")\n        return work(*args, **kwargs)\n    return wrapped\n\n@track\ndef quote(units, rate=3):\n    return units * rate\n\nprint(quote(4, rate=5))",
+      "expect": "試算\n20",
+      "why": "指定的費率五會傳進原函式，不會被包裝忽略。"
+    }
+  ],
+  "workplace": "月結有三個檢查函式，分別核對欄位、交易筆數與報表名稱。裝飾器統一標註每個檢查開始和正常完成，個別函式則只維護檢查規則，不把私有內容印進紀錄。",
+  "checklist": [
+    "我能分辨把函式交出去和立刻呼叫函式。",
+    "我能說清楚 `@` 何時準備包裝、工作何時真正執行。",
+    "我會保留原函式的回傳值並轉交原本的引數。"
+  ],
+  "sources": [
+    {
+      "title": "8. Compound statements: function definitions",
+      "url": "https://docs.python.org/3/reference/compound_stmts.html#function-definitions"
+    },
+    {
+      "title": "Glossary: decorator",
+      "url": "https://docs.python.org/3/glossary.html#term-decorator"
+    },
+    {
+      "title": "functools.wraps",
+      "url": "https://docs.python.org/3/library/functools.html#functools.wraps"
+    }
+  ]
+}

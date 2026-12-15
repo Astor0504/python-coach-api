@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python for 與 while 迴圈：批次核對報表</title>
+<meta name="description" content="用備份檔名與報表清單練習 Python 的 for、while 和 range，學會跳過不適用的資料、提前結束搜尋，再用串列推導式留下需要處理的檔案。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/for-and-while-loops.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python for 與 while 迴圈：批次核對報表">
+<meta property="og:description" content="用備份檔名與報表清單練習 Python 的 for、while 和 range，學會跳過不適用的資料、提前結束搜尋，再用串列推導式留下需要處理的檔案。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/for-and-while-loops.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python for 與 while 迴圈：批次核對報表", "description": "用備份檔名與報表清單練習 Python 的 for、while 和 range，學會跳過不適用的資料、提前結束搜尋，再用串列推導式留下需要處理的檔案。", "url": "https://python-coach-api.vercel.app/lessons/for-and-while-loops.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 8 章</p><h1>for / while 迴圈</h1>
+<div class="goal"><strong>學完這章</strong><p>給你一批報表檔名，你能逐筆檢查、略過非 CSV，並在找到待複核報表後停止搜尋。</p></div>
+<p>想像把待核對的出貨單疊在桌上。<code>for</code> 是照順序拿起清單上的每張單；<code>while</code> 是先問某個條件是否成立，只要成立就再做一輪。換下一張與整疊收起來，也是兩個不同動作。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先把一串檔名逐行印出</a></li><li><a href="#s2">指定批次編號，終點要多留一格</a></li><li><a href="#s3">改用條件控制什麼時候停止</a></li><li><a href="#s4">略過一筆，或找到後就收工</a></li><li><a href="#s5">把篩出的結果留在新串列</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先把一串檔名逐行印出</h2><p>假設月底收到幾份排班表，你要先做一張待核對清單。把檔名放在串列裡，再用 <code>for</code> 一筆一筆取出。冒號後面縮排的兩行是一組，每拿到一個檔名就重做一次。沒有縮排的最後一行在全部做完後才印。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>files = [<span class="s">&quot;排班_一組.csv&quot;</span>, <span class="s">&quot;排班_二組.csv&quot;</span>]
+<span class="k">for</span> filename <span class="k">in</span> files:
+    print(<span class="s">f&quot;待核對：{filename}&quot;</span>)
+    print(<span class="s">&quot;確認欄位&quot;</span>)
+print(<span class="s">&quot;清單列完&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">待核對：排班_一組.csv
+確認欄位
+待核對：排班_二組.csv
+確認欄位
+清單列完</pre></div></div>
+<p>每輪開始時，<code>filename</code> 會被指定為這輪取得的檔名。串列是空的就不進入迴圈，但縮排外的「清單列完」仍會執行。這段只列出文字，沒有打開電腦上的檔案。先讓處理對象可見，確認清單沒選錯，再討論寫檔。</p>
+<h2 id="s2">指定批次編號，終點要多留一格</h2><p>如果本次要排第 2 到第 5 批，只需要產生編號，不必先寫一份長串列。<code>range(2, 6)</code> 會依序提供 2、3、4、5。終點 6 不會取到。要產生從零開始的三個編號，可以用 <code>range(3)</code>；若要從一開始的三個編號，改用 <code>range(1, 4)</code>。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">for</span> batch <span class="k">in</span> range(2, 6):
+    print(<span class="s">f&quot;第 {batch} 批&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">第 2 批
+第 3 批
+第 4 批
+第 5 批</pre></div></div>
+<p>第三個參數是步長。例如 <code>range(2, 8, 2)</code> 會拿到 2、4、6。倒數則用負步長，例如 <code>range(3, 0, -1)</code> 會拿到 3、2、1。步長不能是零；若想往回數，終點也必須比起點小。小心不要把步長當作執行次數。</p>
+<h2 id="s3">改用條件控制什麼時候停止</h2><p>另一種情況是每輪清出至多兩筆待確認事項，直到剩餘筆數變成零。這時可以讓 <code>while</code> 在每輪前重查「還有未完成嗎」。範例用 <code>min(2, pending)</code> 取兩個數字中較小的值，避免最後只剩一筆仍扣兩筆。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>pending = 5
+<span class="k">while</span> pending &gt; 0:
+    finished = min(2, pending)
+    pending = pending - finished
+    print(<span class="s">f&quot;剩下 {pending} 筆&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">剩下 3 筆
+剩下 1 筆
+剩下 0 筆</pre></div></div>
+<p>先用紙筆走一下：五減二剩三，三減二剩一，一減一剩零。到零後，條件在下一輪開始前就不成立，因此沒有第四行。若一開始就是零，連一輪都不會跑。漏寫更新或更新錯變數，可能導致條件永遠成立。遇到這種情況，先停止執行，再找哪一行應該讓條件接近結束。</p>
+<h2 id="s4">略過一筆，或找到後就收工</h2><p>你要找第一個檔名以小寫 <code>.csv</code> 結尾的項目，遇到其他格式就略過，找到便收工。這段只比較檔名，不開檔、不驗證格式或可讀性。<code>endswith()</code> 檢查字串的結尾。若條件成立時執行 <code>continue</code>，本輪接下來的動作都略過，換拿下一筆。<code>break</code> 則結束目前這個迴圈，直接走到迴圈後面。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>files = [<span class="s">&quot;交班.txt&quot;</span>, <span class="s">&quot;庫存.csv&quot;</span>, <span class="s">&quot;退貨.csv&quot;</span>]
+<span class="k">for</span> filename <span class="k">in</span> files:
+    <span class="k">if</span> <span class="k">not</span> filename.endswith(<span class="s">&quot;.csv&quot;</span>):
+        <span class="k">continue</span>
+    print(<span class="s">f&quot;先核對：{filename}&quot;</span>)
+    <span class="k">break</span>
+print(<span class="s">&quot;搜尋結束&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">先核對：庫存.csv
+搜尋結束</pre></div></div>
+<p>把清單換成只有文字檔時，程式只會印出「搜尋結束」，不能把這句當成「一定找到了」。若交接單必須區分結果，可以先用一個布林值記錄尚未找到，命中後改成已找到，再在迴圈外判斷。若要列出所有符合的報表，就不要搜尋到第一份便離開。</p>
+<div class="box"><strong class="label">提醒</strong><p>在 <code>while</code> 中用 <code>continue</code> 更要檢查更新位置。如果計數更新被略過，下一輪可能重複處理同一筆。</p></div>
+<h2 id="s5">把篩出的結果留在新串列</h2><p>有時不是要立刻印出，而是要把篩好的清單交給下一步。當目的只是篩選或轉換每筆資料，可以用串列推導式。讀它時先看 <code>for</code> 後面要走過哪份清單，再看後方的 <code>if</code> 會保留誰，最後看最前面要把什麼放入新清單。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>files = [<span class="s">&quot;庫存.CSV&quot;</span>, <span class="s">&quot;備註.txt&quot;</span>, <span class="s">&quot;到貨.csv&quot;</span>]
+csv_files = [name <span class="k">for</span> name <span class="k">in</span> files <span class="k">if</span> name.lower().endswith(<span class="s">&quot;.csv&quot;</span>)]
+print(csv_files)
+print(len(files))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;庫存.CSV&#x27;, &#x27;到貨.csv&#x27;]
+3</pre></div></div>
+<p>這裡的 <code>lower()</code> 只用在檢查副檔名。放進新串列的仍是原來的 <code>name</code>，所以大寫檔名不會被改掉。<code>len()</code> 顯示原串列仍保留三筆。若同一輪既要記錄原因又要產生好幾項結果，保留普通迴圈，比把所有事擠在一行更好讀。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>最後一個編號少一個</h3><p>先把起點與終點寫在紙上。要包含 5，終點要填 6，不是 5。</p><h3>程式一直印相同的剩餘筆數</h3><p>看迴圈內是否真的更新狀態，也檢查 <code>continue</code> 有沒有跳過更新。</p><h3>後面的好資料也沒處理</h3><p>本來只要略過一筆，若用了 <code>break</code>，後面所有項目都不會被迴圈取到。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 要列出第 4、5、6 批，哪個區間正確？</h3><div class="choices"><button type="button"><code>range(4, 6)</code></button><button type="button"><code>range(4, 7)</code></button><button type="button"><code>range(3, 7)</code></button></div><p class="fb" role="status"></p><template class="hint">提示：終點不包含。</template><template class="why">從 4 出發，碰到 7 前停止，得到 4、5、6。</template><noscript><details><summary>看答案</summary><p><code>range(4, 7)</code>。從 4 出發，碰到 7 前停止，得到 4、5、6。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 你想略過這一筆格式錯誤的資料，但仍檢查下一筆，該用哪個指令？</h3><div class="choices"><button type="button"><code>continue</code></button><button type="button"><code>break</code></button><button type="button">刪掉整個迴圈</button></div><p class="fb" role="status"></p><template class="hint">提示：注意只略過本輪。</template><template class="why"><code>continue</code> 不結束整個迴圈；<code>break</code> 才會。</template><noscript><details><summary>看答案</summary><p><code>continue</code>。<code>continue</code> 不結束整個迴圈；<code>break</code> 才會。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. <code>pending = 0</code> 時，<code>while pending &gt; 0</code> 的內容會執行幾次？</h3><div class="choices"><button type="button">執行一次</button><button type="button">一直執行</button><button type="button">一次都不執行</button></div><p class="fb" role="status"></p><template class="hint">提示：第一次就會先判斷條件。</template><template class="why">第一次檢查為假，不會進到縮排內。</template><noscript><details><summary>看答案</summary><p>一次都不執行。第一次檢查為假，不會進到縮排內。</p></details></noscript></section>
+<section class="q"><h3>4. 印出第 3、6、9 號核對點，每個編號各一行。</h3><details><summary>看提示</summary><p>使用帶步長的 <code>range()</code>。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">for</span> checkpoint <span class="k">in</span> range(3, 10, 3):
+    print(checkpoint)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3
+6
+9</pre></div></div><p>起點為 3，每次加 3，在 10 前停止。</p></details></section>
+<section class="q"><h3>5. 從四筆未整理項目開始，每輪整理一筆，只印每輪剩餘數量。</h3><details><summary>看提示</summary><p>條件查看剩餘數量，先扣再印。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>pending = 4
+<span class="k">while</span> pending &gt; 0:
+    pending = pending - 1
+    print(pending)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3
+2
+1
+0</pre></div></div><p>更新放在縮排內，每一輪都向停止條件靠近。</p></details></section>
+<section class="q"><h3>6. 把 <code>排程.xlsx</code>、<code>簽收.CSV</code>、<code>說明.txt</code>、<code>欠料.csv</code> 篩成只保留 CSV 的串列並印出，維持原檔名。</h3><details><summary>看提示</summary><p>比較時轉小寫，結果保留原值。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>files = [<span class="s">&quot;排程.xlsx&quot;</span>, <span class="s">&quot;簽收.CSV&quot;</span>, <span class="s">&quot;說明.txt&quot;</span>, <span class="s">&quot;欠料.csv&quot;</span>]
+selected = [name <span class="k">for</span> name <span class="k">in</span> files <span class="k">if</span> name.lower().endswith(<span class="s">&quot;.csv&quot;</span>)]
+print(selected)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;簽收.CSV&#x27;, &#x27;欠料.csv&#x27;]</pre></div></div><p>判斷不區分副檔名大小寫，輸出仍可對照原來的檔名。</p></details></section>
+<h2>用在工作上</h2><p>每週客服交接前，先把預計送交的檔名整理成串列，再列出會處理的 CSV 及略過的項目。交接人先確認報表名稱都對得上，再另外設計讀檔或寫出副本的步驟。不要把刪除非 CSV 檔案當成略過格式。</p>
+<h2>自我檢查</h2><ul><li>我能用 <code>for</code> 逐筆處理串列。</li><li>我能說明 <code>range()</code> 哪個數字不包含。</li><li>我能辨認 <code>while</code> 的停止條件和更新行。</li><li>我能區分 <code>break</code> 和 <code>continue</code>，並用串列推導式留下符合條件的檔名。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">Python 官方教學：更多流程控制工具</a></li><li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener" target="_blank">Python 官方教學：資料結構與串列推導式</a></li><li><a href="https://docs.python.org/3/reference/compound_stmts.html" rel="noopener" target="_blank">Python 語言參考：複合陳述式</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="mutable-and-immutable-objects.html" rel="prev">← 第 7 章　可變與不可變物件</a><a href="turtle-graphics.html" rel="next">第 9 章　Turtle 海龜繪圖 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

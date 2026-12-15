@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 可變與不可變物件：搞懂指派、共享參考與複製</title>
+<meta name="description" content="用交班清單和試算報表理解 Python 的指派：名字可以共用同一個物件。練習分辨原地修改、重新指派、淺拷貝與深拷貝，避免讓預覽改到原始資料。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/mutable-and-immutable-objects.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 可變與不可變物件：搞懂指派、共享參考與複製">
+<meta property="og:description" content="用交班清單和試算報表理解 Python 的指派：名字可以共用同一個物件。練習分辨原地修改、重新指派、淺拷貝與深拷貝，避免讓預覽改到原始資料。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/mutable-and-immutable-objects.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 可變與不可變物件：搞懂指派、共享參考與複製", "description": "用交班清單和試算報表理解 Python 的指派：名字可以共用同一個物件。練習分辨原地修改、重新指派、淺拷貝與深拷貝，避免讓預覽改到原始資料。", "url": "https://python-coach-api.vercel.app/lessons/mutable-and-immutable-objects.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 7 章</p><h1>可變與不可變物件</h1>
+<div class="goal"><strong>學完這章</strong><p>給你一段指派或複製程式碼時，你能正確預測改完副本後，原始資料會不會跟著變。</p></div>
+<p>桌上有一張工作清單，貼了「原單」和「試排」兩張便條。便條有兩張，清單仍只有一張。要在試排時不動原單，得準備另一份清單，再把「試排」便條移過去。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先看兩個名字，是否指向同一份資料</a></li><li><a href="#s2">不可變物件也能換新的值</a></li><li><a href="#s3">同樣的內容，不一定是同一份</a></li><li><a href="#s4">把預覽拆出來：先分清要複製幾層</a></li><li><a href="#s5">交給函式時，名稱也只多一份</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先看兩個名字，是否指向同一份資料</h2><p>你想在送出之前加一個測試檔名，於是把 <code>original</code> 指派給 <code>draft</code>。試著預測最後一行。假如你認為指派會影印出第二張清單，這個結果會和想像不一樣。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>original = [<span class="s">&quot;盤點.csv&quot;</span>]
+draft = original
+draft.append(<span class="s">&quot;練習.csv&quot;</span>)
+print(original)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;盤點.csv&#x27;, &#x27;練習.csv&#x27;]</pre></div></div>
+<p><code>=</code> 在這裡只把 <code>draft</code> 這個名稱連到 <code>original</code> 已指向的串列，並沒有複製。<code>append()</code> 直接改那份串列，所以從任一名稱讀取，都會看到同一筆新增資料。這叫原地修改。串列、字典和集合都支援這類操作，因此稱為可變物件。</p>
+<p>若改寫成 <code>draft = [&quot;練習.csv&quot;]</code>，就是讓 <code>draft</code> 改指向新串列，名為 <code>original</code> 的參考沒有跟著移動。讀到等號時，先分辨左邊是整個變數名稱，還是某個容器的欄位。像 <code>draft[0] = ...</code> 是去改容器的第一格，不是讓名稱改指別處。</p>
+<h2 id="s2">不可變物件也能換新的值</h2><p>字串、整數和元組是不可變物件。不可變不是說變數永遠固定，而是不能對原物件的值做原地修改。字串方法可以回傳算好的結果，等號則能讓名稱改指那個結果。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>label = <span class="s">&quot;沙鹿&quot;</span>
+preview = label
+preview = preview + <span class="s">&quot;站&quot;</span>
+print(label)
+print(preview)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">沙鹿
+沙鹿站</pre></div></div>
+<p>原字串不會自己長出一個字。「試印」的名稱改指向新字串，原本的名稱還是指向「沙鹿」。相同道理，<code>total = total + 1</code> 是算出新整數後重新指派。元組不可變是說不能替換裡面放的項目；如果某項本身指向串列，那個串列仍可修改。</p>
+<h2 id="s3">同樣的內容，不一定是同一份</h2><p><code>==</code> 問兩邊的值是否相等，<code>is</code> 問是不是同一個物件。<code>id()</code> 回傳物件的身分整數，同一個仍存在的物件多次查詢會得到同一個數。它不是資料編號，也不適合記進報表供下個月核對。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>listed = [<span class="s">&quot;送件&quot;</span>]
+alias = listed
+separate = [<span class="s">&quot;送件&quot;</span>]
+print(listed == separate)
+print(listed <span class="k">is</span> separate)
+print(id(listed) == id(alias))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">True
+False
+True</pre></div></div>
+<p>前兩行結果一真一假，因為分別建立的兩份串列可以有一樣的內容。最後一行只比較身分，不顯示每次執行可能不同的數字。平常比對文字、整數和清單內容，用 <code>==</code>。不要拿 <code>is</code> 比較相同拼法的字串，因為程式執行時可能共用部分物件，也可能不共用。</p>
+<h2 id="s4">把預覽拆出來：先分清要複製幾層</h2><p>只有一層的字串清單，<code>copy()</code> 就足以讓兩份串列分開。這種複製叫淺拷貝：外層是新的，裡面的項目仍指向原來的物件。字串不可變，不妨共用。但如果裡面是字典或另一個串列，你改到的可能是兩邊共用的內層。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>original = [<span class="s">&quot;排班.xlsx&quot;</span>]
+preview = original.copy()
+preview.append(<span class="s">&quot;備用.xlsx&quot;</span>)
+print(original)
+print(preview)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;排班.xlsx&#x27;]
+[&#x27;排班.xlsx&#x27;, &#x27;備用.xlsx&#x27;]</pre></div></div>
+<p>下面把每日任務放在字典的 <code>tasks</code> 欄，裡面又是一個串列。<code>from copy import deepcopy</code> 是借用 Python 隨附的複製工具。先照抄這行即可，之後的模組章會再解釋怎麼借用別的工具。<code>deepcopy()</code> 在這種普通容器的例子能把內層也分開。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> copy <span class="k">import</span> deepcopy
+
+original = {<span class="s">&quot;tasks&quot;</span>: [<span class="s">&quot;核對&quot;</span>]}
+shallow = original.copy()
+deep = deepcopy(original)
+shallow[<span class="s">&quot;tasks&quot;</span>].append(<span class="s">&quot;暫存&quot;</span>)
+deep[<span class="s">&quot;tasks&quot;</span>].append(<span class="s">&quot;試跑&quot;</span>)
+print(original[<span class="s">&quot;tasks&quot;</span>])
+print(deep[<span class="s">&quot;tasks&quot;</span>])</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;核對&#x27;, &#x27;暫存&#x27;]
+[&#x27;核對&#x27;, &#x27;試跑&#x27;]</pre></div></div>
+<p>如果只是改字典最外層的 <code>folder</code> 字串值，淺拷貝通常就足夠。需要改內層，才明確複製那一層或考慮深拷貝。先想想哪些資料應共用，哪些要獨立，比習慣性地把整個物件都複製更容易查錯。</p>
+<h2 id="s5">交給函式時，名稱也只多一份</h2><p>函式可想成一小段可以重複使用的工作流程。先認識它與資料的關係，不必現在背定義語法。呼叫時，函式內的參數名稱會指向你交進來的物件，不會自動得到一份新副本。</p>
+<p>其他語言常區分「傳值」和「傳參考」。理解 Python 時，可以記成「共用傳進去的物件」：函式若在共享串列上呼叫 <code>append()</code>，外面看得到；若只把參數名指向別的串列，外面的變數不會被改名或改指。要讓函式成為安全的預覽流程，可以先在副本上動手，再交回新結果。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>試排也改了原清單</h3><p>先找 <code>draft = original</code> 是否讓兩個名稱指向同一個物件。只需改外層時，改用 <code>original.copy()</code>。</p><h3>用 <code>id()</code> 當作業務鍵</h3><p>身分是程式執行時辨識物件用的，不適合當會計、案號或檔案識別鍵。改用來源系統提供的穩定編號。</p><h3>有 <code>.copy()</code> 仍改到原始內層</h3><p>看副本和原本是否共用內層串列。視需要複製內層，或對整份結構做深拷貝。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="0"><h3>1. <code>work = approved</code> 後，對 <code>work</code> 指向的串列呼叫 <code>append()</code>。從 <code>approved</code> 讀取會怎樣？</h3><div class="choices"><button type="button">會看到新增項目</button><button type="button">只會看到舊清單</button><button type="button">會得到另一個新串列</button></div><p class="fb" role="status"></p><template class="hint">提示：先問 <code>=</code> 有沒有影印。</template><template class="why">兩個名稱指向同一個物件。</template><noscript><details><summary>看答案</summary><p>會看到新增項目。兩個名稱指向同一個物件。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. <code>label = &quot;未結&quot;</code>、<code>draft = label</code> 後執行 <code>draft = draft + &quot;清&quot;</code>，<code>label</code> 是什麼？</h3><div class="choices"><button type="button"><code>&quot;未結清&quot;</code></button><button type="button"><code>None</code></button><button type="button"><code>&quot;未結&quot;</code></button></div><p class="fb" role="status"></p><template class="hint">提示：增加字元和改便條指向是兩件不同的事。</template><template class="why">字串原值不會改；只有 <code>draft</code> 指向結果。</template><noscript><details><summary>看答案</summary><p><code>&quot;未結&quot;</code>。字串原值不會改；只有 <code>draft</code> 指向結果。</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>3. 要判斷兩份清單的項目與排序是否相同，用哪個運算子？</h3><div class="choices"><button type="button"><code>is</code></button><button type="button"><code>==</code></button><button type="button"><code>=</code></button></div><p class="fb" role="status"></p><template class="hint">提示：你要比較內容，而不是物件身分。</template><template class="why">值相同比較用 <code>==</code>；<code>is</code> 檢查是不是同一個物件。</template><noscript><details><summary>看答案</summary><p><code>==</code>。值相同比較用 <code>==</code>；<code>is</code> 檢查是不是同一個物件。</p></details></noscript></section>
+<section class="q"><h3>4. 從 <code>[&#x27;一月.pdf&#x27;]</code> 複製串列，在副本加上「二月.pdf」，只印原串列的長度和副本的長度。</h3><details><summary>看提示</summary><p>先複製，再用 <code>len()</code> 分別計數。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>report = [<span class="s">&quot;一月.pdf&quot;</span>]
+preview = report.copy()
+preview.append(<span class="s">&quot;二月.pdf&quot;</span>)
+print(len(report))
+print(len(preview))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">1
+2</pre></div></div><p>各自的外層串列獨立。</p></details></section>
+<section class="q"><h3>5. 只用兩次串列建立，做出兩個都含整數 4 的串列。先印內容是否相同，再印是否為同一個物件。</h3><details><summary>看提示</summary><p>不要用 <code>second = first</code> 來建立第二份。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>first = [4]
+second = [4]
+print(first == second)
+print(first <span class="k">is</span> second)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">True
+False</pre></div></div><p>兩個串列的值相等，但身分不同。</p></details></section>
+<section class="q"><h3>6. 原設定 <code>{&quot;export&quot;: [&quot;csv&quot;]}</code> 保持不變，在副本的內層加入 <code>pdf</code>，分兩行印原設定的格式清單與副本清單。</h3><details><summary>看提示</summary><p>用深拷貝隔開字典和裡面的串列。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> copy <span class="k">import</span> deepcopy
+
+settings = {<span class="s">&quot;export&quot;</span>: [<span class="s">&quot;csv&quot;</span>]}
+preview = deepcopy(settings)
+preview[<span class="s">&quot;export&quot;</span>].append(<span class="s">&quot;pdf&quot;</span>)
+print(settings[<span class="s">&quot;export&quot;</span>])
+print(preview[<span class="s">&quot;export&quot;</span>])</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;csv&#x27;]
+[&#x27;csv&#x27;, &#x27;pdf&#x27;]</pre></div></div><p>副本的格式串列和原始的分開，新增不會回寫。</p></details></section>
+<h2>用在工作上</h2><p>交接前要做一份部門報表預覽，先複製要調整的欄位清單。改好後同時印出原版和預覽版的欄位數量，確保同事還能拿原版範本重新匯出。</p>
+<h2>自我檢查</h2><ul><li>我能區分名稱重新指派和容器原地修改。</li><li>我會用 <code>==</code> 比內容，用 <code>is</code> 檢查身分。</li><li>我知道淺拷貝在含有內層容器時為什麼可能不夠。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/reference/datamodel.html" rel="noopener" target="_blank">3. Data model</a></li><li><a href="https://docs.python.org/3/library/functions.html#id" rel="noopener" target="_blank">Built-in functions: id</a></li><li><a href="https://docs.python.org/3/library/copy.html" rel="noopener" target="_blank">copy — Shallow and deep copy operations</a></li><li><a href="https://docs.python.org/3/faq/programming.html#how-do-i-write-a-function-with-output-parameters-call-by-reference" rel="noopener" target="_blank">Programming FAQ: argument passing</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="list-tuple-set-dict-at-work.html" rel="prev">← 第 6 章　容器：List、Tuple、Set、Dict</a><a href="for-and-while-loops.html" rel="next">第 8 章　for / while 迴圈 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

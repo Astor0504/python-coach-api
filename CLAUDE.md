@@ -23,6 +23,12 @@
 - TTS 有前端 Cache API 快取（`tts-v1`，上限 80 條）；formatMessage 整段先 escape 再套 markdown，改渲染邏輯時保持這個順序
 - `og-image.png`（1200×630）與 `robots.txt` 在根目錄；OG meta 已含 og:image/og:url/canonical
 
+## 靜態課文（2026-12-15，`seo` 分支）
+- `lessons/*.html` 是產生的，**不要手改**。課文改 `scripts/lessons/chNN.json`，再依序跑：`python3 scripts/build_lessons.py`、（工作站根目錄）`python3 tools/site_pages.py`、`python3 tools/seo_apply.py python`
+- 樣式 `lessons.css`、互動 `lessons.js`（選擇題、複製）；不呼叫後端
+- `CHAPTERS` 的 `title`、`slug` 要跟 JSON 一致，不一致產生器會停下來
+- 範例的執行結果驗證：`tools/doudou-sites/check.py`（在隔離環境實跑 `run: true` 的程式）
+
 ## 內容風格
 - 目標讀者：程式零基礎、想學 python 做自動化
 - 避免一上來就講 class / OOP；先講自動化腳本、檔案處理、資料整理

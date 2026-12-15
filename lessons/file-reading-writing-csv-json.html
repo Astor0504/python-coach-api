@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 檔案讀寫：用 with 安全讀取文字、CSV 與 JSON</title>
+<meta name="description" content="用虛構的對帳清單練習開啟、逐行讀取和寫入檔案，分辨純文字、CSV 與 JSON，再學會用獨占建立與獨立輸出路徑來保護原始資料。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/file-reading-writing-csv-json.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 檔案讀寫：用 with 安全讀取文字、CSV 與 JSON">
+<meta property="og:description" content="用虛構的對帳清單練習開啟、逐行讀取和寫入檔案，分辨純文字、CSV 與 JSON，再學會用獨占建立與獨立輸出路徑來保護原始資料。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/file-reading-writing-csv-json.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 檔案讀寫：用 with 安全讀取文字、CSV 與 JSON", "description": "用虛構的對帳清單練習開啟、逐行讀取和寫入檔案，分辨純文字、CSV 與 JSON，再學會用獨占建立與獨立輸出路徑來保護原始資料。", "url": "https://python-coach-api.vercel.app/lessons/file-reading-writing-csv-json.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">補充 B</p><h1>檔案 I/O 讀寫</h1>
+<div class="goal"><strong>學完這章</strong><p>能把練習資料寫成文字、CSV 或 JSON，重新讀回其中一欄，並說明程式是否會覆寫原檔。</p></div>
+<p>程式暫時記住的資料像桌上的便條，關掉就可能不見；寫成檔案是抄到指定資料夾。先看文件名稱、放在哪一格，再決定要另開新頁還是在舊頁接著寫。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">先寫一個新檔，再立刻讀回來</a></li><li><a href="#s2">按整份讀、只讀一行，或逐行處理</a></li><li><a href="#s3">有固定欄位的表，交給 CSV 模組</a></li><li><a href="#s4">需要保存巢狀設定，就用 JSON</a></li><li><a href="#s5">辨認路徑、編碼與已存在的輸出</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">先寫一個新檔，再立刻讀回來</h2><p>先練習把一句報表提醒存成文字。同一小段同時建立和讀回檔案，不依賴上一段留下的資料。<code>TemporaryDirectory(dir=&quot;.&quot;)</code> 在目前資料夾建立範例專用暫存資料夾；離開外層 <code>with</code> 時只清理它新建的資料夾。別把正式資料放進這種練習資料夾。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;review.txt&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        f.write(<span class="s">&quot;請核對總額\n&quot;</span>)
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        print(f.read().rstrip(<span class="s">&quot;\n&quot;</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">請核對總額</pre></div></div>
+<p><code>open()</code> 開啟指定路徑，範例的 <code>path.open()</code> 做的是同一件事。<code>with</code> 把檔案交給一個區塊管，區塊結束時會自動關閉，不必在每條分支手動呼叫 <code>close()</code>，中途有例外也會收好。<code>as f</code> 取一個區塊內用的名稱。<code>encoding=&quot;utf-8&quot;</code> 明確指定文字編碼。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">模式</th><th scope="col">作用</th></tr></thead><tbody><tr><td><code>r</code></td><td>讀取；檔案不存在就失敗。</td></tr><tr><td><code>x</code></td><td>獨占建立新檔；同名檔存在就拒絕。</td></tr><tr><td><code>w</code></td><td>新建，或開檔時清空原有內容。</td></tr><tr><td><code>a</code></td><td>接在末尾，不存在則新建。</td></tr><tr><td><code>rb</code>／<code>wb</code></td><td>用位元組讀／寫，不指定文字編碼；<code>wb</code> 同樣會清空原檔。</td></tr></tbody></table></div>
+<p>只想輸出新結果時用 <code>x</code> 並取一個明確檔名。不要把 <code>w</code> 當成會在覆寫前再次詢問的按鈕，它在成功開檔時就可能清空舊內容。這是先用虛構資料練習的原因。</p>
+<h2 id="s2">按整份讀、只讀一行，或逐行處理</h2><p><code>read()</code> 從目前讀到的位置拿到剩下的文字，<code>readline()</code> 只拿下一行，<code>readlines()</code> 把剩下的行做成串列。檔案很大時，用 <code>for line in f</code> 一次處理一行，不必先把整份文件放進記憶體。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;steps.txt&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        f.writelines([<span class="s">&quot;領取資料\n&quot;</span>, <span class="s">&quot;比對差額\n&quot;</span>, <span class="s">&quot;回報結果\n&quot;</span>])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        print(f.readline().rstrip(<span class="s">&quot;\n&quot;</span>))
+        <span class="k">for</span> line <span class="k">in</span> f:
+            print(line.rstrip(<span class="s">&quot;\n&quot;</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">領取資料
+比對差額
+回報結果</pre></div></div>
+<p><code>writelines()</code> 不替每個項目補換行，希望一筆一行就自行加 <code>\n</code>。<code>rstrip(&quot;\n&quot;)</code> 在這裡只拿掉行尾換行，不會把原有的首尾空格一起刪掉。第一行已被 <code>readline()</code> 拿走，後面的迴圈從第二行開始。想從頭重讀，可以關閉再打開。</p>
+<p><code>Path(folder) / &quot;steps.txt&quot;</code> 把資料夾和檔名組合成一條路徑。舊專案也可能看到 <code>os.path.join(folder, &quot;steps.txt&quot;)</code>，它在這裡做同樣的組合工作，但回傳字串。相對路徑從當前工作資料夾解讀，不一定是程式碼所在位置。</p>
+<h2 id="s3">有固定欄位的表，交給 CSV 模組</h2><p>CSV 看起來只是用逗號分欄，但描述也可能自帶逗號。用 <code>split(&quot;,&quot;)</code> 會拆錯欄。標準函式庫 <code>csv</code> 的 writer 和 reader 會遵循 CSV 規則處理引號和逗號，開啟時指定 <code>newline=&quot;&quot;</code>，讓模組處理換行。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> csv
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;check.csv&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        writer = csv.writer(f)
+        writer.writerow([<span class="s">&quot;代號&quot;</span>, <span class="s">&quot;品項&quot;</span>, <span class="s">&quot;數量&quot;</span>])
+        writer.writerow([<span class="s">&quot;0012&quot;</span>, <span class="s">&quot;標籤,備品&quot;</span>, 3])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        rows = list(csv.reader(f))
+        print(len(rows[1]))
+        print(rows[1][1])
+        print(int(rows[1][2]) + 1)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3
+標籤,備品
+4</pre></div></div>
+<p>讀回的數量欄是文字，要先用 <code>int()</code> 才做整數計算。這個例子檔案很小才用 <code>list()</code> 一次讀入；大量資料可逐列走訪。若用外部套件 pandas 的表格功能，要確認代號欄的前導零不能消失，並將輸出另存。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">import</span> pandas <span class="k">as</span> pd
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    source = Path(folder) / <span class="s">&quot;check.csv&quot;</span>
+    target = Path(folder) / <span class="s">&quot;check_export.csv&quot;</span>
+    <span class="k">with</span> source.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        f.write(<span class="s">&quot;代號,品項\n0012,標籤\n&quot;</span>)
+    frame = pd.read_csv(source, encoding=<span class="s">&quot;utf-8&quot;</span>, dtype={<span class="s">&quot;代號&quot;</span>: str})
+    frame.to_csv(target, index=<span class="k">False</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, mode=<span class="s">&quot;x&quot;</span>)
+    print(target.read_text(encoding=<span class="s">&quot;utf-8&quot;</span>), end=<span class="s">&quot;&quot;</span>)</code></pre></div>
+<p>範例自己建立一份有「代號」欄的假資料，再列印輸出檔的原始文字，預期仍看到 <code>0012</code>。<code>index=False</code> 不另外寫出列索引；<code>mode=&quot;x&quot;</code> 不改到既有輸出檔。日後若另存一份結果供核對，先用文字編輯器檢查代號，不要讓試算表自動轉成數字而誤以為原檔漏了零。</p>
+<h2 id="s4">需要保存巢狀設定，就用 JSON</h2><p>若要保存「月份、通知開關、檢查項目」，有些值是一份串列，不適合硬放進 CSV 的單一欄。JSON 能保存這類結構。<code>dump()</code> 對檔案寫入，<code>load()</code> 從檔案讀取；<code>dumps()</code> 和 <code>loads()</code> 則是產生、讀取字串。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> json
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;settings.json&quot;</span>
+    settings = {<span class="s">&quot;notify&quot;</span>: <span class="k">True</span>, <span class="s">&quot;items&quot;</span>: [<span class="s">&quot;幣別&quot;</span>, <span class="s">&quot;金額&quot;</span>]}
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        json.dump(settings, f, ensure_ascii=<span class="k">False</span>, indent=2)
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        result = json.load(f)
+    print(result[<span class="s">&quot;items&quot;</span>][0])
+    text = json.dumps({<span class="s">&quot;rows&quot;</span>: 4})
+    print(json.loads(text)[<span class="s">&quot;rows&quot;</span>])</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">幣別
+4</pre></div></div>
+<p><code>ensure_ascii=False</code> 搭配 UTF-8，讓中文字在輸出檔可直接閱讀。<code>indent=2</code> 只改排版空格，不改資料。普通 JSON 檔只寫一份完整資料，別用附加模式在後面再接另一份完整 JSON。</p>
+<h2 id="s5">辨認路徑、編碼與已存在的輸出</h2><p>若開檔看到 <code>FileNotFoundError</code>，先查工作資料夾、檔名、附檔名。<code>UnicodeDecodeError</code> 通常表示指定編碼不能解讀檔案的位元組。請先向資料提供者確認編碼，或重新匯出為 UTF-8，不要為了讓錯誤消失，就忽略無法讀出的字。</p>
+<p>新檔保護遇到 <code>FileExistsError</code> 時，先保留舊檔、另取清楚的名稱，不用急著改成 <code>w</code>。程式第一次應處理副本或虛構測試資料，只把新結果輸出到已核准的位置。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>誤用 <code>w</code> 開啟原始月報</h3><p><code>w</code> 開檔時會清空舊內容。使用獨占新建模式 <code>x</code> 或先輸出成不同檔名。</p><h3>第三欄之後全部錯位</h3><p>內容有逗號、引號時要交給 <code>csv.reader</code>，不要直接用逗號切字串。</p><h3>用錯編碼後為了跑完把錯誤忽略</h3><p>先核對編碼、檔名與來源，不能忽略會造成資料不完整的問題。</p>
+<h2 id="practice">練習（6 題）</h2><section class="q" data-correct="1"><h3>1. 只允許建立新檔，遇到同名檔必須拒絕。應選哪種模式？</h3><div class="choices"><button type="button"><code>w</code></button><button type="button"><code>x</code></button><button type="button"><code>a</code></button></div><p class="fb" role="status"></p><template class="hint">提示：同名時要拒絕，而不是清空或附加。</template><template class="why"><code>x</code> 使用獨占建立，存在時不會動到舊內容。</template><noscript><details><summary>看答案</summary><p><code>x</code>。<code>x</code> 使用獨占建立，存在時不會動到舊內容。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>2. 要往很大的文字報表找特定資料，哪個方法會逐行處理，不先載入整份內容？</h3><div class="choices"><button type="button"><code>f.readlines()</code></button><button type="button"><code>f.read()</code></button><button type="button"><code>for line in f</code></button></div><p class="fb" role="status"></p><template class="hint">提示：一次只看當前這一行。</template><template class="why">逐行走訪避免在開始前載入所有內容。</template><noscript><details><summary>看答案</summary><p><code>for line in f</code>。逐行走訪避免在開始前載入所有內容。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>3. 有一段 JSON 字串，沒有實體檔，要用哪個工具轉成資料？</h3><div class="choices"><button type="button"><code>json.loads()</code></button><button type="button"><code>json.load()</code></button><button type="button"><code>json.dumps()</code></button></div><p class="fb" role="status"></p><template class="hint">提示：名稱結尾的 s 可在這裡想成 string。</template><template class="why"><code>loads</code> 讀的是字串，<code>load</code> 才會從檔案讀取。</template><noscript><details><summary>看答案</summary><p><code>json.loads()</code>。<code>loads</code> 讀的是字串，<code>load</code> 才會從檔案讀取。</p></details></noscript></section>
+<section class="q"><h3>4. 寫入三個交班項目，每筆一行。讀回時只移除換行，再逐行印出。</h3><details><summary>看提示</summary><p><code>writelines()</code> 不會自己補換行。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;handoff.txt&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        f.writelines([<span class="s">&quot;收件\n&quot;</span>, <span class="s">&quot;核對\n&quot;</span>, <span class="s">&quot;歸檔\n&quot;</span>])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        <span class="k">for</span> line <span class="k">in</span> f:
+            print(line.rstrip(<span class="s">&quot;\n&quot;</span>))</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">收件
+核對
+歸檔</pre></div></div><p>三行的換行由寫入時指定，迴圈逐行讀取。</p></details></section>
+<section class="q"><h3>5. 寫一筆 CSV 記錄，欄位為「範例,甲」與 9，讀回後印第一欄。</h3><details><summary>看提示</summary><p>交給 <code>csv.writer</code> 處理欄位中的逗號。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> csv
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;orders.csv&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        csv.writer(f).writerow([<span class="s">&quot;範例,甲&quot;</span>, 9])
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        <span class="k">for</span> row <span class="k">in</span> csv.reader(f):
+            print(row[0])</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">範例,甲</pre></div></div><p>分隔符號在欄內時，正確寫讀可保留原文字。</p></details></section>
+<section class="q"><h3>6. 用 JSON 檔保存 <code>{&#x27;approved&#x27;: False}</code>，讀回後印這個欄位。</h3><details><summary>看提示</summary><p>先 <code>dump</code> 到檔案，再 <code>load</code>。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> json
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> tempfile <span class="k">import</span> TemporaryDirectory
+
+<span class="k">with</span> TemporaryDirectory(dir=<span class="s">&quot;.&quot;</span>) <span class="k">as</span> folder:
+    path = Path(folder) / <span class="s">&quot;decision.json&quot;</span>
+    <span class="k">with</span> path.open(<span class="s">&quot;x&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        json.dump({<span class="s">&quot;approved&quot;</span>: <span class="k">False</span>}, f)
+    <span class="k">with</span> path.open(<span class="s">&quot;r&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+        data = json.load(f)
+    print(data[<span class="s">&quot;approved&quot;</span>])</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">False</pre></div></div><p>讀回的是 Python 布林值，不是字串。</p></details></section>
+<h2>用在工作上</h2><p>從月報匯出取得 CSV 時，原檔留在唯讀位置。用不同的輸出名建立核對表，先查欄數、前導零與總筆數，確認沒錯再交給同事，不用讓程式回寫原檔。</p>
+<h2>自我檢查</h2><ul><li>我能解釋 <code>r</code>、<code>w</code>、<code>x</code> 和 <code>a</code> 會怎麼碰檔案。</li><li>我會用 <code>with</code> 開檔和用 CSV 模組保留含逗號的欄位。</li><li>我知道 JSON 對檔案和對字串的工具各是哪一個。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/inputoutput.html" rel="noopener" target="_blank">Input and Output</a></li><li><a href="https://docs.python.org/3/library/csv.html" rel="noopener" target="_blank">csv — CSV File Reading and Writing</a></li><li><a href="https://docs.python.org/3/library/json.html" rel="noopener" target="_blank">json — JSON encoder and decoder</a></li><li><a href="https://docs.python.org/3/library/pathlib.html" rel="noopener" target="_blank">pathlib — Object-oriented filesystem paths</a></li><li><a href="https://docs.python.org/3/library/os.path.html" rel="noopener" target="_blank">os.path — Common pathname manipulations</a></li><li><a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html" rel="noopener" target="_blank">pandas.read_csv</a></li><li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_csv.html" rel="noopener" target="_blank">pandas.DataFrame.to_csv</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="git-version-history-and-branches.html" rel="prev">← 補充 A　Git 版本控制</a><a href="type-hints-and-mypy-at-work.html" rel="next">補充 C　Type Hints 型別注解 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

@@ -1,0 +1,236 @@
+{
+  "id": 5,
+  "title": "容器：List、Tuple、Set、Dict",
+  "slug": "list-tuple-set-dict-at-work",
+  "seo_title": "Python List、Tuple、Set、Dict：依名單和報表需求選容器",
+  "description": "用活動名單、寄件清單和匯出設定認識 Python 四種容器。練習新增、更新、移除、查詢和去重，知道何時該用順序、查重或欄位名稱來管理資料。",
+  "goal": "能把有順序的任務、不改的欄位規格、去重的編號和按欄位存取的設定放入適合的容器。",
+  "analogy": "同一個工作桌可以放待辦白板、固定欄位的印刷表、查有沒有報到的名冊，以及用標籤找資料的抽屜。資料長得像，不代表找它或改它的方法也一樣。",
+  "sections": [
+    {
+      "h": "要保留先後順序，用 list 串列",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "今天寄送三份檔案，要保留出件順序。用一對方括號包起檔名，中間用逗號分隔。位置從零開始，所以 `files[0]` 取第一筆。這個位置編號叫索引，跟試算表中從一開始的列號不同。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = [\"目錄.pdf\", \"說明.pdf\"]\nprint(files[0])\nfiles.append(\"同意書.pdf\")\nfiles[1] = \"新版說明.pdf\"\nprint(files)",
+          "expect": "目錄.pdf\n['目錄.pdf', '新版說明.pdf', '同意書.pdf']"
+        },
+        {
+          "type": "p",
+          "text": "`append()` 在尾端加一筆；用索引加等號則取代原本那格。串列可以原地修改，也容許兩筆內容相同。若你確實收到兩張內容一樣的申請單，仍可保留兩張，不必把它們合在一起。"
+        },
+        {
+          "type": "p",
+          "text": "如果處理完第一筆，`files.pop(0)` 會取出並移除第一筆。之後原本的第二筆會變成第一筆。要先保留完整收到的檔名供查核時，不要在原始清單上直接拿掉資料。"
+        }
+      ]
+    },
+    {
+      "h": "順序固定且不換格，用 tuple 元組",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "假設匯出的前三欄依規格必須是編號、部門、金額。你要按位置讀出欄位，卻不希望匯出過程中有人把第二欄換掉。可以用元組保存這份規格，寫法和串列相似，常用圓括號包起。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "columns = (\"編號\", \"部門\", \"金額\")\nprint(columns[1])\nprint(len(columns))\nsingle_column = (\"編號\",)\nprint(len(single_column))",
+          "expect": "部門\n3\n1"
+        },
+        {
+          "type": "p",
+          "text": "元組也能用索引取值，`len()` 會計算項目數。元組建立後不能插入、拿掉或替換自己的項目。只有一項時也要有尾端逗號，否則括號裡只是原本那段字串，不會變成元組。"
+        },
+        {
+          "type": "note",
+          "text": "在這裡選元組是為了表達欄位規格不應原地更動，不是因為它在所有工作都比串列快。若項目裡放的是可變物件，元組並不保證那個物件的內容也不會改。"
+        }
+      ]
+    },
+    {
+      "h": "要查重或去重，用 set 集合",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "同一位訪客可能重複掃碼。若只想知道是否報到，或算出不重複的人數，可以用集合。加入已存在的同一個值，不會增加一筆。下方的 `in` 檢查包含關係，結果是真或假。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "visitors = {\"A12\", \"A12\", \"B04\"}\nvisitors.add(\"C08\")\nprint(len(visitors))\nprint(\"B04\" in visitors)\nvisitors.discard(\"B04\")\nprint(\"B04\" in visitors)",
+          "expect": "3\nTrue\nFalse"
+        },
+        {
+          "type": "p",
+          "text": "`add()` 加一項；`discard()` 移除指定項目，找不到也不會出現錯誤訊息。空集合要用 `set()`，空的大括號是字典。集合的用途不是記錄誰先誰後，也不能用索引拿第一個人。範例只印人數和查詢結果，不依賴集合的顯示順序。"
+        },
+        {
+          "type": "p",
+          "text": "別把去重當成修掉重複紀錄。報到畫面如果需要列出哪張碼掃了幾次，請保留原始串列，另外用集合計算不重複的總人數。兩份資料有不同用途。"
+        }
+      ]
+    },
+    {
+      "h": "要用欄位名稱取值，用 dict 字典",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "圖檔匯出有格式、通知開關與存檔區。與其背第幾格，不如替每個欄位取一個名稱。字典的一筆資料由鍵和值組成，中間用冒號。只要知道鍵，就能找到對應的值。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "settings = {\"format\": \"pdf\", \"notify\": False}\nprint(settings[\"format\"])\nsettings[\"notify\"] = True\nsettings[\"folder\"] = \"審核區\"\nprint(settings[\"notify\"])\nprint(settings.get(\"owner\", \"未指定\"))",
+          "expect": "pdf\nTrue\n未指定"
+        },
+        {
+          "type": "p",
+          "text": "方括號裡放鍵而不是位置。未出現過的鍵會新增一筆，已存在的鍵會換成新值。直接用方括號查不到鍵時會收到 `KeyError`，`get()` 則能在沒有該鍵時給你預設值。若承辦人一定要填，不要用預設值掩蓋缺欄，改成先檢查並提醒。"
+        },
+        {
+          "type": "p",
+          "text": "用 `\"owner\" in settings` 查的是鍵 `owner` 有沒有出現，不是到所有值裡找同樣的文字。只要先想清楚要問的是「有沒有這個欄位」還是「欄位裡寫什麼」，就比較不會選錯用法。"
+        }
+      ]
+    },
+    {
+      "h": "一起看四個選擇",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "整理會議報到資料時，可以用串列保留每次掃描、元組保存固定欄位、集合數出不同人數、字典記錄每位訪客的通知方式。同一個工作不必只選一種容器，重要的是後續怎麼查、怎麼改。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "我需要做什麼",
+            "先試哪種"
+          ],
+          "rows": [
+            [
+              "按順序領取或加待辦",
+              "list 串列"
+            ],
+            [
+              "讓欄位順序固定，不原地換項目",
+              "tuple 元組"
+            ],
+            [
+              "不重複地計數或查是否出現",
+              "set 集合"
+            ],
+            [
+              "照欄位名稱查找或更新",
+              "dict 字典"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "把第一件事寫成 `files[1]`",
+      "text": "索引從零開始。`files[1]` 是第二筆；若串列只有第一筆，這樣會超出範圍。"
+    },
+    {
+      "title": "寫 `files = files.append(...)`",
+      "text": "`append()` 已經改了原來的串列，不回傳新串列。請單獨呼叫 `files.append(...)`。"
+    },
+    {
+      "title": "需要還原掃描順序卻只保留 set",
+      "text": "集合不負責保存順序或重複次數；原始紀錄應保存在串列等有順序的容器。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "記錄各筆請假申請的送達順序，而且允許同一人出現兩次，選哪個？",
+      "choices": [
+        "set 集合",
+        "dict 字典，以人名當鍵",
+        "list 串列"
+      ],
+      "correct": 2,
+      "hint": "想保留順序，也不能吃掉重複申請。",
+      "why": "串列符合兩項需求。"
+    },
+    {
+      "kind": "choice",
+      "q": "一項內容的元組是哪個？",
+      "choices": [
+        "`(\"核對\",)`",
+        "`(\"核對\")`",
+        "`[\"核對\"]`"
+      ],
+      "correct": 0,
+      "hint": "只有一項時檢查逗號。",
+      "why": "尾端逗號形成單項元組；方括號那個是串列。"
+    },
+    {
+      "kind": "choice",
+      "q": "已設定 `settings = {\"notify\": False}`，執行 `\"notify\" in settings` 會得到什麼？",
+      "choices": [
+        "`False`",
+        "`True`",
+        "`KeyError`"
+      ],
+      "correct": 1,
+      "hint": "是在查鍵有沒有出現，還是在問它的值？",
+      "why": "`notify` 這個鍵存在，值 `False` 不影響查詢結果。"
+    },
+    {
+      "kind": "code",
+      "q": "建立要核對的檔名串列「人數.csv、鐘點.csv」，將「合計.csv」加到尾端，印出第三筆。",
+      "hint": "先用 `append()`，從零數到第三格。",
+      "run": true,
+      "code": "files = [\"人數.csv\", \"鐘點.csv\"]\nfiles.append(\"合計.csv\")\nprint(files[2])",
+      "expect": "合計.csv",
+      "why": "尾端新項目是索引二。"
+    },
+    {
+      "kind": "code",
+      "q": "將代碼 A01、A01、B09 放入集合，新增 C08，分兩行印不重複代碼數量和是否含 A01。",
+      "hint": "一個集合不用保存重複的 A01。",
+      "run": true,
+      "code": "codes = {\"A01\", \"A01\", \"B09\"}\ncodes.add(\"C08\")\nprint(len(codes))\nprint(\"A01\" in codes)",
+      "expect": "3\nTrue",
+      "why": "三個不同代碼，A01 仍在集合。"
+    },
+    {
+      "kind": "code",
+      "q": "用字典存下 `format` 是 csv、`notify` 是 `False`，把格式改成 xlsx。分兩行印格式和收件人；收件人鍵 `recipient` 若不存在印「未設定」。",
+      "hint": "更新同一個鍵，並用 `get()` 的第二個參數放預設值。",
+      "run": true,
+      "code": "export = {\"format\": \"csv\", \"notify\": False}\nexport[\"format\"] = \"xlsx\"\nprint(export[\"format\"])\nprint(export.get(\"recipient\", \"未設定\"))",
+      "expect": "xlsx\n未設定",
+      "why": "格式鍵已存在而被更新；未設定的收件人有明確提示。"
+    }
+  ],
+  "workplace": "每月對帳時，原始交易編號留在串列，集合只拿來算不同編號的筆數。再用字典存這次報表的月份與格式，不用在排程裡到處改固定數字。",
+  "checklist": [
+    "我知道哪個容器會保留重複項目和先後順序。",
+    "我能說明單項元組和空集合的正確寫法。",
+    "我能分辨字典用方括號取值和用 `get()` 的差異。"
+  ],
+  "sources": [
+    {
+      "title": "5. Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "title": "Built-in Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html"
+    }
+  ]
+}

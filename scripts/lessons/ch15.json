@@ -1,0 +1,241 @@
+{
+  "id": 14,
+  "title": "錯誤處理與撰寫測試",
+  "slug": "errors-and-tests",
+  "seo_title": "Python 錯誤處理與測試：try、except 和 unittest",
+  "description": "用每月報表筆數與收件紀錄，練習辨認常見錯誤、使用 try 和 except 留下可採取的提醒，再用 unittest 驗證正常值、邊界值與預期的例外。",
+  "goal": "你能在匯入欄位無法轉成數字時保留錯誤提示，並用單元測試驗證報表函式的正常和異常結果。",
+  "analogy": "處理例外像收件櫃設了退件槽。遇到已知道怎麼處理的缺件，就貼上原因退回；遇到沒料想到的故障，應讓人看到問題，不是把缺件單當作已收件。測試則像先拿幾張假單演練，檢查兩個槽有沒有放對。",
+  "sections": [
+    {
+      "h": "讓格式錯誤成為可理解的提示",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "月底會收到不同同事填的筆數。要求填純整數，卻可能收到「未結算」。`int()` 無法把這段文字轉成整數，會引發 `ValueError`。用 `try` 表示先嘗試這段工作，用 `except ValueError` 表示只針對這類問題有預先定好的處理方式。不要因此把尚未結算的資料填成零。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "raw = \"未結算\"\ntry:\n    rows = int(raw)\nexcept ValueError:\n    print(\"筆數不是整數，請退回補填\")\nelse:\n    print(f\"收到 {rows} 筆\")",
+          "expect": "筆數不是整數，請退回補填"
+        },
+        {
+          "type": "p",
+          "text": "若把 `raw` 改成 `\"25\"`，轉換成功，便進到 `else` 印出筆數。這個 `else` 是接在例外處理之後，意思是 `try` 沒有引發例外才執行。讓 `try` 只包住會有預期錯誤的轉換，其餘整理動作放在成功路徑；這樣比較不會把後面真正的程式缺陷誤認成輸入錯誤。"
+        }
+      ]
+    },
+    {
+      "h": "從訊息的最後一行找原因",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "當錯誤沒被接住，終端機列出的呼叫路徑稱為 traceback。先看最下方的例外類型，再往上找自己檔案的行號。這不是說看到錯誤都要包起來，而是先確認是哪種問題。像縮排不對或少冒號，可能連本檔都讀不過，不能指望同一段的 `try` 替你掩蓋。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "常見類型",
+            "工作例子",
+            "先做什麼"
+          ],
+          "rows": [
+            [
+              "`ValueError`",
+              "用 `int()` 轉換「未填」",
+              "查原欄位內容，別補零"
+            ],
+            [
+              "`TypeError`",
+              "把數字和文字直接相加",
+              "確認每個值的型別及單位"
+            ],
+            [
+              "`KeyError`",
+              "字典缺少「單號」卻直接取值",
+              "核對欄名或缺漏規則"
+            ],
+            [
+              "`FileNotFoundError`",
+              "預期的月報不在該位置",
+              "檢查資料夾及檔名"
+            ],
+            [
+              "`ZeroDivisionError`",
+              "以零筆資料算平均",
+              "先定義無資料時應顯示什麼"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "row = {\"件數\": 12}\ntry:\n    order_id = row[\"單號\"]\nexcept KeyError:\n    print(\"缺少單號，這筆留待人工確認\")",
+          "expect": "缺少單號，這筆留待人工確認"
+        },
+        {
+          "type": "p",
+          "text": "這一筆還有件數，但沒有單號。把它列為待核對，比直接當成完整資料更安全。若輸入包含客戶資料，對外提示不要回傳整列內容或完整私人路徑；顯示對方能修正的欄位就好。"
+        }
+      ]
+    },
+    {
+      "h": "收尾與成功是兩回事",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "有些動作不管成功失敗都要做，例如結束一次處理紀錄。`finally` 在正常流程及例外離開 `try` 時都會走到。下面先預告開始，遇到文字筆數時印提醒，最後仍顯示本次檢查結束。`finally` 可用於清理，但不是錯誤捕捉，也不表示本次成功。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "raw = \"待補\"\nprint(\"開始檢查\")\ntry:\n    print(int(raw))\nexcept ValueError:\n    print(\"待補筆數\")\nfinally:\n    print(\"本次檢查結束\")",
+          "expect": "開始檢查\n待補筆數\n本次檢查結束"
+        },
+        {
+          "type": "p",
+          "text": "若改成 `\"12\"`，中間會印出十二，首尾的訊息不變。收尾文字使用「結束」，而不是「成功」，就不會讓交接的人誤以為待補件已處理。清理區塊最好也不要用 `return` 中斷，以免原本該被看見的錯誤被遮掉。"
+        }
+      ]
+    },
+    {
+      "h": "用自訂例外表達報表規則",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "`int(\"-4\")` 可以成功，卻不代表負數是有效的匯入筆數。這時可以在報表函式內用 `raise` 明確回報規則沒滿足。以下 `class` 建立一種新的例外型別，括號表示它屬於 `ValueError` 家族。`pass` 表示沒有另加行為，只是給這種錯誤一個專屬名稱。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "class NegativeRowsError(ValueError):\n    pass\n\ndef imported_rows(value):\n    count = int(value)\n    if count < 0:\n        raise NegativeRowsError(\"匯入筆數不可為負數\")\n    return count\n\ntry:\n    print(imported_rows(\"-4\"))\nexcept NegativeRowsError as error:\n    print(error)",
+          "expect": "匯入筆數不可為負數"
+        },
+        {
+          "type": "p",
+          "text": "這個函式不會吞掉所有錯誤。如果收到 `\"待補\"`，會由轉換本身引發一般的 `ValueError`。其他程式可特別處理負數，或接住較廣泛的 `ValueError`。若兩種處理都排在同一個 `try` 後面，先寫較專門的 `NegativeRowsError`，避免先被較廣的處理攔下。"
+        }
+      ]
+    },
+    {
+      "h": "用小測試保護摘要函式",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "單元測試就是拿小而確定的輸入檢查某段程式。這裡預先選三種情況：一般資料、零筆的邊界、無法轉換的文字。`TestCase` 提供測試工具；測試載入器預設尋找名字以 `test` 開頭的方法；本課慣例寫成 `test_` 加上要驗證的情境。`self` 在這裡代表正在執行測試的物件。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "import unittest\n\ndef count_message(raw):\n    count = int(raw)\n    return f\"已核對 {count} 筆\"\n\nclass CountMessageTest(unittest.TestCase):\n    def test_regular(self):\n        self.assertEqual(count_message(\"8\"), \"已核對 8 筆\")\n\n    def test_zero(self):\n        self.assertEqual(count_message(\"0\"), \"已核對 0 筆\")\n\n    def test_invalid(self):\n        with self.assertRaises(ValueError):\n            count_message(\"待補\")\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(CountMessageTest)\nresult = unittest.TestResult()\nsuite.run(result)\nprint(\"測試數：\", result.testsRun)\nprint(\"全數通過：\", result.wasSuccessful())",
+          "expect": "測試數： 3\n全數通過： True"
+        },
+        {
+          "type": "p",
+          "text": "`assertEqual()` 比較實際結果與你預先寫好的期望值；`with self.assertRaises()` 會檢查區塊內是否真的引發指定例外。最後把三個測試交給測試套件執行，讀出通過狀態。這只是驗證列出的規則，並不代表空格、小數或非常大的數字都符合你的業務要求。若那些也會碰到，先訂規則，再補案例。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "看到不管哪一種錯誤都顯示已完成",
+      "text": "只捕捉你知道如何處理的錯誤，並且區分待處理、失敗與成功。"
+    },
+    {
+      "title": "測試跟著程式用同一條公式算答案",
+      "text": "先從需求獨立算出期望值，否則一個錯誤公式可能同時影響測試和程式。"
+    },
+    {
+      "title": "拿正式檔案反覆觸發測試",
+      "text": "先用人造資料及記憶體中的字串驗證，別覆寫真實日報。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "哪一種最可能由 `int(\"待補\")` 引發？",
+      "choices": [
+        "`FileNotFoundError`",
+        "`ValueError`",
+        "`ZeroDivisionError`"
+      ],
+      "correct": 1,
+      "hint": "值是字串，但內容不能轉成整數。",
+      "why": "遇到接受的型別卻不合法的內容，這裡的轉換引發 ValueError。"
+    },
+    {
+      "kind": "choice",
+      "q": "錯誤發生仍要印出「檢查結束」，適合在哪一區塊？",
+      "choices": [
+        "`finally`",
+        "只放 `try` 成功之後",
+        "只放成功的 `else`"
+      ],
+      "correct": 0,
+      "hint": "收尾不表示成功。",
+      "why": "正常和例外兩條路都會進到 finally 做收尾。"
+    },
+    {
+      "kind": "choice",
+      "q": "你要測試函式會拒收負數，應該檢查哪一件事？",
+      "choices": [
+        "函式名稱包含數字",
+        "呼叫後產生的執行時間",
+        "傳入負數是否引發預先約定的例外"
+      ],
+      "correct": 2,
+      "hint": "測試規則是否生效。",
+      "why": "預期應拒絕資料時，驗證該違規結果而非比對秒數。"
+    },
+    {
+      "kind": "code",
+      "q": "把 `\"未提供\"` 轉成整數，遇到預期的錯誤就印「請補筆數」。",
+      "hint": "只包住 int 轉換並接住 ValueError。",
+      "run": true,
+      "code": "try:\n    print(int(\"未提供\"))\nexcept ValueError:\n    print(\"請補筆數\")",
+      "expect": "請補筆數",
+      "why": "不擅自用零補上缺值。"
+    },
+    {
+      "kind": "code",
+      "q": "定義 `RefundTooLargeError` 並確認退款 130 超過原額 100 時會印「退款超過原額」。",
+      "hint": "自行用 `raise` 報告規則被違反。",
+      "run": true,
+      "code": "class RefundTooLargeError(ValueError):\n    pass\n\ndef subtract_refund(total, refund):\n    if refund > total:\n        raise RefundTooLargeError(\"退款超過原額\")\n    return total - refund\n\ntry:\n    subtract_refund(100, 130)\nexcept RefundTooLargeError as error:\n    print(error)",
+      "expect": "退款超過原額",
+      "why": "算術本身算得出負數；規則需由程式先檢查。"
+    },
+    {
+      "kind": "code",
+      "q": "用 unittest 確認訂單總額 100 扣 100 後為零，最後只印測試是否通過。",
+      "hint": "把核對放在 test_ 開頭的方法中。",
+      "run": true,
+      "code": "import unittest\n\ndef cost_left(total, used):\n    return total - used\n\nclass CostTest(unittest.TestCase):\n    def test_equal(self):\n        self.assertEqual(cost_left(100, 100), 0)\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(CostTest)\nresult = unittest.TestResult()\nsuite.run(result)\nprint(result.wasSuccessful())",
+      "expect": "True",
+      "why": "以固定的邊界值做測試，不比對含執行時間的報告。"
+    }
+  ],
+  "workplace": "發送月報前，把「正常筆數、零筆、文字待補、負筆數」放入一組可重複跑的測試。匯入失敗時先保留問題清單，不產生看似完整的正式版，也不覆寫前一次已核對的報表。",
+  "checklist": [
+    "我能區分格式問題、程式缺陷和工作規則。",
+    "我知道 `except` 收錯誤而 `finally` 負責收尾。",
+    "我能用正常、邊界和異常資料設計小型測試。"
+  ],
+  "sources": [
+    {
+      "title": "Python 官方教學：錯誤與例外",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python 標準函式庫：unittest",
+      "url": "https://docs.python.org/3/library/unittest.html"
+    }
+  ]
+}

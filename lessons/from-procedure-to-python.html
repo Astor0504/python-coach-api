@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 程式設計概論：把流程圖和虛擬碼變成有編號的交班清單</title>
+<meta name="description" content="用交班時的關店清單認識資料結構、演算法、流程圖和虛擬碼。從印一行開始，把三個步驟交給 Python 自動編號，並學會用空清單檢查流程。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/from-procedure-to-python.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 程式設計概論：把流程圖和虛擬碼變成有編號的交班清單">
+<meta property="og:description" content="用交班時的關店清單認識資料結構、演算法、流程圖和虛擬碼。從印一行開始，把三個步驟交給 Python 自動編號，並學會用空清單檢查流程。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/from-procedure-to-python.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 程式設計概論：把流程圖和虛擬碼變成有編號的交班清單", "description": "用交班時的關店清單認識資料結構、演算法、流程圖和虛擬碼。從印一行開始，把三個步驟交給 Python 自動編號，並學會用空清單檢查流程。", "url": "https://python-coach-api.vercel.app/lessons/from-procedure-to-python.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 2 章</p><h1>Python 程式設計概論</h1>
+<div class="goal"><strong>學完這章</strong><p>把一份三步交班流程寫成虛擬碼，再用 Python 依序印出從 1 開始的編號和步驟。</p></div>
+<p>一疊工作卡和一張操作說明，合起來才能讓新人接班。卡片怎麼排是資料結構，從哪一張開始、每一張做什麼、何時停下來，就是演算法。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">從一行清單開始</a></li><li><a href="#s2">把資料和做法拆開看</a></li><li><a href="#s3">先用文字讀流程圖</a></li><li><a href="#s4">用虛擬碼記下做法</a></li><li><a href="#s5">讓 Python 依序取出每一項</a></li><li><a href="#s6">程式是誰在執行？</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">從一行清單開始</h2><p>晚班收店時，督導常在交班清單中間插入新項目。你可以每次手改下面所有編號，也可以先分開記「事情的先後」和「要顯示的號碼」。先看看其中一行應該長什麼樣子。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>print(1, <span class="s">&quot;盤點鑰匙&quot;</span>)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">1 盤點鑰匙</pre></div></div>
+<p>這裡的 <code>print()</code> 會顯示括號裡的兩項資料。中間用英文逗號隔開，輸出時預設留一格空白。數字直接寫，文字用半形引號包起來。目前的編號是我們寫死的，還不能隨順序調整。</p>
+<h2 id="s2">把資料和做法拆開看</h2><p>程式是一組能讓電腦照著執行的指令。設計它時，可以先回答兩個問題：資料要怎麼排？接下來怎麼處理這些資料？這兩個問題分別和「資料結構」及「演算法」有關。</p>
+<p>這張清單有先後順序，有時同一件事還會出現兩次。用串列 <code>list</code> 很合適：把項目依序放進一對方括號，中間用逗號隔開。下面的 <code>=</code> 先替整份串列取名 <code>steps</code>，下一行就能用這個名字找到清單。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>steps = [<span class="s">&quot;盤點鑰匙&quot;</span>, <span class="s">&quot;確認窗戶&quot;</span>, <span class="s">&quot;移交值班簿&quot;</span>]
+print(steps)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">[&#x27;盤點鑰匙&#x27;, &#x27;確認窗戶&#x27;, &#x27;移交值班簿&#x27;]</pre></div></div>
+<p>印出整份串列時，畫面會保留方括號和項目周圍的引號，方便檢查資料。剛才的三件事就是輸入。想把它轉成每行一件、從一開始編號的清單，還需要一套做法。這套能在有限步驟內得到結果的明確做法，就叫演算法。</p>
+<h2 id="s3">先用文字讀流程圖</h2><p>在流程圖裡，橢圓常用來標開始與結束，長方形放處理動作，菱形放有分支的問題，箭頭指向下一步。現在不用畫圖，跟著這張表從第一列往下走，遇到問題就照答案跳到指定位置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">位置</th><th scope="col">內容</th><th scope="col">接下來</th></tr></thead><tbody><tr><td>起點</td><td>準備清單，編號設為 1</td><td>去判斷</td></tr><tr><td>判斷</td><td>還有沒印的項目嗎？</td><td>有就去處理，沒有就結束</td></tr><tr><td>處理</td><td>取下一項，印出編號與文字</td><td>去更新</td></tr><tr><td>更新</td><td>編號加 1</td><td>回到判斷</td></tr><tr><td>結束</td><td>不再取新項目</td><td>停止</td></tr></tbody></table></div>
+<p>實際走一次：第一圈印出鑰匙，第二圈印出窗戶，第三圈印出值班簿。接著還會問一次「還有沒印的項目嗎？」答案是沒有，所以三項資料會經過四次判斷。要是清單本來就空，第一次問完就結束。</p>
+<h2 id="s4">用虛擬碼記下做法</h2><p>虛擬碼是給人讀的步驟草稿，不必套用 Python 的拼法。先寫到同事能拿著一份清單照做即可。這裡用「依序取」代表每次往下一項移動，不需要真的刪除清單裡的字。</p>
+<ul><li>準備下一個要印的編號，從 1 開始。</li><li>依序取出每一項工作；沒有下一項時結束。</li><li>每次先顯示編號和工作，再把下一個編號加 1。</li></ul>
+<p>檢查這份草稿的辦法很簡單：在紙上把「確認窗戶」移到第一項。若你的規則還是把它印成第二項，表示把舊號碼和工作內容綁在一起了。</p>
+<h2 id="s5">讓 Python 依序取出每一項</h2><p>先不編號，只看逐項顯示。<code>for step in steps:</code> 表示依序取出清單中的每一項，暫時用 <code>step</code> 稱呼它。冒號後面換行，下一行往右縮排四個空格，代表它是每一回都要做的動作。重複一段指令的結構稱為迴圈。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>steps = [<span class="s">&quot;盤點鑰匙&quot;</span>, <span class="s">&quot;確認窗戶&quot;</span>, <span class="s">&quot;移交值班簿&quot;</span>]
+<span class="k">for</span> step <span class="k">in</span> steps:
+    print(step)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">盤點鑰匙
+確認窗戶
+移交值班簿</pre></div></div>
+<p>現在加上 <code>enumerate()</code>。它會依序配好編號和項目，<code>start=1</code> 指定第一個編號是 1。逗號左邊的 <code>number</code> 取得編號，右邊的 <code>step</code> 取得那一項工作。你不用另外寫加一的指令。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>steps = [<span class="s">&quot;盤點鑰匙&quot;</span>, <span class="s">&quot;確認窗戶&quot;</span>, <span class="s">&quot;移交值班簿&quot;</span>]
+<span class="k">for</span> number, step <span class="k">in</span> enumerate(steps, start=1):
+    print(number, step)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">1 盤點鑰匙
+2 確認窗戶
+3 移交值班簿</pre></div></div>
+<div class="box"><strong class="label">提醒</strong><p>試著在第一個項目前加上 <code>&quot;清點對講機&quot;,</code>。原來的「盤點鑰匙」會自動變成第 2 項，下面的程式碼不必改。</p></div>
+<h2 id="s6">程式是誰在執行？</h2><p>Python 是程式語言。把程式碼交給 Python 直譯器，它會依照語言規則執行。常用的 CPython 會先把程式碼編成較低階的指令，也叫位元組碼，再由直譯器執行。所以「直譯」不等於完全沒有編譯步驟。</p>
+<p>若把整份程式存成檔案，卻在迴圈那行漏了冒號，即使前面幾行看起來正確，這份檔案也可能在開始執行前就因語法錯誤被拒絕。反過來，程式沒有錯誤訊息，也不代表流程符合工作要求；編號從零開始就是一例。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>第一行編號是 0</h3><p><code>enumerate(steps)</code> 預設從 0 開始。交班清單要從 1 開始，就明寫 <code>start=1</code>。</p><h3>冒號後出現 IndentationError</h3><p><code>for</code> 後面要有縮排的動作。把 <code>print()</code> 移到下一行並縮排四個空格，不要混用定位字元和空格。</p><h3>把整份清單印了三次</h3><p>迴圈裡若寫 <code>print(steps)</code>，印的是整份串列；改用這一回拿到的 <code>step</code>。</p>
+<h2 id="practice">練習（5 題）</h2><section class="q" data-correct="2"><h3>1. 同一張清單要先顯示第 1 項再顯示第 2 項。哪一種做法把資料和編號分開了？</h3><div class="choices"><button type="button">把號碼直接寫進每個工作名稱</button><button type="button">每次輸出後手改編號</button><button type="button">串列只存工作名稱，輸出時依序編號</button></div><p class="fb" role="status"></p><template class="hint">提示：考慮新增第一項後，要改多少行。</template><template class="why">由輸出流程負責編號，插入新項目才不用重寫其他名稱。</template><noscript><details><summary>看答案</summary><p>串列只存工作名稱，輸出時依序編號。由輸出流程負責編號，插入新項目才不用重寫其他名稱。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. 依本章流程，清單沒有任何項目時會怎樣？</h3><div class="choices"><button type="button">判斷一次後停止，不印工作</button><button type="button">先印出編號 1 再停止</button><button type="button">重複把空清單印出來</button></div><p class="fb" role="status"></p><template class="hint">提示：第一次取工作之前先問了什麼？</template><template class="why">判斷在處理之前，沒有下一項就不進入處理。</template><noscript><details><summary>看答案</summary><p>判斷一次後停止，不印工作。判斷在處理之前，沒有下一項就不進入處理。</p></details></noscript></section>
+<section class="q" data-correct="1"><h3>3. 哪一種描述最符合虛擬碼的用途？</h3><div class="choices"><button type="button">能直接由 Python 執行的中文程式</button><button type="button">給人核對流程的步驟草稿</button><button type="button">程式執行後產生的畫面</button></div><p class="fb" role="status"></p><template class="hint">提示：同事還沒學過 Python，也可以先讀什麼？</template><template class="why">虛擬碼記錄做法，不必套用特定程式語言的語法。</template><noscript><details><summary>看答案</summary><p>給人核對流程的步驟草稿。虛擬碼記錄做法，不必套用特定程式語言的語法。</p></details></noscript></section>
+<section class="q"><h3>4. 把「讀取、整理、輸出」三個詞存成串列，每個詞印一行，先不編號。</h3><details><summary>看提示</summary><p>用 <code>for</code> 逐項取出，再印當次那個名字。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>steps = [<span class="s">&quot;讀取&quot;</span>, <span class="s">&quot;整理&quot;</span>, <span class="s">&quot;輸出&quot;</span>]
+<span class="k">for</span> step <span class="k">in</span> steps:
+    print(step)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">讀取
+整理
+輸出</pre></div></div><p>迴圈會走過串列的三項資料。只印當次項目，所以不會看到整組方括號。</p></details></section>
+<section class="q"><h3>5. 交班表第一頁已有第 1、2 項。第二頁是「點交備品」、「鎖櫃」，請讓程式從 3 開始依序印出編號和項目。</h3><details><summary>看提示</summary><p>把 <code>enumerate()</code> 的起始值改成第二頁的第一個號碼。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>steps = [<span class="s">&quot;點交備品&quot;</span>, <span class="s">&quot;鎖櫃&quot;</span>]
+<span class="k">for</span> number, step <span class="k">in</span> enumerate(steps, start=3):
+    print(number, step)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3 點交備品
+4 鎖櫃</pre></div></div><p>起始值只改變顯示的計數，不會跳過串列前兩項。</p></details></section>
+<h2>用在工作上</h2><p>新人接班前，在串列最前面插入「確認值班人員」。用小清單跑一次，核對原第一項是否變成第二項、末項有沒有漏印，再讓主管確認順序。</p>
+<h2>自我檢查</h2><ul><li>我能分開說明交班清單的資料結構和處理規則。</li><li>我能走過有項目和沒有項目兩條流程。</li><li>我能用虛擬碼說明做法，並讓 Python 逐項編號。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/tutorial/interpreter.html" rel="noopener" target="_blank">2. Using the Python Interpreter</a></li><li><a href="https://docs.python.org/3/tutorial/introduction.html" rel="noopener" target="_blank">3. An Informal Introduction to Python</a></li><li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">4. More Control Flow Tools</a></li><li><a href="https://docs.python.org/3/glossary.html" rel="noopener" target="_blank">Glossary</a></li><li><a href="https://docs.python.org/3/library/functions.html" rel="noopener" target="_blank">Built-in functions</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="choose-a-first-python-project.html" rel="prev">← 第 1 章　開始之前：學習動機與目標</a><a href="variables-and-types.html" rel="next">第 3 章　變數、物件型別與運算式 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

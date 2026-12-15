@@ -1,0 +1,208 @@
+{
+  "id": 15,
+  "title": "專案實作：爬蟲 / 遊戲",
+  "slug": "offline-crawler-and-game-projects",
+  "seo_title": "Python 專案實作：離線練爬蟲，做按鍵小遊戲",
+  "description": "用人造公告網頁練習取得、解析與檢查資料，再用交接按鍵小遊戲拆解事件、狀態與畫面。全章的爬蟲素材都離線，不會連網或讀取個人資料。",
+  "goal": "你能從一段自造公告內容取出表題，並為按鍵小遊戲寫出一段可以離開視窗單獨測試的計分規則。",
+  "analogy": "把專案想成收件櫃。收到的東西先放門口，整理的人只接手核對欄位，最後確認結果再發布。小遊戲像櫃檯上的計數器，把接到的按鍵、加分方式和畫面分開，才好找問題。",
+  "sections": [
+    {
+      "h": "把收資料與讀資料拆開",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "抓網頁通常有兩個動作：先取得回應，才從回應中找需要的資料。假設你要做公告標題清單，不必一開始就接上真實網站。自己造兩則公告，先確定程式只拿標題，不會把內文一起帶走。跨頁追著連結取得更多頁面才是進一步的爬行，本章只練習一份離線內容，不追連結。"
+        },
+        {
+          "type": "p",
+          "text": "Requests 可以協助取得 HTTP 回應，並讀取狀態與文字；Beautiful Soup（套件名稱 `beautifulsoup4`，程式中用 `bs4` 匯入）則可接收 HTML 文字，整理成可查找的結構。兩個工具分工不同。下面用手動建立的 `Response` 練習讀狀態。它沒有對任何伺服器送出請求，也沒有真正驗證某個網站可用。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "Requests 是第三方套件；此段只建立模擬回應，不連網。已有套件者可在本機觀察。",
+          "code": "from requests import Response\n\nresponse = Response()\nresponse.status_code = 200\nresponse.raise_for_status()\nprint(\"本地模擬狀態：\", response.status_code)"
+        },
+        {
+          "type": "p",
+          "text": "真實流程中，先確認狀態成功，才檢查內容是不是你預期的格式。網頁即使回傳成功代碼，也可能只顯示暫無公告。不能把成功代碼當成資料已抓到。遇到回應錯誤時應清楚記錄，不能用過去的紀錄假裝這次成功。"
+        }
+      ]
+    },
+    {
+      "h": "用固定頁面練習解析與驗算",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "先假設公告標題都在第二層標題，段落都只是註記。下面用 Beautiful Soup 搭配 Python 的 `html.parser` 解析器，找出這類標題並清掉前後空白。程式碼裡的跳脫符號用來組出標記的角括號，輸入仍是自造的固定字串。`page += ...` 會把右邊的文字接到原字串後面，再讓 `page` 指向新字串。這段沒有讀檔或連網。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "Beautiful Soup 是第三方套件；此段僅解析內建固定字串。",
+          "code": "from bs4 import BeautifulSoup\n\npage = \"\\x3ch2\\x3e 早班設備檢點 \\x3c/h2\\x3e\"\npage += \"\\x3cp\\x3e備註可略過\\x3c/p\\x3e\"\npage += \"\\x3ch2\\x3e 晚班表單抽查 \\x3c/h2\\x3e\"\ndoc = BeautifulSoup(page, \"html.parser\")\nfor item in doc.find_all(\"h2\"):\n    print(item.get_text(strip=True))"
+        },
+        {
+          "type": "p",
+          "text": "預期只會看到「早班設備檢點」和「晚班表單抽查」，不會看到「備註可略過」。同樣的規則也可以用標準函式庫練習。下面自訂一個解析器；讀到開始標記就切換開關，讀到文字時只印開關打開的部分。`feed()` 把離線內容交給解析器，事件來時會呼叫對應的方法。程式先把開關設為關閉。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "from html.parser import HTMLParser\n\nclass Titles(HTMLParser):\n    in_title = False\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.in_title = True\n\n    def handle_endtag(self, tag):\n        if tag == \"h2\":\n            self.in_title = False\n\n    def handle_data(self, data):\n        title = data.strip()\n        if self.in_title and title != \"\":\n            print(title)\n\npage = \"\\x3ch2\\x3e盤點教學\\x3c/h2\\x3e\\x3cp\\x3e內文\\x3c/p\\x3e\"\nparser = Titles()\nparser.feed(page)\nparser.close()",
+          "expect": "盤點教學"
+        },
+        {
+          "type": "p",
+          "text": "這個簡版只示範純文字標題。若標題裡再插入其他標記，一個標題的文字可能分幾次送進來，不能把每次印出的一行都當成一筆公告。若改用真實快照練習，先用內容不含任何人的假資料，並補上沒有標題與有空白標題的情況。"
+        }
+      ]
+    },
+    {
+      "h": "真的要讀網站，先確認有沒有更合適的入口",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "如果網站有官方下載、資料匯出或公開 API，優先使用該入口。仍需要自動讀網頁時，先看網站條款、爬蟲規則及授權範圍；公開可見不等於允許批次擷取或轉載。不要抓取登入後資料、個資、限制存取的內容，也不要繞過阻擋。"
+        },
+        {
+          "type": "p",
+          "text": "獲准後應從少量資料開始，設定等待時間及請求逾時。保留已取得的合法副本，在本機反覆測試，不需要每改一行就重新打網站。遇到網站回報太頻繁或拒絕存取，停止並檢查規則，不擴大併發或換入口硬做。本章沒有任何連網範例。"
+        }
+      ]
+    },
+    {
+      "h": "用另一個小專案練事件與狀態",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "現在改做一個加分練習。收到確認就加一分，遇到取消不改分。先把規則寫成普通函式，不開視窗也能跑。這樣若日後畫面沒更新，可以先區分規則寫錯，還是按鍵未被讀到。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "def update_score(score, action):\n    if action == \"確認\":\n        return score + 1\n    return score\n\nscore = 0\nfor action in [\"確認\", \"取消\", \"確認\"]:\n    score = update_score(score, action)\nprint(score)",
+          "expect": "2"
+        },
+        {
+          "type": "p",
+          "text": "接上 Pygame 時，事件迴圈每輪查看關閉視窗與按鍵事件，再更新狀態，最後重畫視窗。這個縮小版用空白鍵加分，把分數放在視窗標題，不載入字型或圖片。`tick(30)` 限制畫面迴圈每秒最多約三十輪，不是對網站的請求間隔。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": false,
+          "skip_reason": "Pygame 是第三方套件且需桌面視窗；檢查機不開視窗。",
+          "code": "import pygame\n\npygame.init()\nscreen = pygame.display.set_mode((320, 150))\nclock = pygame.time.Clock()\nscore = 0\nrunning = True\npygame.display.set_caption(\"交接計分：0\")\n\nwhile running:\n    for event in pygame.event.get():\n        if event.type == pygame.QUIT:\n            running = False\n            break\n        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:\n            score = score + 1\n            pygame.display.set_caption(f\"交接計分：{score}\")\n    if not running:\n        break\n    screen.fill((235, 244, 248))\n    pygame.display.flip()\n    clock.tick(30)\n\npygame.quit()"
+        },
+        {
+          "type": "p",
+          "text": "若按鍵有反應但分數不符合預期，把事件記成幾個固定字串，再用前面的純函式重跑。加入新規則時也一樣，例如空白鍵才計分、取消不計分，用測試清單就能先驗清楚，不必一遍又一遍用手點。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "抓不到標題就先補成零則",
+      "text": "規則不符、資料為空和網站拒絕要分開標示；這些不是同一個結果。"
+    },
+    {
+      "title": "每次改解析方式都重新請求網站",
+      "text": "用已獲授權的離線快照或自己造資料做練習。"
+    },
+    {
+      "title": "遊戲視窗無法關閉",
+      "text": "要處理視窗的關閉事件，並真的讓外層迴圈停止，而不只跳過眼前按鍵。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "你要反覆修正網頁解析規則，先用哪種資料最合適？",
+      "choices": [
+        "每改一行就重新讀取真實網站",
+        "固定且無個資的本地樣本",
+        "先登入再複製私人名單"
+      ],
+      "correct": 1,
+      "hint": "修解析規則不需要連網。",
+      "why": "本地樣本有可重現的輸入，也不會造成網站負擔。"
+    },
+    {
+      "kind": "choice",
+      "q": "Requests 與 Beautiful Soup 在典型流程各做什麼？",
+      "choices": [
+        "前者取得回應，後者解析網頁文字",
+        "兩者都只能畫視窗",
+        "前者必定驗證資料正確，後者只負責連網"
+      ],
+      "correct": 0,
+      "hint": "分清楚取資料與整理資料。",
+      "why": "取得回應和抽出欄位是兩步，HTTP 成功也不會保證資料內容正確。"
+    },
+    {
+      "kind": "choice",
+      "q": "收到視窗關閉事件，程式應做什麼？",
+      "choices": [
+        "把分數一直加到零",
+        "停止處理所有其他程式，但保留遊戲迴圈",
+        "讓遊戲迴圈結束，然後釋放視窗資源"
+      ],
+      "correct": 2,
+      "hint": "結束迴圈才能正常收尾。",
+      "why": "把執行旗標改為否，讓程式離開迴圈並關閉 Pygame。"
+    },
+    {
+      "kind": "code",
+      "q": "用標準函式庫對一段自造 HTML 計數，找出有幾個二級標題標記，不用取得標題文字。",
+      "hint": "在 `handle_starttag` 檢查標記，命中才加一。數字的 `count += 1` 就是算出原值加一，再把結果指定回 `count`。",
+      "run": true,
+      "code": "from html.parser import HTMLParser\n\nclass SectionCounter(HTMLParser):\n    count = 0\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"h2\":\n            self.count += 1\n\npage = \"\\x3ch2\\x3e入庫\\x3c/h2\\x3e\\x3cp\\x3e盤點\\x3c/p\\x3e\\x3ch2\\x3e出貨\\x3c/h2\\x3e\"\nparser = SectionCounter()\nparser.feed(page)\nparser.close()\nprint(parser.count)",
+      "expect": "2",
+      "why": "兩個 h2 開始標記各算一次，段落不算。"
+    },
+    {
+      "kind": "code",
+      "q": "改成一次有效確認加兩分。用「確認、忽略、確認、確認」四個事件測試，從零起算並印出分數。",
+      "hint": "先完成普通函式，不開圖形視窗。",
+      "run": true,
+      "code": "def update_score(score, action):\n    if action == \"確認\":\n        return score + 2\n    return score\n\nscore = 0\nfor action in [\"確認\", \"忽略\", \"確認\", \"確認\"]:\n    score = update_score(score, action)\nprint(score)",
+      "expect": "6",
+      "why": "三次確認各加二分，忽略不改變分數。"
+    }
+  ],
+  "workplace": "假設行政同事提供了可使用的公告匯出，先把純文字標題整理成清單，再拿自造範例驗證篇數。若還要讓同事在畫面上核對，可另做一個簡單計數視窗，讓資料整理不依賴視窗是否開著。不要把輸入材料當成可任意轉傳的內容。",
+  "checklist": [
+    "我能把取得資料和解析內容分成兩步。",
+    "我能用本地樣本核對擷取值，不以回應代碼代替資料檢查。",
+    "我能說出事件、狀態和畫面更新的順序。"
+  ],
+  "sources": [
+    {
+      "title": "Python 標準函式庫：HTMLParser",
+      "url": "https://docs.python.org/3/library/html.parser.html"
+    },
+    {
+      "title": "Requests 官方文件：快速入門",
+      "url": "https://requests.readthedocs.io/en/latest/user/quickstart/"
+    },
+    {
+      "title": "Beautiful Soup 官方文件：解析與搜尋",
+      "url": "https://www.crummy.com/software/BeautifulSoup/bs4/doc/"
+    },
+    {
+      "title": "Pygame 官方文件：事件",
+      "url": "https://www.pygame.org/docs/ref/event.html"
+    },
+    {
+      "title": "Pygame 官方文件：時間",
+      "url": "https://www.pygame.org/docs/ref/time.html"
+    }
+  ]
+}

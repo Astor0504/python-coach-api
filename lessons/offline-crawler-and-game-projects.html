@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 專案實作：離線練爬蟲，做按鍵小遊戲</title>
+<meta name="description" content="用人造公告網頁練習取得、解析與檢查資料，再用交接按鍵小遊戲拆解事件、狀態與畫面。全章的爬蟲素材都離線，不會連網或讀取個人資料。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/lessons/offline-crawler-and-game-projects.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 專案實作：離線練爬蟲，做按鍵小遊戲">
+<meta property="og:description" content="用人造公告網頁練習取得、解析與檢查資料，再用交接按鍵小遊戲拆解事件、狀態與畫面。全章的爬蟲素材都離線，不會連網或讀取個人資料。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/lessons/offline-crawler-and-game-projects.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python 專案實作：離線練爬蟲，做按鍵小遊戲", "description": "用人造公告網頁練習取得、解析與檢查資料，再用交接按鍵小遊戲拆解事件、狀態與畫面。全章的爬蟲素材都離線，不會連網或讀取個人資料。", "url": "https://python-coach-api.vercel.app/lessons/offline-crawler-and-game-projects.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="index.html">課程目錄</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker">第 16 章</p><h1>專案實作：爬蟲 / 遊戲</h1>
+<div class="goal"><strong>學完這章</strong><p>你能從一段自造公告內容取出表題，並為按鍵小遊戲寫出一段可以離開視窗單獨測試的計分規則。</p></div>
+<p>把專案想成收件櫃。收到的東西先放門口，整理的人只接手核對欄位，最後確認結果再發布。小遊戲像櫃檯上的計數器，把接到的按鍵、加分方式和畫面分開，才好找問題。</p>
+<nav class="toc" aria-label="本章內容"><strong>本章內容</strong><ol><li><a href="#s1">把收資料與讀資料拆開</a></li><li><a href="#s2">用固定頁面練習解析與驗算</a></li><li><a href="#s3">真的要讀網站，先確認有沒有更合適的入口</a></li><li><a href="#s4">用另一個小專案練事件與狀態</a></li><li><a href="#mistakes">常見錯誤</a></li><li><a href="#practice">練習</a></li></ol></nav>
+<h2 id="s1">把收資料與讀資料拆開</h2><p>抓網頁通常有兩個動作：先取得回應，才從回應中找需要的資料。假設你要做公告標題清單，不必一開始就接上真實網站。自己造兩則公告，先確定程式只拿標題，不會把內文一起帶走。跨頁追著連結取得更多頁面才是進一步的爬行，本章只練習一份離線內容，不追連結。</p>
+<p>Requests 可以協助取得 HTTP 回應，並讀取狀態與文字；Beautiful Soup（套件名稱 <code>beautifulsoup4</code>，程式中用 <code>bs4</code> 匯入）則可接收 HTML 文字，整理成可查找的結構。兩個工具分工不同。下面用手動建立的 <code>Response</code> 練習讀狀態。它沒有對任何伺服器送出請求，也沒有真正驗證某個網站可用。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> requests <span class="k">import</span> Response
+
+response = Response()
+response.status_code = 200
+response.raise_for_status()
+print(<span class="s">&quot;本地模擬狀態：&quot;</span>, response.status_code)</code></pre></div>
+<p>真實流程中，先確認狀態成功，才檢查內容是不是你預期的格式。網頁即使回傳成功代碼，也可能只顯示暫無公告。不能把成功代碼當成資料已抓到。遇到回應錯誤時應清楚記錄，不能用過去的紀錄假裝這次成功。</p>
+<h2 id="s2">用固定頁面練習解析與驗算</h2><p>先假設公告標題都在第二層標題，段落都只是註記。下面用 Beautiful Soup 搭配 Python 的 <code>html.parser</code> 解析器，找出這類標題並清掉前後空白。程式碼裡的跳脫符號用來組出標記的角括號，輸入仍是自造的固定字串。<code>page += ...</code> 會把右邊的文字接到原字串後面，再讓 <code>page</code> 指向新字串。這段沒有讀檔或連網。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> bs4 <span class="k">import</span> BeautifulSoup
+
+page = <span class="s">&quot;\x3ch2\x3e 早班設備檢點 \x3c/h2\x3e&quot;</span>
+page += <span class="s">&quot;\x3cp\x3e備註可略過\x3c/p\x3e&quot;</span>
+page += <span class="s">&quot;\x3ch2\x3e 晚班表單抽查 \x3c/h2\x3e&quot;</span>
+doc = BeautifulSoup(page, <span class="s">&quot;html.parser&quot;</span>)
+<span class="k">for</span> item <span class="k">in</span> doc.find_all(<span class="s">&quot;h2&quot;</span>):
+    print(item.get_text(strip=<span class="k">True</span>))</code></pre></div>
+<p>預期只會看到「早班設備檢點」和「晚班表單抽查」，不會看到「備註可略過」。同樣的規則也可以用標準函式庫練習。下面自訂一個解析器；讀到開始標記就切換開關，讀到文字時只印開關打開的部分。<code>feed()</code> 把離線內容交給解析器，事件來時會呼叫對應的方法。程式先把開關設為關閉。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> html.parser <span class="k">import</span> HTMLParser
+
+<span class="k">class</span> Titles(HTMLParser):
+    in_title = <span class="k">False</span>
+
+    <span class="k">def</span> handle_starttag(self, tag, attrs):
+        <span class="k">if</span> tag == <span class="s">&quot;h2&quot;</span>:
+            self.in_title = <span class="k">True</span>
+
+    <span class="k">def</span> handle_endtag(self, tag):
+        <span class="k">if</span> tag == <span class="s">&quot;h2&quot;</span>:
+            self.in_title = <span class="k">False</span>
+
+    <span class="k">def</span> handle_data(self, data):
+        title = data.strip()
+        <span class="k">if</span> self.in_title <span class="k">and</span> title != <span class="s">&quot;&quot;</span>:
+            print(title)
+
+page = <span class="s">&quot;\x3ch2\x3e盤點教學\x3c/h2\x3e\x3cp\x3e內文\x3c/p\x3e&quot;</span>
+parser = Titles()
+parser.feed(page)
+parser.close()</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">盤點教學</pre></div></div>
+<p>這個簡版只示範純文字標題。若標題裡再插入其他標記，一個標題的文字可能分幾次送進來，不能把每次印出的一行都當成一筆公告。若改用真實快照練習，先用內容不含任何人的假資料，並補上沒有標題與有空白標題的情況。</p>
+<h2 id="s3">真的要讀網站，先確認有沒有更合適的入口</h2><p>如果網站有官方下載、資料匯出或公開 API，優先使用該入口。仍需要自動讀網頁時，先看網站條款、爬蟲規則及授權範圍；公開可見不等於允許批次擷取或轉載。不要抓取登入後資料、個資、限制存取的內容，也不要繞過阻擋。</p>
+<p>獲准後應從少量資料開始，設定等待時間及請求逾時。保留已取得的合法副本，在本機反覆測試，不需要每改一行就重新打網站。遇到網站回報太頻繁或拒絕存取，停止並檢查規則，不擴大併發或換入口硬做。本章沒有任何連網範例。</p>
+<h2 id="s4">用另一個小專案練事件與狀態</h2><p>現在改做一個加分練習。收到確認就加一分，遇到取消不改分。先把規則寫成普通函式，不開視窗也能跑。這樣若日後畫面沒更新，可以先區分規則寫錯，還是按鍵未被讀到。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> update_score(score, action):
+    <span class="k">if</span> action == <span class="s">&quot;確認&quot;</span>:
+        <span class="k">return</span> score + 1
+    <span class="k">return</span> score
+
+score = 0
+<span class="k">for</span> action <span class="k">in</span> [<span class="s">&quot;確認&quot;</span>, <span class="s">&quot;取消&quot;</span>, <span class="s">&quot;確認&quot;</span>]:
+    score = update_score(score, action)
+print(score)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">2</pre></div></div>
+<p>接上 Pygame 時，事件迴圈每輪查看關閉視窗與按鍵事件，再更新狀態，最後重畫視窗。這個縮小版用空白鍵加分，把分數放在視窗標題，不載入字型或圖片。<code>tick(30)</code> 限制畫面迴圈每秒最多約三十輪，不是對網站的請求間隔。</p>
+<div class="code"><header><span>Python（請在自己的電腦執行）</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">import</span> pygame
+
+pygame.init()
+screen = pygame.display.set_mode((320, 150))
+clock = pygame.time.Clock()
+score = 0
+running = <span class="k">True</span>
+pygame.display.set_caption(<span class="s">&quot;交接計分：0&quot;</span>)
+
+<span class="k">while</span> running:
+    <span class="k">for</span> event <span class="k">in</span> pygame.event.get():
+        <span class="k">if</span> event.type == pygame.QUIT:
+            running = <span class="k">False</span>
+            <span class="k">break</span>
+        <span class="k">if</span> event.type == pygame.KEYDOWN <span class="k">and</span> event.key == pygame.K_SPACE:
+            score = score + 1
+            pygame.display.set_caption(<span class="s">f&quot;交接計分：{score}&quot;</span>)
+    <span class="k">if</span> <span class="k">not</span> running:
+        <span class="k">break</span>
+    screen.fill((235, 244, 248))
+    pygame.display.flip()
+    clock.tick(30)
+
+pygame.quit()</code></pre></div>
+<p>若按鍵有反應但分數不符合預期，把事件記成幾個固定字串，再用前面的純函式重跑。加入新規則時也一樣，例如空白鍵才計分、取消不計分，用測試清單就能先驗清楚，不必一遍又一遍用手點。</p>
+<h2 id="mistakes">常見錯誤</h2><h3>抓不到標題就先補成零則</h3><p>規則不符、資料為空和網站拒絕要分開標示；這些不是同一個結果。</p><h3>每次改解析方式都重新請求網站</h3><p>用已獲授權的離線快照或自己造資料做練習。</p><h3>遊戲視窗無法關閉</h3><p>要處理視窗的關閉事件，並真的讓外層迴圈停止，而不只跳過眼前按鍵。</p>
+<h2 id="practice">練習（5 題）</h2><section class="q" data-correct="1"><h3>1. 你要反覆修正網頁解析規則，先用哪種資料最合適？</h3><div class="choices"><button type="button">每改一行就重新讀取真實網站</button><button type="button">固定且無個資的本地樣本</button><button type="button">先登入再複製私人名單</button></div><p class="fb" role="status"></p><template class="hint">提示：修解析規則不需要連網。</template><template class="why">本地樣本有可重現的輸入，也不會造成網站負擔。</template><noscript><details><summary>看答案</summary><p>固定且無個資的本地樣本。本地樣本有可重現的輸入，也不會造成網站負擔。</p></details></noscript></section>
+<section class="q" data-correct="0"><h3>2. Requests 與 Beautiful Soup 在典型流程各做什麼？</h3><div class="choices"><button type="button">前者取得回應，後者解析網頁文字</button><button type="button">兩者都只能畫視窗</button><button type="button">前者必定驗證資料正確，後者只負責連網</button></div><p class="fb" role="status"></p><template class="hint">提示：分清楚取資料與整理資料。</template><template class="why">取得回應和抽出欄位是兩步，HTTP 成功也不會保證資料內容正確。</template><noscript><details><summary>看答案</summary><p>前者取得回應，後者解析網頁文字。取得回應和抽出欄位是兩步，HTTP 成功也不會保證資料內容正確。</p></details></noscript></section>
+<section class="q" data-correct="2"><h3>3. 收到視窗關閉事件，程式應做什麼？</h3><div class="choices"><button type="button">把分數一直加到零</button><button type="button">停止處理所有其他程式，但保留遊戲迴圈</button><button type="button">讓遊戲迴圈結束，然後釋放視窗資源</button></div><p class="fb" role="status"></p><template class="hint">提示：結束迴圈才能正常收尾。</template><template class="why">把執行旗標改為否，讓程式離開迴圈並關閉 Pygame。</template><noscript><details><summary>看答案</summary><p>讓遊戲迴圈結束，然後釋放視窗資源。把執行旗標改為否，讓程式離開迴圈並關閉 Pygame。</p></details></noscript></section>
+<section class="q"><h3>4. 用標準函式庫對一段自造 HTML 計數，找出有幾個二級標題標記，不用取得標題文字。</h3><details><summary>看提示</summary><p>在 <code>handle_starttag</code> 檢查標記，命中才加一。數字的 <code>count += 1</code> 就是算出原值加一，再把結果指定回 <code>count</code>。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">from</span> html.parser <span class="k">import</span> HTMLParser
+
+<span class="k">class</span> SectionCounter(HTMLParser):
+    count = 0
+
+    <span class="k">def</span> handle_starttag(self, tag, attrs):
+        <span class="k">if</span> tag == <span class="s">&quot;h2&quot;</span>:
+            self.count += 1
+
+page = <span class="s">&quot;\x3ch2\x3e入庫\x3c/h2\x3e\x3cp\x3e盤點\x3c/p\x3e\x3ch2\x3e出貨\x3c/h2\x3e&quot;</span>
+parser = SectionCounter()
+parser.feed(page)
+parser.close()
+print(parser.count)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">2</pre></div></div><p>兩個 h2 開始標記各算一次，段落不算。</p></details></section>
+<section class="q"><h3>5. 改成一次有效確認加兩分。用「確認、忽略、確認、確認」四個事件測試，從零起算並印出分數。</h3><details><summary>看提示</summary><p>先完成普通函式，不開圖形視窗。</p></details><details><summary>看參考答案</summary><div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code><span class="k">def</span> update_score(score, action):
+    <span class="k">if</span> action == <span class="s">&quot;確認&quot;</span>:
+        <span class="k">return</span> score + 2
+    <span class="k">return</span> score
+
+score = 0
+<span class="k">for</span> action <span class="k">in</span> [<span class="s">&quot;確認&quot;</span>, <span class="s">&quot;忽略&quot;</span>, <span class="s">&quot;確認&quot;</span>, <span class="s">&quot;確認&quot;</span>]:
+    score = update_score(score, action)
+print(score)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">6</pre></div></div><p>三次確認各加二分，忽略不改變分數。</p></details></section>
+<h2>用在工作上</h2><p>假設行政同事提供了可使用的公告匯出，先把純文字標題整理成清單，再拿自造範例驗證篇數。若還要讓同事在畫面上核對，可另做一個簡單計數視窗，讓資料整理不依賴視窗是否開著。不要把輸入材料當成可任意轉傳的內容。</p>
+<h2>自我檢查</h2><ul><li>我能把取得資料和解析內容分成兩步。</li><li>我能用本地樣本核對擷取值，不以回應代碼代替資料檢查。</li><li>我能說出事件、狀態和畫面更新的順序。</li></ul>
+<h2>官方文件</h2><ul class="sources"><li><a href="https://docs.python.org/3/library/html.parser.html" rel="noopener" target="_blank">Python 標準函式庫：HTMLParser</a></li><li><a href="https://requests.readthedocs.io/en/latest/user/quickstart/" rel="noopener" target="_blank">Requests 官方文件：快速入門</a></li><li><a href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" rel="noopener" target="_blank">Beautiful Soup 官方文件：解析與搜尋</a></li><li><a href="https://www.pygame.org/docs/ref/event.html" rel="noopener" target="_blank">Pygame 官方文件：事件</a></li><li><a href="https://www.pygame.org/docs/ref/time.html" rel="noopener" target="_blank">Pygame 官方文件：時間</a></li></ul>
+<nav class="next" aria-label="前後章"><a href="errors-and-tests.html" rel="prev">← 第 15 章　錯誤處理與撰寫測試</a><a href="git-version-history-and-branches.html" rel="next">補充 A　Git 版本控制 →</a></nav>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

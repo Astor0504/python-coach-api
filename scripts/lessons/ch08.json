@@ -1,0 +1,215 @@
+{
+  "id": 7,
+  "title": "for / while 迴圈",
+  "slug": "for-and-while-loops",
+  "seo_title": "Python for 與 while 迴圈：批次核對報表",
+  "description": "用備份檔名與報表清單練習 Python 的 for、while 和 range，學會跳過不適用的資料、提前結束搜尋，再用串列推導式留下需要處理的檔案。",
+  "goal": "給你一批報表檔名，你能逐筆檢查、略過非 CSV，並在找到待複核報表後停止搜尋。",
+  "analogy": "想像把待核對的出貨單疊在桌上。`for` 是照順序拿起清單上的每張單；`while` 是先問某個條件是否成立，只要成立就再做一輪。換下一張與整疊收起來，也是兩個不同動作。",
+  "sections": [
+    {
+      "h": "先把一串檔名逐行印出",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "假設月底收到幾份排班表，你要先做一張待核對清單。把檔名放在串列裡，再用 `for` 一筆一筆取出。冒號後面縮排的兩行是一組，每拿到一個檔名就重做一次。沒有縮排的最後一行在全部做完後才印。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = [\"排班_一組.csv\", \"排班_二組.csv\"]\nfor filename in files:\n    print(f\"待核對：{filename}\")\n    print(\"確認欄位\")\nprint(\"清單列完\")",
+          "expect": "待核對：排班_一組.csv\n確認欄位\n待核對：排班_二組.csv\n確認欄位\n清單列完"
+        },
+        {
+          "type": "p",
+          "text": "每輪開始時，`filename` 會被指定為這輪取得的檔名。串列是空的就不進入迴圈，但縮排外的「清單列完」仍會執行。這段只列出文字，沒有打開電腦上的檔案。先讓處理對象可見，確認清單沒選錯，再討論寫檔。"
+        }
+      ]
+    },
+    {
+      "h": "指定批次編號，終點要多留一格",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "如果本次要排第 2 到第 5 批，只需要產生編號，不必先寫一份長串列。`range(2, 6)` 會依序提供 2、3、4、5。終點 6 不會取到。要產生從零開始的三個編號，可以用 `range(3)`；若要從一開始的三個編號，改用 `range(1, 4)`。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "for batch in range(2, 6):\n    print(f\"第 {batch} 批\")",
+          "expect": "第 2 批\n第 3 批\n第 4 批\n第 5 批"
+        },
+        {
+          "type": "p",
+          "text": "第三個參數是步長。例如 `range(2, 8, 2)` 會拿到 2、4、6。倒數則用負步長，例如 `range(3, 0, -1)` 會拿到 3、2、1。步長不能是零；若想往回數，終點也必須比起點小。小心不要把步長當作執行次數。"
+        }
+      ]
+    },
+    {
+      "h": "改用條件控制什麼時候停止",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "另一種情況是每輪清出至多兩筆待確認事項，直到剩餘筆數變成零。這時可以讓 `while` 在每輪前重查「還有未完成嗎」。範例用 `min(2, pending)` 取兩個數字中較小的值，避免最後只剩一筆仍扣兩筆。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "pending = 5\nwhile pending > 0:\n    finished = min(2, pending)\n    pending = pending - finished\n    print(f\"剩下 {pending} 筆\")",
+          "expect": "剩下 3 筆\n剩下 1 筆\n剩下 0 筆"
+        },
+        {
+          "type": "p",
+          "text": "先用紙筆走一下：五減二剩三，三減二剩一，一減一剩零。到零後，條件在下一輪開始前就不成立，因此沒有第四行。若一開始就是零，連一輪都不會跑。漏寫更新或更新錯變數，可能導致條件永遠成立。遇到這種情況，先停止執行，再找哪一行應該讓條件接近結束。"
+        }
+      ]
+    },
+    {
+      "h": "略過一筆，或找到後就收工",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "你要找第一個檔名以小寫 `.csv` 結尾的項目，遇到其他格式就略過，找到便收工。這段只比較檔名，不開檔、不驗證格式或可讀性。`endswith()` 檢查字串的結尾。若條件成立時執行 `continue`，本輪接下來的動作都略過，換拿下一筆。`break` 則結束目前這個迴圈，直接走到迴圈後面。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = [\"交班.txt\", \"庫存.csv\", \"退貨.csv\"]\nfor filename in files:\n    if not filename.endswith(\".csv\"):\n        continue\n    print(f\"先核對：{filename}\")\n    break\nprint(\"搜尋結束\")",
+          "expect": "先核對：庫存.csv\n搜尋結束"
+        },
+        {
+          "type": "p",
+          "text": "把清單換成只有文字檔時，程式只會印出「搜尋結束」，不能把這句當成「一定找到了」。若交接單必須區分結果，可以先用一個布林值記錄尚未找到，命中後改成已找到，再在迴圈外判斷。若要列出所有符合的報表，就不要搜尋到第一份便離開。"
+        },
+        {
+          "type": "note",
+          "text": "在 `while` 中用 `continue` 更要檢查更新位置。如果計數更新被略過，下一輪可能重複處理同一筆。"
+        }
+      ]
+    },
+    {
+      "h": "把篩出的結果留在新串列",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "有時不是要立刻印出，而是要把篩好的清單交給下一步。當目的只是篩選或轉換每筆資料，可以用串列推導式。讀它時先看 `for` 後面要走過哪份清單，再看後方的 `if` 會保留誰，最後看最前面要把什麼放入新清單。"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "run": true,
+          "code": "files = [\"庫存.CSV\", \"備註.txt\", \"到貨.csv\"]\ncsv_files = [name for name in files if name.lower().endswith(\".csv\")]\nprint(csv_files)\nprint(len(files))",
+          "expect": "['庫存.CSV', '到貨.csv']\n3"
+        },
+        {
+          "type": "p",
+          "text": "這裡的 `lower()` 只用在檢查副檔名。放進新串列的仍是原來的 `name`，所以大寫檔名不會被改掉。`len()` 顯示原串列仍保留三筆。若同一輪既要記錄原因又要產生好幾項結果，保留普通迴圈，比把所有事擠在一行更好讀。"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "最後一個編號少一個",
+      "text": "先把起點與終點寫在紙上。要包含 5，終點要填 6，不是 5。"
+    },
+    {
+      "title": "程式一直印相同的剩餘筆數",
+      "text": "看迴圈內是否真的更新狀態，也檢查 `continue` 有沒有跳過更新。"
+    },
+    {
+      "title": "後面的好資料也沒處理",
+      "text": "本來只要略過一筆，若用了 `break`，後面所有項目都不會被迴圈取到。"
+    }
+  ],
+  "practice": [
+    {
+      "kind": "choice",
+      "q": "要列出第 4、5、6 批，哪個區間正確？",
+      "choices": [
+        "`range(4, 6)`",
+        "`range(4, 7)`",
+        "`range(3, 7)`"
+      ],
+      "correct": 1,
+      "hint": "終點不包含。",
+      "why": "從 4 出發，碰到 7 前停止，得到 4、5、6。"
+    },
+    {
+      "kind": "choice",
+      "q": "你想略過這一筆格式錯誤的資料，但仍檢查下一筆，該用哪個指令？",
+      "choices": [
+        "`continue`",
+        "`break`",
+        "刪掉整個迴圈"
+      ],
+      "correct": 0,
+      "hint": "注意只略過本輪。",
+      "why": "`continue` 不結束整個迴圈；`break` 才會。"
+    },
+    {
+      "kind": "choice",
+      "q": "`pending = 0` 時，`while pending > 0` 的內容會執行幾次？",
+      "choices": [
+        "執行一次",
+        "一直執行",
+        "一次都不執行"
+      ],
+      "correct": 2,
+      "hint": "第一次就會先判斷條件。",
+      "why": "第一次檢查為假，不會進到縮排內。"
+    },
+    {
+      "kind": "code",
+      "q": "印出第 3、6、9 號核對點，每個編號各一行。",
+      "hint": "使用帶步長的 `range()`。",
+      "run": true,
+      "code": "for checkpoint in range(3, 10, 3):\n    print(checkpoint)",
+      "expect": "3\n6\n9",
+      "why": "起點為 3，每次加 3，在 10 前停止。"
+    },
+    {
+      "kind": "code",
+      "q": "從四筆未整理項目開始，每輪整理一筆，只印每輪剩餘數量。",
+      "hint": "條件查看剩餘數量，先扣再印。",
+      "run": true,
+      "code": "pending = 4\nwhile pending > 0:\n    pending = pending - 1\n    print(pending)",
+      "expect": "3\n2\n1\n0",
+      "why": "更新放在縮排內，每一輪都向停止條件靠近。"
+    },
+    {
+      "kind": "code",
+      "q": "把 `排程.xlsx`、`簽收.CSV`、`說明.txt`、`欠料.csv` 篩成只保留 CSV 的串列並印出，維持原檔名。",
+      "hint": "比較時轉小寫，結果保留原值。",
+      "run": true,
+      "code": "files = [\"排程.xlsx\", \"簽收.CSV\", \"說明.txt\", \"欠料.csv\"]\nselected = [name for name in files if name.lower().endswith(\".csv\")]\nprint(selected)",
+      "expect": "['簽收.CSV', '欠料.csv']",
+      "why": "判斷不區分副檔名大小寫，輸出仍可對照原來的檔名。"
+    }
+  ],
+  "workplace": "每週客服交接前，先把預計送交的檔名整理成串列，再列出會處理的 CSV 及略過的項目。交接人先確認報表名稱都對得上，再另外設計讀檔或寫出副本的步驟。不要把刪除非 CSV 檔案當成略過格式。",
+  "checklist": [
+    "我能用 `for` 逐筆處理串列。",
+    "我能說明 `range()` 哪個數字不包含。",
+    "我能辨認 `while` 的停止條件和更新行。",
+    "我能區分 `break` 和 `continue`，並用串列推導式留下符合條件的檔名。"
+  ],
+  "sources": [
+    {
+      "title": "Python 官方教學：更多流程控制工具",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    },
+    {
+      "title": "Python 官方教學：資料結構與串列推導式",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "title": "Python 語言參考：複合陳述式",
+      "url": "https://docs.python.org/3/reference/compound_stmts.html"
+    }
+  ]
+}
