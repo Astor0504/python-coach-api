@@ -3,20 +3,19 @@
 // 功能：
 //   1. 靜態檔案伺服
 //   2. /tts   → Azure Speech 代理（key 只在後端）
-//   3. /chat  → Anthropic Claude 代理（key 只在後端）
+//   3. /chat  → AI 教練代理（Groq 免費方案）（key 只在後端）
 //   4. 每 IP rate limit
 //   5. CORS allowlist（環境變數控制）
 //
 // 啟動：
 //   本機：
-//     AZURE_KEY=xxx AZURE_REGION=eastasia ANTHROPIC_KEY=sk-ant-... node server.js
+//     AZURE_KEY=xxx AZURE_REGION=eastasia GROQ_API_KEY=... node server.js
 //   建議用 .env + dotenv 或雲端平台的環境變數介面
 //
 // 環境變數：
 //   AZURE_KEY         Azure Speech subscription key       （TTS 必須）
 //   AZURE_REGION      Azure region，例如 eastasia          （預設 eastasia）
-//   ANTHROPIC_KEY     Claude API key                      （/chat 必須）
-//   ANTHROPIC_MODEL   模型名稱                             （預設 claude-sonnet-4-6）
+//   GROQ_API_KEY      Groq 免費方案金鑰                   （/chat 必須）
 //   PORT              埠號                                 （預設 5173）
 //   ALLOWED_ORIGINS   CORS 白名單，逗號分隔；* 代表全開     （預設 *，正式環境請設具體網域）
 //   RATE_LIMIT_RPM    每 IP 每分鐘最大請求數                （預設 60）
@@ -31,8 +30,7 @@ const { applyRateLimit, RATE_LIMIT_RPM } = require('./api/_rateLimit');
 const PORT = process.env.PORT || 5174;
 const AZURE_KEY = process.env.AZURE_KEY || '';
 const AZURE_REGION = process.env.AZURE_REGION || 'eastasia';
-const ANTHROPIC_KEY = process.env.ANTHROPIC_KEY || '';
-const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-6';
+const { askCoach } = require('./api/_ai');
 // 僅供啟動 banner 顯示用；實際 CORS 判斷邏輯在 api/_cors.js（applyCors）
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*').split(',').map(s => s.trim());
 const ROOT = __dirname;
@@ -133,42 +131,10 @@ function listVoices(res){
   req.end();
 }
 
-// ───────── Anthropic Chat ─────────
-function anthropicChat(body, res){
-  if (!ANTHROPIC_KEY) return sendJson(res, 500, {error:'ANTHROPIC_KEY 未設定'});
-  const { system, messages, max_tokens, model } = body || {};
-  if (!Array.isArray(messages) || !messages.length)
-    return sendJson(res, 400, {error:'messages required'});
-  // 長度限制
-  if (JSON.stringify(messages).length > 120_000)
-    return sendJson(res, 413, {error:'messages too long'});
-
-  const payload = JSON.stringify({
-    model: (typeof model === 'string' && /^claude-/.test(model)) ? model : ANTHROPIC_MODEL,
-    max_tokens: Math.min(parseInt(max_tokens||1024,10), 2048),
-    system: typeof system === 'string' ? system.slice(0, 20_000) : undefined,
-    messages
-  });
-
-  const req = https.request({
-    hostname: 'api.anthropic.com',
-    path: '/v1/messages',
-    method: 'POST',
-    headers: {
-      'Content-Type':'application/json',
-      'x-api-key': ANTHROPIC_KEY,
-      'anthropic-version':'2023-06-01',
-      'Content-Length': Buffer.byteLength(payload)
-    }
-  }, (apiRes) => {
-    let data=''; apiRes.on('data',c=>data+=c);
-    apiRes.on('end', () => {
-      res.writeHead(apiRes.statusCode, {'Content-Type':'application/json; charset=utf-8'});
-      res.end(data);
-    });
-  });
-  req.on('error', e => sendJson(res, 502, {error:e.message}));
-  req.write(payload); req.end();
+// ───────── AI 教練（Groq 免費方案，邏輯在 api/_ai.js）─────────
+async function coachChat(body, res){
+  const r = await askCoach(body || {});
+  sendJson(res, r.status, r.body);
 }
 
 // ───────── Static ─────────
@@ -200,7 +166,7 @@ http.createServer(async (req, res) => {
 
   try {
     if (p === '/health'){
-      return sendJson(res, 200, {ok:true, azure:!!AZURE_KEY, chat:!!ANTHROPIC_KEY, region:AZURE_REGION});
+      return sendJson(res, 200, {ok:true, azure:!!AZURE_KEY, chat:!!process.env.GROQ_API_KEY, region:AZURE_REGION});
     }
     if (p === '/voices') return listVoices(res);
 
@@ -213,7 +179,7 @@ http.createServer(async (req, res) => {
 
     if (p === '/chat' && req.method === 'POST'){
       const body = await readJson(req, 200_000);
-      return anthropicChat(body, res);
+      return coachChat(body, res);
     }
 
     return serveStatic(req, res);
@@ -224,7 +190,7 @@ http.createServer(async (req, res) => {
   console.log(`\n  🐍 Python 教學網站`);
   console.log(`  ▶ http://0.0.0.0:${PORT}`);
   console.log(`  Azure TTS：${AZURE_KEY ? '✅ '+AZURE_REGION : '❌ 未設定'}`);
-  console.log(`  Chat 代理：${ANTHROPIC_KEY ? '✅ '+ANTHROPIC_MODEL : '❌ 未設定'}`);
+  console.log(`  Chat 代理：${process.env.GROQ_API_KEY ? '✅ Groq 免費方案' : '❌ 未設定'}`);
   console.log(`  CORS：${ALLOWED_ORIGINS.join(', ')}`);
   console.log(`  Rate limit：${RATE_LIMIT_RPM} req/min/IP\n`);
 });

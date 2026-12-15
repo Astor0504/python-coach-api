@@ -59,7 +59,7 @@ function applyCors(req, res) {
 
 // 會花錢的 POST 端點（chat、tts）另外檢查：瀏覽器送 POST 一定會帶 Origin，
 // 所以沒有 Origin、或不是本站也不在白名單的請求一律拒絕（就算白名單沒設也一樣）。
-// 注意：Origin 可以被腳本偽造，這只擋得住其他網站嵌入與隨手複製的呼叫，花費上限仍要在 Anthropic 後台設定。
+// 注意：Origin 可以被腳本偽造，這只擋得住其他網站嵌入與隨手複製的呼叫，AI 只接免費方案（見 _ai.js），不會產生費用。
 function requireOwnOrigin(req, res) {
   if (req.method !== 'POST') return false;
   const origin = req.headers.origin || '';
