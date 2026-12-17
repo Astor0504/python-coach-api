@@ -61,18 +61,18 @@ def question(i, p):
 FONTS = 'https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap'
 ICON = re.search(r'<link rel="icon"[^\n]*', open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read())[0]
 
-def page(title, desc, body, path, pair):
+def page(title, desc, body, path, pair, ld_obj=None, og_type='article'):
     """path、pair：這一頁和另一語言版本的網站路徑（例 lessons/x.html、en/lessons/x.html）"""
     up = '../' * path.count('/'); u = lambda x: f'{SITE}/' + re.sub(r'^en/index\.html$', 'en/', re.sub(r'^lessons/index\.html$', 'lessons/', x))
     seo = ''
     if EN:  # 中文頁的 SEO 標籤由 tools/seo_apply.py 加，英文頁在這裡一次寫好
-        ld = json.dumps({'@context': 'https://schema.org', '@type': 'LearningResource', 'name': title, 'description': desc, 'url': u(path), 'inLanguage': 'en', 'isAccessibleForFree': True}, ensure_ascii=False).replace('<', '\\u003c')
+        ld = json.dumps(ld_obj or {'@context': 'https://schema.org', '@type': 'LearningResource', 'name': title, 'description': desc, 'url': u(path), 'inLanguage': 'en', 'isAccessibleForFree': True}, ensure_ascii=False).replace('<', '\\u003c')
         seo = f'''
 <link rel="canonical" href="{u(path)}">
 <link rel="alternate" hreflang="en" href="{u(path)}">
 <link rel="alternate" hreflang="zh-Hant" href="{u(pair)}">
 <link rel="alternate" hreflang="x-default" href="{u(path)}">
-<meta property="og:type" content="article">
+<meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{u(path)}">
@@ -117,17 +117,38 @@ def lesson(d, prev, nxt):
     sp = t('　', ': ')
     b.append(f'<nav class="next" aria-label="{t("前後章", "Previous and next")}">' + (f'<a href="{prev["slug"]}.html" rel="prev">← {num(prev)}{sp}{esc(prev["title"])}</a>' if prev else '<span></span>') + (f'<a href="{nxt["slug"]}.html" rel="next">{num(nxt)}{sp}{esc(nxt["title"])} →</a>' if nxt else '') + '</nav>')
     x = f'lessons/{d["slug"]}.html'
-    return page(d['seo_title'], d['description'], '\n'.join(b), t(x, 'en/' + x), t('en/' + x, x))
+    en_url = f'{SITE}/en/{x}'
+    en_root = f'{SITE}/en/'
+    en_ld = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {'@type': 'WebSite', '@id': f'{en_root}#website', 'name': 'PY / TRACE', 'url': en_root, 'inLanguage': 'en'},
+            {'@type': 'WebPage', '@id': f'{en_url}#webpage', 'url': en_url, 'name': d['seo_title'], 'description': d['description'], 'inLanguage': 'en', 'isPartOf': {'@id': f'{en_root}#website'}, 'breadcrumb': {'@id': f'{en_url}#breadcrumb'}, 'mainEntity': {'@id': f'{en_url}#article'}},
+            {'@type': ['Article', 'LearningResource'], '@id': f'{en_url}#article', 'headline': d['title'], 'name': d['seo_title'], 'description': d['description'], 'url': en_url, 'inLanguage': 'en', 'isAccessibleForFree': True, 'learningResourceType': 'Lesson', 'teaches': d['checklist'], 'isPartOf': {'@id': f'{en_root}#website'}, 'mainEntityOfPage': {'@id': f'{en_url}#webpage'}},
+            {'@type': 'BreadcrumbList', '@id': f'{en_url}#breadcrumb', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'All chapters', 'item': en_root}, {'@type': 'ListItem', 'position': 2, 'name': d['title']}]},
+        ],
+    } if EN else None
+    return page(d['seo_title'], d['description'], '\n'.join(b), t(x, 'en/' + x), t('en/' + x, x), ld_obj=en_ld, og_type='article')
 
 def toc(ds):
     li = lambda d: f'<li><a href="{t("", "lessons/")}{d["slug"]}.html"><span class="n">{num(d)}</span><strong>{esc(d["title"])}</strong><span class="g">{inline(d["goal"])}</span></a></li>'
     b = t('<h1>Python 課程目錄</h1><p>給沒寫過程式的上班族。每章約 15 到 20 分鐘，有可以照著執行的範例和練習題，答案就在頁面上。建議從第 1 章依序讀。</p>',
           '<h1>Learn Python for everyday work</h1><p>Free lessons for people who have never written code. Each chapter takes about 15 to 20 minutes and has examples you can run and practice with answers on the page. Start with Chapter 1 and read in order.</p>')
     b += f'<h2>{t("主課程", "Main course")}</h2><ol class="index">' + ''.join(li(d) for d in ds if d['id'] < 16) + f'</ol><h2>{t("補充單元", "Bonus chapters")}</h2><ol class="index">' + ''.join(li(d) for d in ds if d['id'] >= 16) + '</ol>'
-    return page(t('Python 入門課程目錄：19 章從零開始學自動化', 'Free Python course for beginners: automate office work'),
-                t('免費的繁體中文 Python 入門課程，共 19 章。從變數、條件、迴圈、函式，到讀寫 CSV、測試、爬蟲和 Git，每章都有工作情境範例與附解答的練習。',
-                  'A free Python course in 19 short chapters for people who have never coded. Learn variables, loops, functions, CSV files, tests and Git with office examples.'),
-                b, t('lessons/index.html', 'en/index.html'), t('en/index.html', 'lessons/index.html'))
+    en_root = f'{SITE}/en/'
+    en_title = 'Free Python course for beginners: automate office work'
+    en_desc = 'A free Python course in 19 short chapters for people who have never coded. Learn variables, loops, functions, CSV files, tests and Git with office examples.'
+    en_ld = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {'@type': 'WebSite', '@id': f'{en_root}#website', 'name': 'PY / TRACE', 'url': en_root, 'inLanguage': 'en'},
+            {'@type': 'CollectionPage', '@id': f'{en_root}#webpage', 'url': en_root, 'name': en_title, 'description': en_desc, 'inLanguage': 'en', 'isPartOf': {'@id': f'{en_root}#website'}, 'mainEntity': {'@id': f'{en_root}#itemlist'}},
+            {'@type': 'ItemList', '@id': f'{en_root}#itemlist', 'name': en_title, 'itemListElement': [{'@type': 'ListItem', 'position': idx, 'name': d['title'], 'url': f'{en_root}lessons/{d["slug"]}.html'} for idx, d in enumerate(ds, 1)]},
+        ],
+    } if EN else None
+    return page(t('Python 入門課程目錄：19 章從零開始學自動化', en_title),
+                t('免費的繁體中文 Python 入門課程，共 19 章。從變數、條件、迴圈、函式，到讀寫 CSV、測試、爬蟲和 Git，每章都有工作情境範例與附解答的練習。', en_desc),
+                b, t('lessons/index.html', 'en/index.html'), t('en/index.html', 'lessons/index.html'), ld_obj=en_ld, og_type='website')
 
 def load(folder):
     ds = sorted((json.load(open(f, encoding='utf-8')) for f in glob.glob(os.path.join(ROOT, 'scripts', folder, 'ch*.json'))), key=lambda d: d['id'])
