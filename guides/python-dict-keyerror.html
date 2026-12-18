@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」｜PY / TRACE</title>
+<meta name="description" content="分清字典缺鍵、數量為 0 與 None，用 key in data 或 dict.get() 避免把未建檔品項誤判成庫存 0；附 Python 3 實測範例與排錯技巧。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/guides/python-dict-keyerror.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」｜PY / TRACE">
+<meta property="og:description" content="分清字典缺鍵、數量為 0 與 None，用 key in data 或 dict.get() 避免把未建檔品項誤判成庫存 0；附 Python 3 實測範例與排錯技巧。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/guides/python-dict-keyerror.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://python-coach-api.vercel.app/#website", "name": "Python 自動化學習實驗室", "url": "https://python-coach-api.vercel.app/", "inLanguage": "zh-Hant", "alternateName": "PY / TRACE"}, {"@type": "WebPage", "@id": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html#webpage", "url": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html", "name": "Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」｜PY / TRACE", "description": "分清字典缺鍵、數量為 0 與 None，用 key in data 或 dict.get() 避免把未建檔品項誤判成庫存 0；附 Python 3 實測範例與排錯技巧。", "inLanguage": "zh-Hant", "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "breadcrumb": {"@id": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html#breadcrumb"}, "mainEntity": {"@id": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html#article"}}, {"@type": "Article", "@id": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html#article", "headline": "Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」", "name": "Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」｜PY / TRACE", "description": "分清字典缺鍵、數量為 0 與 None，用 key in data 或 dict.get() 避免把未建檔品項誤判成庫存 0；附 Python 3 實測範例與排錯技巧。", "url": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true, "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "mainEntityOfPage": {"@id": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html#webpage"}}, {"@type": "BreadcrumbList", "@id": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python 自動化學習實驗室", "item": "https://python-coach-api.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "常見問題與實作排錯", "item": "https://python-coach-api.vercel.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」"}]}]}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="../lessons/index.html">課程目錄</a><a href="index.html">常見問題</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker"><a href="index.html">← 常見問題與實作排錯</a></p>
+<h1>Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」</h1>
+<div class="goal"><strong>先記住這個原則</strong><p>Python 字典若沒有指定鍵，直接寫 <code>data[key]</code> 會引發 <code>KeyError</code>。缺鍵本來就可能發生時，用 <code>key in data</code> 明確分流，或用 <code>data.get(key, 預設值)</code> 顯示替代文字；不要為了讓程式不報錯，把所有缺資料都當成 0。Python 3 都適用，範例已用 3.12 和 3.13 實跑。</p></div>
+
+<h2>為什麼「鉛筆 0 支」不是「查不到鉛筆」？</h2>
+<p>假設文具櫃已登記鉛筆和尺。鉛筆剩 0，表示已盤點且沒有庫存；橡皮擦沒登記，才是真的找不到。若一律用 <code>get(名稱, 0)</code>，畫面會讓兩者都顯示 0，你便失去決定「補貨」或「先確認是否已建檔」的依據。先問這個欄位該不該存在，再選處理方式；基礎可先 <a href="../lessons/list-tuple-set-dict-at-work.html">複習 dict 的鍵與值（第 6 章：容器：List、Tuple、Set、Dict）</a>。</p>
+
+<h2>有時找不到、有時必須有，寫法一樣嗎？</h2>
+<ol>
+  <li>允許缺鍵、又要分流：先寫 <code>if name in stock</code>。存在時再讀 <code>stock[name]</code>，不存在就回「未建檔」；不要用 <code>if stock.get(name)</code> 判斷是否存在，因為存在且值為 0 也會走否定分支。詳見 <a href="../lessons/if-else-work-decisions.html">用 if 清楚分開兩種庫存狀態（第 5 章：if else 條件判斷）</a>。</li>
+  <li>只是要讓畫面比較好讀：用 <code>stock.get(name, "未建檔")</code>。不要把「未建檔」傳進後續庫存加總。若數值原本就可能是 <code>None</code>，用 <code>in</code> 檢查存在性，才不會把缺鍵和已填 <code>None</code> 混在一起。</li>
+  <li>資料一開始就應該完整：留下直接取值，或在輸入檢查時明確報出缺哪個鍵。示例只捕捉 <code>KeyError</code> 讓你辨認錯誤；正式程式可依流程決定記錄後跳過該筆，或停止並請人補資料，不要默默繼續。</li>
+</ol>
+
+<h2>可直接執行：同時試零值、缺鍵與正常值</h2>
+<p>下面是三個虛構品名，不讀任何真實檔案。整段貼到 Python 3 執行，最後一行是刻意捕捉後印出的錯誤名稱，並非程式途中崩潰。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>stock = {"鉛筆": 0, "尺": 5}
+for name in ("鉛筆", "橡皮擦", "尺"):
+    if name in stock:
+        print(name, stock[name])
+    else:
+        print(name, "未建檔")
+
+print("顯示用", stock.get("橡皮擦", "未建檔"))
+
+try:
+    print(stock["橡皮擦"])
+except KeyError as error:
+    print(type(error).__name__, error)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">鉛筆 0
+橡皮擦 未建檔
+尺 5
+顯示用 未建檔
+KeyError '橡皮擦'</pre></div></div>
+
+<h2>明明有這個名字，為什麼還是找不到？</h2>
+<p>先用 <code>repr(name)</code> 看有沒有空白或換行。例如 <code>"尺"</code> 和 <code>"尺 "</code> 是不同字串。若資料有允許別名的規則，可以在輸入時照規格統一文字；在這之前先記錄原值，不要把不同品項擅自合併。也可以列出目前幾個可比對的鍵，確認你拿的是品名，不是商品編號或另一張表的欄名。接著建議 <a href="../lessons/errors-and-tests.html">將缺鍵情況寫成測試（第 15 章：錯誤處理與撰寫測試）</a>。</p>
+
+<h2>還有常見的誤會嗎？</h2>
+<h3>dict.get() 沒指定預設值會怎樣？</h3>
+<p>缺鍵會回傳 <code>None</code>，不會因為缺鍵而引發 <code>KeyError</code>。若原資料的實際值也可能是 <code>None</code>，用 <code>key in data</code> 分辨兩種狀況。</p>
+<h3>get() 會順便把缺的鍵新增進去嗎？</h3>
+<p>不會。它只查找並回傳結果。若真的要建立資料，請把新增規則獨立寫清楚，例如讓使用者先確認品名再新增，而不是查不到就建立。</p>
+<h3>可不可以整段包 try/except，出錯就忽略？</h3>
+<p>只在你打算處理的取值附近捕捉 <code>KeyError</code>。捕捉範圍太大，可能把程式其他地方的錯誤也當成缺料，結果更難追。</p>
+
+<h2>延伸閱讀與官方文件</h2>
+<ul class="sources">
+  <li><a href="../lessons/list-tuple-set-dict-at-work.html">第 6 章：容器：List、Tuple、Set、Dict</a></li>
+  <li><a href="../lessons/if-else-work-decisions.html">第 5 章：if else 條件判斷</a></li>
+  <li><a href="../lessons/errors-and-tests.html">第 15 章：錯誤處理與撰寫測試</a></li>
+  <li><a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict" rel="noopener" target="_blank">Python 官方文件：dict 映射型別</a></li>
+  <li><a href="https://docs.python.org/3/library/exceptions.html#KeyError" rel="noopener" target="_blank">Python 官方文件：KeyError 例外</a></li>
+</ul>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

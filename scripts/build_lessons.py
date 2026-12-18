@@ -80,7 +80,7 @@ def page(title, desc, body, path, pair, ld_obj=None, og_type='article'):
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{ld}</script>'''
     toc_href = f'{up}en/index.html' if EN else f'{up}lessons/index.html'
-    nav = f'<a href="{toc_href}">{t("課程目錄", "All chapters")}</a>' + t(f'<a href="{up}index.html">問 AI 教練</a>', '') + f'<a href="{up}{pair}" hreflang="{t("en", "zh-Hant")}" lang="{t("en", "zh-Hant")}">{t("English", "中文")}</a>'
+    nav = f'<a href="{toc_href}">{t("課程目錄", "All chapters")}</a>' + t(f'<a href="{up}guides/index.html">常見問題</a><a href="{up}index.html">問 AI 教練</a>', '') + f'<a href="{up}{pair}" hreflang="{t("en", "zh-Hant")}" lang="{t("en", "zh-Hant")}">{t("English", "中文")}</a>'
     return f'''<!doctype html>
 <html lang="{t("zh-TW", "en")}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,6 +103,16 @@ def page(title, desc, body, path, pair, ld_obj=None, og_type='article'):
 
 def num(d): return (t(f'第 {d["id"] + 1} 章', f'Chapter {d["id"] + 1}') if d['id'] < 16 else t('補充 ', 'Bonus ') + 'ABC'[d['id'] - 16])
 
+RELATED_GUIDES = {
+    3: [('python-print-vs-return.html', '想把計算結果交給程式接著用？'), ('python-if-comparison-boundary.html', '輸入人數後，怎麼檢查剛好達標')],
+    4: [('python-if-comparison-boundary.html', '剛好達標為何沒進 if 條件'), ('python-dict-keyerror.html', '別把庫存 0 判成查無品項')],
+    5: [('python-list-copy-deepcopy.html', '淺複製能不能分開內層清單'), ('python-dict-keyerror.html', '字典取值遇到 KeyError 先查什麼')],
+    6: [('python-list-copy-deepcopy.html', '兩個變數為什麼會一起變')],
+    7: [('python-if-comparison-boundary.html', '把門檻三筆輸入放進迴圈一起檢查')],
+    9: [('python-print-vs-return.html', '為什麼印出 3 但變數收到 None'), ('python-list-copy-deepcopy.html', '傳入清單前，先決定是否保留原件')],
+    14: [('python-dict-keyerror.html', '字典缺鍵和數量 0 怎麼分別驗證')],
+}
+
 def lesson(d, prev, nxt):
     h2 = lambda i, x: f'<h2{i}>{x}</h2>'
     b = [f'<p class="kicker">{num(d)}</p><h1>{esc(d["title"])}</h1>',
@@ -113,6 +123,8 @@ def lesson(d, prev, nxt):
     b.append(h2(' id="practice"', t(f'練習（{len(d["practice"])} 題）', f'Practice ({len(d["practice"])} questions)')) + '\n'.join(question(i, p) for i, p in enumerate(d['practice'], 1)))
     b.append(h2('', t('用在工作上', 'Use it at work')) + f'<p>{inline(d["workplace"])}</p>')
     b.append(h2('', t('自我檢查', 'Check yourself')) + '<ul>' + ''.join(f'<li>{inline(x)}</li>' for x in d['checklist']) + '</ul>')
+    if not EN and d['id'] in RELATED_GUIDES:
+        b.append(h2('', '延伸閱讀：常見問題排錯') + '<ul>' + ''.join(f'<li><a href="../guides/{slug}">{esc(label)}</a></li>' for slug, label in RELATED_GUIDES[d['id']]) + '</ul>')
     b.append(h2('', t('官方文件', 'Official documentation')) + '<ul class="sources">' + ''.join(f'<li><a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["title"])}</a></li>' for s in d['sources']) + '</ul>')
     sp = t('　', ': ')
     b.append(f'<nav class="next" aria-label="{t("前後章", "Previous and next")}">' + (f'<a href="{prev["slug"]}.html" rel="prev">← {num(prev)}{sp}{esc(prev["title"])}</a>' if prev else '<span></span>') + (f'<a href="{nxt["slug"]}.html" rel="next">{num(nxt)}{sp}{esc(nxt["title"])} →</a>' if nxt else '') + '</nav>')

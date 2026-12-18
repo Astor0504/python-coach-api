@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 常見問題與實作排錯｜PY / TRACE</title>
+<meta name="description" content="整理 Python 初學者最常卡住的實作問題：print 與 return 差別、list.copy() 淺複製與 deepcopy、if 等號邊界判斷，以及 dict KeyError 與庫存 0 區分。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/guides/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 常見問題與實作排錯｜PY / TRACE">
+<meta property="og:description" content="整理 Python 初學者最常卡住的實作問題：print 與 return 差別、list.copy() 淺複製與 deepcopy、if 等號邊界判斷，以及 dict KeyError 與庫存 0 區分。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/guides/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://python-coach-api.vercel.app/#website", "name": "Python 自動化學習實驗室", "url": "https://python-coach-api.vercel.app/", "inLanguage": "zh-Hant", "alternateName": "PY / TRACE"}, {"@type": "CollectionPage", "@id": "https://python-coach-api.vercel.app/guides/#webpage", "url": "https://python-coach-api.vercel.app/guides/", "name": "Python 常見問題與實作排錯｜PY / TRACE", "description": "整理 Python 初學者最常卡住的實作問題：print 與 return 差別、list.copy() 淺複製與 deepcopy、if 等號邊界判斷，以及 dict KeyError 與庫存 0 區分。", "inLanguage": "zh-Hant", "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "breadcrumb": {"@id": "https://python-coach-api.vercel.app/guides/#breadcrumb"}, "mainEntity": {"@id": "https://python-coach-api.vercel.app/guides/#itemlist"}}, {"@type": "ItemList", "@id": "https://python-coach-api.vercel.app/guides/#itemlist", "name": "常見問題與實作排錯", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python 函式的 print 和 return 有什麼差？", "url": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html"}, {"@type": "ListItem", "position": 2, "name": "Python list.copy() 原本也變？用 3 個例子分清淺複製、深複製", "url": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html"}, {"@type": "ListItem", "position": 3, "name": "Python if 為什麼等於沒進條件？先查 > 和 >=", "url": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html"}, {"@type": "ListItem", "position": 4, "name": "Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」", "url": "https://python-coach-api.vercel.app/guides/python-dict-keyerror.html"}]}, {"@type": "BreadcrumbList", "@id": "https://python-coach-api.vercel.app/guides/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python 自動化學習實驗室", "item": "https://python-coach-api.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "常見問題與實作排錯"}]}]}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="../lessons/index.html">課程目錄</a><a href="index.html">常見問題</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<h1>常見問題與實作排錯</h1>
+<p>整理寫 Python 腳本時最常遇到的觀念卡點與除錯實例，每篇皆附可直接貼上執行的 Python 3 範例與預期輸出。</p>
+<ol class="index">
+  <li><a href="python-print-vs-return.html"><span class="n">函式排錯</span><strong>Python 函式的 print 和 return 有什麼差？</strong><span class="g">分清「印在畫面上」與「交回呼叫端」，避免變數收到 None，並區分回傳 0 與忘記回傳。</span></a></li>
+  <li><a href="python-list-copy-deepcopy.html"><span class="n">清單與物件</span><strong>Python list.copy() 原本也變？用 3 個例子分清淺複製、深複製</strong><span class="g">用待辦清單與巢狀貨架範例，分清直接指定、list.copy() 與 copy.deepcopy() 的差別。</span></a></li>
+  <li><a href="python-if-comparison-boundary.html"><span class="n">條件判斷</span><strong>Python if 為什麼等於沒進條件？先查 &gt; 和 &gt;=</strong><span class="g">用社區教室門檻實測 &gt;、&gt;=、== 與三筆邊界測資，排查 input() 文字比較與縮排陷阱。</span></a></li>
+  <li><a href="python-dict-keyerror.html"><span class="n">字典查找</span><strong>Python dict 找不到鍵出現 KeyError？先分清「缺資料」與「數量為 0」</strong><span class="g">用 in 與 dict.get() 分開處理未建檔與庫存為 0，避免把缺資料誤判成零庫存。</span></a></li>
+</ol>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

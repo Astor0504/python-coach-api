@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python list.copy() 原本也變？用 3 個例子分清淺複製、深複製｜PY / TRACE</title>
+<meta name="description" content="兩個 Python 變數怎麼會一起變？用待辦清單與巢狀貨架，分清直接指定、list.copy() 與 copy.deepcopy()，附可直接執行範例與輸出。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python list.copy() 原本也變？用 3 個例子分清淺複製、深複製｜PY / TRACE">
+<meta property="og:description" content="兩個 Python 變數怎麼會一起變？用待辦清單與巢狀貨架，分清直接指定、list.copy() 與 copy.deepcopy()，附可直接執行範例與輸出。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://python-coach-api.vercel.app/#website", "name": "Python 自動化學習實驗室", "url": "https://python-coach-api.vercel.app/", "inLanguage": "zh-Hant", "alternateName": "PY / TRACE"}, {"@type": "WebPage", "@id": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html#webpage", "url": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html", "name": "Python list.copy() 原本也變？用 3 個例子分清淺複製、深複製｜PY / TRACE", "description": "兩個 Python 變數怎麼會一起變？用待辦清單與巢狀貨架，分清直接指定、list.copy() 與 copy.deepcopy()，附可直接執行範例與輸出。", "inLanguage": "zh-Hant", "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "breadcrumb": {"@id": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html#breadcrumb"}, "mainEntity": {"@id": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html#article"}}, {"@type": "Article", "@id": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html#article", "headline": "為什麼兩個變數會一起變？Python list.copy() 了，原本怎麼也變？", "name": "Python list.copy() 原本也變？用 3 個例子分清淺複製、深複製｜PY / TRACE", "description": "兩個 Python 變數怎麼會一起變？用待辦清單與巢狀貨架，分清直接指定、list.copy() 與 copy.deepcopy()，附可直接執行範例與輸出。", "url": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true, "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "mainEntityOfPage": {"@id": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html#webpage"}}, {"@type": "BreadcrumbList", "@id": "https://python-coach-api.vercel.app/guides/python-list-copy-deepcopy.html#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python 自動化學習實驗室", "item": "https://python-coach-api.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "常見問題與實作排錯", "item": "https://python-coach-api.vercel.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "為什麼兩個變數會一起變？Python list.copy() 了，原本怎麼也變？"}]}]}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="../lessons/index.html">課程目錄</a><a href="index.html">常見問題</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker"><a href="index.html">← 常見問題與實作排錯</a></p>
+<h1>為什麼兩個變數會一起變？Python list.copy() 了，原本怎麼也變？</h1>
+<div class="goal"><strong>先記住三層差異</strong><p>把一個清單直接指定給另一個變數，不會複製清單，兩個名稱仍指向同一份；<code>list.copy()</code> 只複製外層，內層清單仍可能共用；需要副本裡的巢狀清單也各自獨立時，請用 <code>copy.deepcopy()</code>。先找出會改哪一層，再決定要用哪種複製。</p></div>
+
+<h2>為什麼 b = a 後，改 b 也會改到 a？</h2>
+<p>想像你有一張「盤點、核對」待辦清單，今天與原始版本用兩個變數指向它。<code>today = tasks</code> 只是多給同一份清單一個名字。對 <code>today</code> 執行 <code>append</code>，原本的 <code>tasks</code> 也會看到新項目；不是兩份資料彼此同步，而是從頭到尾只有一份。可用 <code>today is tasks</code> 確認兩個名稱是不是同一物件；若只用 <code>==</code>，看到的只是內容是否相等，不能判定是不是同一份。</p>
+<p>延伸練習：<a href="../lessons/mutable-and-immutable-objects.html">複習可變與不可變物件（第 7 章：可變與不可變物件）</a>，再試一次讓兩個名稱指向同一個清單。</p>
+
+<h2>什麼時候 list.copy() 就夠？</h2>
+<p>只會在外層增刪或替換項目時，淺複製通常就夠。下例將 <code>tasks.copy()</code> 指給 <code>tomorrow</code>，再將「備份」加進 <code>tomorrow</code>，結果原始清單 3 項、副本 4 項。反過來，若元素是一份可變的內層清單，修改 <code>draft[0]</code> 裡面的項目，就可能連原件一起改。</p>
+<p>延伸練習：<a href="../lessons/list-tuple-set-dict-at-work.html">用平面和巢狀清單各練一次（第 6 章：容器：List、Tuple、Set、Dict）</a>。</p>
+
+<h2>有巢狀清單，怎麼改副本而不影響原本？</h2>
+<p>這裡用兩個貨架清單做練習。先用淺複製，觀察副本第一層下面的貨架加進「麵」後，原件也出現「麵」。再深複製一份，往獨立副本放進「鹽」，原件仍只有「米、麵」，不會多出「鹽」。深複製發生在加「麵」之後，因此兩邊都已有「麵」；深複製不會倒轉先前的改動。</p>
+<p>請整段複製到 Python 3 執行。只用標準函式庫，不需要檔案或額外套件。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>from copy import deepcopy
+
+tasks = ["盤點", "核對"]
+today = tasks
+today.append("寄送")
+print("同一份", today is tasks, tasks)
+
+tomorrow = tasks.copy()
+tomorrow.append("備份")
+print("外層分開", len(tasks), len(tomorrow))
+
+groups = [["米"], ["茶"]]
+draft = groups.copy()
+draft[0].append("麵")
+print("淺層", groups)
+
+independent = deepcopy(groups)
+independent[0].append("鹽")
+print("深層原件", groups)
+print("深層副本", independent)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">同一份 True ['盤點', '核對', '寄送']
+外層分開 3 4
+淺層 [['米', '麵'], ['茶']]
+深層原件 [['米', '麵'], ['茶']]
+深層副本 [['米', '麵', '鹽'], ['茶']]</pre></div></div>
+
+<h2>結果不一樣，先檢查什麼？</h2>
+<ul>
+  <li>加一整個貨架與在貨架裡加一件商品不一樣：<code>draft.append(["豆"])</code> 動外層；<code>draft[0].append("豆")</code> 動內層。</li>
+  <li><code>list(a)</code> 或 <code>a[:]</code> 對清單也只建立淺複製，不會因此切斷內層連結。</li>
+  <li>如果把可變清單交給函式，先說清楚函式要改原件還是回傳新版。你可以先寫一個只回傳新版的函式，執行前後印出原件核對，接著到 <a href="../lessons/python-functions.html">練習讓函式回傳新清單（第 10 章：函式 Function）</a>。</li>
+</ul>
+
+<h2>常見問題</h2>
+<h3>list.copy() 會影響原本嗎？</h3>
+<p>只有外層的新清單會獨立；直接增刪外層不會動原本，但改到仍共用的內層物件，原本也會看見變化。</p>
+<h3>一定要用 deepcopy() 嗎？</h3>
+<p>不必。先判斷會修改外層還是巢狀資料；只有需要那一層獨立時才複製到那一層。深複製可能比需要的範圍更大。</p>
+
+<h2>延伸閱讀與官方文件</h2>
+<ul class="sources">
+  <li><a href="../lessons/mutable-and-immutable-objects.html">第 7 章：可變與不可變物件</a></li>
+  <li><a href="../lessons/list-tuple-set-dict-at-work.html">第 6 章：容器：List、Tuple、Set、Dict</a></li>
+  <li><a href="../lessons/python-functions.html">第 10 章：函式 Function</a></li>
+  <li><a href="https://docs.python.org/3/library/copy.html" rel="noopener" target="_blank">Python 官方文件：copy 淺複製與深複製</a></li>
+  <li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener" target="_blank">Python 官方文件：資料結構 list.copy</a></li>
+  <li><a href="https://docs.python.org/3/reference/expressions.html#is-not" rel="noopener" target="_blank">Python 官方文件：物件身分比較 is / is not</a></li>
+</ul>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python if 為什麼等於沒進條件？先查 &gt; 和 &gt;=｜PY / TRACE</title>
+<meta name="description" content="至少、超過與剛好怎麼寫？用社區教室開班門檻實測 &gt;、&gt;=、==，附 5、6、7 三筆邊界測試、input() 型別陷阱與常見誤判。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python if 為什麼等於沒進條件？先查 &gt; 和 &gt;=｜PY / TRACE">
+<meta property="og:description" content="至少、超過與剛好怎麼寫？用社區教室開班門檻實測 &gt;、&gt;=、==，附 5、6、7 三筆邊界測試、input() 型別陷阱與常見誤判。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://python-coach-api.vercel.app/#website", "name": "Python 自動化學習實驗室", "url": "https://python-coach-api.vercel.app/", "inLanguage": "zh-Hant", "alternateName": "PY / TRACE"}, {"@type": "WebPage", "@id": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html#webpage", "url": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html", "name": "Python if 為什麼等於沒進條件？先查 > 和 >=｜PY / TRACE", "description": "至少、超過與剛好怎麼寫？用社區教室開班門檻實測 >、>=、==，附 5、6、7 三筆邊界測試、input() 型別陷阱與常見誤判。", "inLanguage": "zh-Hant", "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "breadcrumb": {"@id": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html#breadcrumb"}, "mainEntity": {"@id": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html#article"}}, {"@type": "Article", "@id": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html#article", "headline": "Python if 為什麼等於沒進條件？先查 > 和 >=", "name": "Python if 為什麼等於沒進條件？先查 > 和 >=｜PY / TRACE", "description": "至少、超過與剛好怎麼寫？用社區教室開班門檻實測 >、>=、==，附 5、6、7 三筆邊界測試、input() 型別陷阱與常見誤判。", "url": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true, "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "mainEntityOfPage": {"@id": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html#webpage"}}, {"@type": "BreadcrumbList", "@id": "https://python-coach-api.vercel.app/guides/python-if-comparison-boundary.html#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python 自動化學習實驗室", "item": "https://python-coach-api.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "常見問題與實作排錯", "item": "https://python-coach-api.vercel.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Python if 為什麼等於沒進條件？先查 > 和 >="}]}]}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="../lessons/index.html">課程目錄</a><a href="index.html">常見問題</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker"><a href="index.html">← 常見問題與實作排錯</a></p>
+<h1>Python if 為什麼等於沒進條件？先查 &gt; 和 &gt;=</h1>
+<div class="goal"><strong>先看懂邊界運算子</strong><p>Python 的 <code>&gt;</code> 不含等於，所以 <code>6 &gt; 6</code> 為 <code>False</code>；「至少 6」要用 <code>&gt;=</code>，<code>6 &gt;= 6</code> 才是 <code>True</code>。若需求是「正好 6」，就用 <code>==</code>。改完不要只測 6，還要把 5 和 7 都試一次。Python 3 都適用，範例已用 3.12 和 3.13 實跑。</p></div>
+
+<h2>為什麼 6 人明明達標，卻通知「待補人」？</h2>
+<p>假設一間社區教室規定「報名至少 6 人才能開班」。用 <code>seats &gt; 6</code>，等同把規則寫成「超過 6 人」。當第 6 人報名，程式不會出錯或提醒你，它只是忠實地把 6 分到另一邊。別從畫面的訊息猜判斷；先把公告中「至少」兩個字圈出來，再翻成程式。</p>
+
+<h2>怎麼把需求寫成 Python？</h2>
+<ol>
+  <li>先定一條能直接說出的規則：「人數滿 6 包含 6，才會開班。」門檻存成 <code>limit</code>，避免不同地方各寫一次 6。</li>
+  <li>用 <code>seats &gt;= limit</code> 判斷。條件為 <code>True</code> 時走 <code>if</code>，否則才走 <code>else</code>；兩個分支都寫清要顯示的訊息。想打穩分支語法，可先 <a href="../lessons/if-else-work-decisions.html">回到 if／elif 分支基礎（第 5 章：if else 條件判斷）</a>。</li>
+  <li>拿門檻前後三筆做測試：5 人待補、6 人可開班、7 人可開班。若只試 7，<code>&gt;</code> 和 <code>&gt;=</code> 都會過，完全看不出差異。接著也可以 <a href="../lessons/for-and-while-loops.html">用 for 逐筆檢查三個門檻值（第 8 章：for / while 迴圈）</a>。</li>
+  <li>如果 5、6、7 應有三種不同結果，就替「剛好」另寫一個有意義的分支，例如 6 人開班但不再接受候補。別為了修等號順手改掉其他規則。</li>
+</ol>
+
+<h2>可直接執行：比較同一份虛構名單</h2>
+<p>整段貼到 Python 3 執行，不需要安裝額外套件。後三行依序是「人數、&gt;=、&gt;、==」，用同一組資料驗證三種比較。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>limit = 6
+for seats in (5, 6, 7):
+    if seats &gt;= limit:
+        result = "可開班"
+    else:
+        result = "待補人"
+    print(seats, result)
+
+for seats in (5, 6, 7):
+    print(seats, seats &gt;= limit, seats &gt; limit, seats == limit)</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">5 待補人
+6 可開班
+7 可開班
+5 False False False
+6 True False True
+7 True True False</pre></div></div>
+
+<h2>如果改了還是走錯分支？</h2>
+<p>先確認拿來比較的值是哪一筆，再用 <code>print(seats, type(seats), limit)</code> 看畫面上的 6 是否真的是整數。若資料來自 <code>input()</code>，拿到的是文字。文字直接跟數字比會出現 <code>TypeError</code>；如果門檻也存成文字，<code>"10" &gt;= "6"</code> 會得到 <code>False</code>，就會默默走錯分支。先用 <code>int()</code> 轉成整數再比；無法轉換時應要求補正，不把空白或錯字當成 0。也別把 <code>if</code> 後的 <code>print</code> 多縮排一層或移出分支，否則畫面的結果可能讓你誤以為條件寫錯。</p>
+
+<h2>兩個門檻一起用時，等號放在哪一邊？</h2>
+<p>假設同一間教室還有座位上限，規則改成「六到十人都能開班，超過十人要安排候補」。先把不重疊的三種結果寫下來：未滿六人、六到十人、超過十人。下限和上限各要有一筆剛好等於；尤其要測十人是否仍能開班、十一人是否開始候補。若測試時看到第十人已進候補，先回頭看上限是否不小心寫成小於十。</p>
+
+<h2>還有常見的誤會嗎？</h2>
+<h3>if seats = 6 可以嗎？</h3>
+<p>不行。<code>=</code> 是指定值；要問「兩邊的值是否相等」，用 <code>==</code>。而 <code>==</code> 只會讓 6 通過，若規則是「至少 6」，仍要用 <code>&gt;=</code>。Python 會直接回報 <code>SyntaxError</code>。</p>
+<h3>我寫 if seats &gt;= 6，後面再寫 elif seats == 6，為什麼第二行從不執行？</h3>
+<p>6 已被前面的條件接走，後面的 <code>elif</code> 不會再看它。若 6 必須有不同處理，先寫 6 的專屬分支，再檢查更大的範圍。</p>
+<h3>什麼時候只測邊界三筆還不夠？</h3>
+<p>有第二條規則時，例如限已繳費，至少再測一個「人數已達標、繳費未達標」的情境。三筆用來查等號，不代表全流程都通過。</p>
+
+<h2>下一步練什麼？</h2>
+<p>先讀 <a href="../lessons/if-else-work-decisions.html">第 5 章：if else 條件判斷</a> 練門檻，再透過 <a href="../lessons/input-print-and-string-cleanup.html">先學如何讀取並處理輸入（第 4 章：使用者輸入輸出與字串操作）</a> 處理文字輸入，最後到 <a href="../lessons/for-and-while-loops.html">第 8 章：for / while 迴圈</a> 測一整批數值。</p>
+
+<h2>官方文件</h2>
+<ul class="sources">
+  <li><a href="https://docs.python.org/3/tutorial/controlflow.html" rel="noopener" target="_blank">Python 官方文件：流程控制</a></li>
+  <li><a href="https://docs.python.org/3/reference/expressions.html#comparisons" rel="noopener" target="_blank">Python 官方文件：比較運算子</a></li>
+  <li><a href="https://docs.python.org/3/library/functions.html#input" rel="noopener" target="_blank">Python 官方文件：input()</a></li>
+</ul>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>

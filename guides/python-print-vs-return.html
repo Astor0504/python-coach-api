@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 函式的 print 和 return 有什麼差？｜PY / TRACE</title>
+<meta name="description" content="print() 把結果印在螢幕給人看，return 把值交回呼叫端給程式接著用。附可直接執行的 Python 3 範例，分清回傳 0 與忘記 return 拿到 None。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c9f33f%22/><text x=%2250%22 y=%2263%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2242%22 fill=%22%23101216%22>PY</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../lessons.css">
+<script defer src="../lessons.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://python-coach-api.vercel.app/guides/python-print-vs-return.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 函式的 print 和 return 有什麼差？｜PY / TRACE">
+<meta property="og:description" content="print() 把結果印在螢幕給人看，return 把值交回呼叫端給程式接著用。附可直接執行的 Python 3 範例，分清回傳 0 與忘記 return 拿到 None。">
+<meta property="og:url" content="https://python-coach-api.vercel.app/guides/python-print-vs-return.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://python-coach-api.vercel.app/#website", "name": "Python 自動化學習實驗室", "url": "https://python-coach-api.vercel.app/", "inLanguage": "zh-Hant", "alternateName": "PY / TRACE"}, {"@type": "WebPage", "@id": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html#webpage", "url": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html", "name": "Python 函式的 print 和 return 有什麼差？｜PY / TRACE", "description": "print() 把結果印在螢幕給人看，return 把值交回呼叫端給程式接著用。附可直接執行的 Python 3 範例，分清回傳 0 與忘記 return 拿到 None。", "inLanguage": "zh-Hant", "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "breadcrumb": {"@id": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html#breadcrumb"}, "mainEntity": {"@id": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html#article"}}, {"@type": "Article", "@id": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html#article", "headline": "Python 函式的 print 和 return 有什麼差？", "name": "Python 函式的 print 和 return 有什麼差？｜PY / TRACE", "description": "print() 把結果印在螢幕給人看，return 把值交回呼叫端給程式接著用。附可直接執行的 Python 3 範例，分清回傳 0 與忘記 return 拿到 None。", "url": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html", "inLanguage": "zh-Hant", "isAccessibleForFree": true, "isPartOf": {"@id": "https://python-coach-api.vercel.app/#website"}, "mainEntityOfPage": {"@id": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html#webpage"}}, {"@type": "BreadcrumbList", "@id": "https://python-coach-api.vercel.app/guides/python-print-vs-return.html#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python 自動化學習實驗室", "item": "https://python-coach-api.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "常見問題與實作排錯", "item": "https://python-coach-api.vercel.app/guides/"}, {"@type": "ListItem", "position": 3, "name": "Python 函式的 print 和 return 有什麼差？"}]}]}</script>
+<!-- seo:end --></head>
+<body>
+<header class="top"><a class="brand" href="../index.html">PY/TRACE</a><nav aria-label="網站"><a href="../lessons/index.html">課程目錄</a><a href="index.html">常見問題</a><a href="../index.html">問 AI 教練</a></nav></header>
+<main>
+<p class="kicker"><a href="index.html">← 常見問題與實作排錯</a></p>
+<h1>Python 函式的 print 和 return 有什麼差？</h1>
+<div class="goal"><strong>先記住這兩句</strong><p><code>print()</code> 把內容寫到輸出（預設是終端機），讓人看見；<code>return</code> 把值交回呼叫端，讓後面的程式接著用。在函式裡印出 <code>3</code> 不代表外面的變數會收到 <code>3</code>；普通函式走到結尾、沒有執行帶值的 <code>return</code> 時，會回傳 <code>None</code>。</p></div>
+<p>Python 3 都適用，範例已用 3.12 實跑。想先練習把文字和數字顯示在畫面上，可以先看 <a href="../lessons/input-print-and-string-cleanup.html">先練 Python 的畫面輸出（第 4 章：使用者輸入輸出與字串操作）</a>。</p>
+
+<h2>為什麼畫面有數字，變數裡卻是 None？</h2>
+<p>想像你幫週末陶藝課寫一個名額小工具：教室可坐 12 人，已有 9 人報名。兩個函式都算出剩 3 個名額，但一個把數字印給你看，另一個把數字交給程式。當你寫 <code>shown = show_remaining(12, 9)</code>，等號右邊先執行，終端機先出現 <code>3</code>，再把函式的回傳值 <code>None</code> 存進 <code>shown</code>。螢幕上的字不會因為寫了等號就被存進變數。</p>
+<p>反過來，<code>remaining = get_remaining(12, 9)</code> 在這份程式中不會顯示任何東西，卻把整數 <code>3</code> 存進 <code>remaining</code>。臨時加開兩個座位時，呼叫端可以直接做 <code>remaining + 2</code>。這就是為什麼要先分清楚「我看到什麼」和「程式拿到什麼」。</p>
+
+<h2>如何用一段程式看出差異？</h2>
+<p>複製下方整段到 Python 檔執行，不用另外安裝套件。最下面三行 <code>assert</code> 是自動檢查；結果符合預期時，它們不會額外印字。</p>
+<div class="code"><header><span>Python</span><button type="button" data-copy>複製</button></header><pre tabindex="0"><code>def show_remaining(capacity, reserved):
+    print(capacity - reserved)
+
+def get_remaining(capacity, reserved):
+    return capacity - reserved
+
+shown = show_remaining(12, 9)
+remaining = get_remaining(12, 9)
+sold_out = get_remaining(12, 12)
+
+print("只印不回傳：", shown, sep="")
+print("回傳後再加 2：", remaining + 2, sep="")
+print("額滿時：", sold_out, sep="")
+print("只印的結果是 None：", shown is None, sep="")
+print("額滿的結果是 None：", sold_out is None, sep="")
+
+assert shown is None
+assert remaining == 3
+assert type(sold_out) is int and sold_out == 0</code></pre><div class="out"><b>執行結果</b><pre tabindex="0">3
+只印不回傳：None
+回傳後再加 2：5
+額滿時：0
+只印的結果是 None：True
+額滿的結果是 None：False</pre></div></div>
+
+<h2>額滿回傳 0，跟忘記回傳有什麼不同？</h2>
+<p>額滿時，<code>0</code> 是一個有效答案：名額確實用完了。<code>None</code> 則表示這次呼叫沒有交回可用的名額數字。這兩個值放進 <code>if</code> 都會被當成假，所以用 <code>if not sold_out</code> 不能判斷是不是沒有回傳值。只想判斷 <code>None</code>，就寫 <code>sold_out is None</code>；要判斷名額真的等於零，則用 <code>sold_out == 0</code>。</p>
+<p>如果程式出現 <code>TypeError</code>，先回頭看報錯的運算是哪兩個值。例如把例子裡的 <code>remaining + 2</code> 改成 <code>shown + 2</code>，左邊會是 <code>None</code>，Python 無法把它和整數相加。不要急著改成 <code>0</code> 讓程式跑過，否則「函式沒有交回答案」和「名額真的為零」就會混在一起。</p>
+
+<h2>什麼時候該用 print，什麼時候該用 return？</h2>
+<p>如果你只想顯示操作提示或暫時觀察數字，用 <code>print()</code>。如果下一步還要加總、判斷或在別處顯示結果，就讓函式用 <code>return</code> 交回值，再由呼叫端決定要做什麼。兩者也能一起用：函式可以先印一行進度再回傳結果，但一個計算函式若不需要顯示進度，把輸出留給呼叫端會更容易重複使用。</p>
+<p>排查時，先看呼叫函式的那一行有沒有接收結果，再沿著函式的條件分支找 <code>return</code>。先別把每一行都包進 <code>print()</code>。最值得測的往往是「空清單、剛好為零、沒走到 <code>return</code>」這幾種邊界，因為畫面看起來沒出錯，不代表呼叫端拿到了正確的值。</p>
+<div class="box"><strong class="label">自己練一次</strong><p>先給十二個座位只報九個人，接著把報名人數改成十二。不要只盯著控制台的數字，試著在呼叫端用回傳值做不同的事，例如在名額大於零時顯示可報名、在名額等於零時改顯示候補。接著可前往 <a href="../lessons/python-functions.html">練習函式如何回傳值（第 10 章：函式 Function）</a>，把計算和顯示分開練習。</p></div>
+
+<h2>延伸閱讀與官方文件</h2>
+<ul class="sources">
+  <li><a href="../lessons/python-functions.html">第 10 章：函式 Function</a></li>
+  <li><a href="../lessons/input-print-and-string-cleanup.html">第 4 章：使用者輸入輸出與字串操作</a></li>
+  <li><a href="https://docs.python.org/3/library/functions.html#print" rel="noopener" target="_blank">Python 官方文件：print()</a></li>
+  <li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-return-statement" rel="noopener" target="_blank">Python 官方文件：return 陳述式</a></li>
+</ul>
+</main>
+<footer>PY / TRACE Python 自動化學習實驗室<!-- legal:start --><span class="legal-links"> · <a href="../about.html">關於與聯絡</a> · <a href="../privacy.html">隱私權政策</a></span><!-- legal:end --></footer>
+</body></html>
