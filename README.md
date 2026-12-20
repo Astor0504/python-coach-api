@@ -39,6 +39,11 @@ node server.js
 ⚠️ 部署前請把 `.env` 加入 `.gitignore`（已加）
 ⚠️ 正式環境把 `ALLOWED_ORIGINS` 改為具體網域
 
+12/22 換網域：DNS／HTTPS 就緒，且推送獲准前，在 Production 設定下列精確來源。Preview 與 Development 維持原值；本段僅記錄設定，不會自行更改 Vercel。
+
+`ALLOWED_ORIGINS=https://whimsical-panda-485091.netlify.app,https://python-coach-api.vercel.app,https://python.coachxue.com,https://coachxue.com,https://www.coachxue.com`
+
+
 ## 部署
 
 和 ISTQB 專案一樣，需要 Node 後端：Render / Railway / Fly.io / 自己的 VPS 都可。
