@@ -1,6 +1,76 @@
 {
   "version": 2,
   "functions": {
-    "api/*.js": { "maxDuration": 60 }
-  }
+    "api/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "python-coach-api\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://python.coachxue.com/",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "python-coach-api\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://python.coachxue.com/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/python-dict-keyerror.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "python-coach-api\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://python.coachxue.com/guides/python-dict-keyerror.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/python-if-comparison-boundary.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "python-coach-api\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://python.coachxue.com/guides/python-if-comparison-boundary.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/python-list-copy-deepcopy.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "python-coach-api\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://python.coachxue.com/guides/python-list-copy-deepcopy.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/python-print-vs-return.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "python-coach-api\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://python.coachxue.com/guides/python-print-vs-return.html",
+      "permanent": true
+    }
+  ]
 }
