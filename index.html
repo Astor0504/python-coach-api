@@ -924,7 +924,7 @@ try {
   localStorage.removeItem('py_done');
   done = new Set();
 }
-let history = [];
+let chatHistory = [];  // 不可叫 history：會蓋掉 window.history，讓流量統計腳本出錯
 let isLoading = false;
 
 const IS_FILE_PREVIEW = location.protocol === 'file:';
@@ -1124,7 +1124,7 @@ function renderSidebar() {
 function startLesson(chId) {
   if (isLoading) return;
   if (IS_FILE_PREVIEW) {
-    history = [];
+    chatHistory = [];
     document.getElementById('chat-area').innerHTML = '';
     document.getElementById('quick-replies').innerHTML = '';
   }
@@ -1227,7 +1227,7 @@ function addMessage(role, content, options = {}) {
   area.scrollTop = area.scrollHeight;
 
   if (options.record !== false) {
-    history.push({ role: role === 'coach' ? 'assistant' : 'user', content });
+    chatHistory.push({ role: role === 'coach' ? 'assistant' : 'user', content });
   }
 }
 
@@ -1745,10 +1745,10 @@ async function callAPI(userMsg) {
     return;
   }
 
-  // history 最後一筆本來就是當前 userMsg（addMessage 在呼叫 callAPI 前已存入），
+  // chatHistory 最後一筆本來就是當前 userMsg（addMessage 在呼叫 callAPI 前已存入），
   // 原樣轉成 API 需要的 {role, content} 格式即可，不做過濾（過濾會誤刪重複文字的舊訊息，
   // 導致連續同角色訊息）
-  const recentHistory = history.slice(-20);
+  const recentHistory = chatHistory.slice(-20);
   const messages = recentHistory.map(m => ({ role: m.role, content: m.content }));
 
   // Add chapter context if selected
@@ -1851,7 +1851,7 @@ function autoResize(el) {
 
 function clearChat() {
   if (isLoading) return;
-  history = [];
+  chatHistory = [];
   const area = document.getElementById('chat-area');
   area.innerHTML = `
     <div class="welcome-card reset-card">
