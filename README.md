@@ -4,6 +4,12 @@
 
 **線上網址：** https://python.coachxue.com
 
+## 畫面截圖
+
+| 首頁 | 課程頁 | AI 學習教練 |
+| :-: | :-: | :-: |
+| <img src="docs/screenshots/01-home.webp" alt="Python 學習實驗室首頁" width="260"> | <img src="docs/screenshots/02-lesson.webp" alt="Python 學習實驗室課程頁" width="260"> | <img src="docs/screenshots/03-ai-coach.webp" alt="Python 學習實驗室AI 學習教練" width="260"> |
+
 ## 主要功能
 
 - **19 個章節：** 主線 16 章，從變數、條件判斷、容器、迴圈、函式、裝飾器、物件導向，到模組、錯誤處理與測試、專案實作；另有 Git、檔案讀寫、Type Hints 三個補充章節。
