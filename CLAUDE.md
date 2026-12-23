@@ -1,7 +1,7 @@
 # python 教學站
 
 ## 部署
-- **Vercel（主）**: https://python-coach-api.vercel.app
+- **正式網址（Vercel）**: https://python.coachxue.com（舊網址 python-coach-api.vercel.app 首頁會轉址）
 - **Netlify 舊跳板**：2026-12-11 已棄用（`whimsical-panda-485091`，回 404 屬預期，不修、不重建）
 - **GitHub**: Astor0504/python-coach-api
 
