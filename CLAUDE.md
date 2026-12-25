@@ -26,7 +26,8 @@
 ## 靜態課文（2026-12-15，`seo` 分支）
 - `lessons/*.html` 是產生的，**不要手改**。課文改 `scripts/lessons/chNN.json`，再依序跑：`python3 scripts/build_lessons.py`、（工作站根目錄）`python3 tools/site_pages.py`、`python3 tools/seo_apply.py python`
 - 英文版：`scripts/lessons-en/chNN.json` → `en/lessons/*.html`、`en/index.html`，同一支產生器；中英 slug 必須相同（hreflang 靠它配對）。網域取自 `index.html` 的 canonical
-- 樣式 `lessons.css`、互動 `lessons.js`（選擇題、複製）；不呼叫後端
+- 樣式 `lessons.css`、互動 `lessons.js`（選擇題、複製、標記完成、目錄進度）；不呼叫後端
+- 進度 `localStorage.py_done`＝完成的章節編號陣列（0–18），首頁 `index.html` 和 `lessons.js` 讀寫同一份；兩邊都是寫入前先重讀，格式不可改
 - `CHAPTERS` 的 `title`、`slug` 要跟 JSON 一致，不一致產生器會停下來
 - 範例的執行結果驗證：`tools/doudou-sites/check.py`（在隔離環境實跑 `run: true` 的程式）
 
