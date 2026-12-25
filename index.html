@@ -384,7 +384,7 @@
   .bubble strong { color: var(--accent2); font-weight: 600; }
   .bubble em { color: var(--accent4); font-style: normal; }
 
-  .bubble h3 {
+  .bubble h2 {
     font-family: 'Sora', sans-serif;
     font-size: 15px;
     font-weight: 700;
@@ -1237,8 +1237,8 @@ function formatMessage(text) {
   text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
 
   // Headers
-  text = text.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-  text = text.replace(/^## (.+)$/gm, '<h3>$1</h3>');
+  text = text.replace(/^### (.+)$/gm, '<h2>$1</h2>');
+  text = text.replace(/^## (.+)$/gm, '<h2>$1</h2>');
 
   // Lists
   const items = (block, mark) => block.trim().split('\n').map(line => '<li>' + line.replace(mark, '') + '</li>').join('');
@@ -1267,8 +1267,8 @@ function formatMessage(text) {
   text = text.replace(/\n\n/g, '</p><p>');
   text = '<p>' + text + '</p>';
   text = text.replace(/<p><\/p>/g, '');
-  text = text.replace(/<p>(<pre|<ul|<ol|<h3|<div|<table)/g, '$1');
-  text = text.replace(/(<\/pre>|<\/ul>|<\/ol>|<\/h3>|<\/div>|<\/table>)<\/p>/g, '$1');
+  text = text.replace(/<p>(<pre|<ul|<ol|<h2|<div|<table)/g, '$1');
+  text = text.replace(/(<\/pre>|<\/ul>|<\/ol>|<\/h2>|<\/div>|<\/table>)<\/p>/g, '$1');
 
   // 放回已單獨跳脫好的 code block / inline code
   text = text.replace(/@@CB(\d+)@@/g, (_, i) => codeStash[Number(i)]);

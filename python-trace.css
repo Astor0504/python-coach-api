@@ -956,7 +956,7 @@ select:focus-visible {
   display: none;
 }
 
-.msg.notice .bubble h3 {
+.msg.notice .bubble h2 {
   margin: 0 0 5px;
   color: var(--coral-ink);
   font-family: var(--sans);
@@ -990,7 +990,7 @@ select:focus-visible {
   color: var(--coral-ink);
 }
 
-.bubble h3 {
+.bubble h2 {
   margin: 22px 0 9px;
   color: var(--ink);
   font-family: var(--display);
