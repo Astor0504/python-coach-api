@@ -1840,6 +1840,7 @@ function clearChat() {
   area.scrollTop = 0;
   document.getElementById('quick-replies').innerHTML = '';
   renderWelcome();
+  document.getElementById('start-read').focus({ preventScroll: true });   // 「清除對話」這顆會消失，焦點移到下一步
 }
 
 // 歡迎卡的主按鈕：有進度就接著正在讀的章節，不然接第一個還沒完成的
@@ -1913,19 +1914,22 @@ function markDone() {
 function setSidebar(open) {
   document.getElementById('sidebar').classList.toggle('open', open);
   document.getElementById('sidebar-overlay').classList.toggle('open', open);
+  document.getElementById('main').inert = open;   // 選單開著時，鍵盤不會走進被蓋住的主畫面
   const button = document.getElementById('hamburger');
   button.setAttribute('aria-expanded', open);
   button.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
 }
 const isSidebarOpen = () => document.getElementById('sidebar').classList.contains('open');
 function toggleSidebar() { setSidebar(!isSidebarOpen()); }
-function closeSidebar() { setSidebar(false); }
+function closeSidebar() {
+  if (!isSidebarOpen()) return;
+  setSidebar(false);
+  document.getElementById('hamburger').focus();   // 選單收起來後，焦點不能留在看不見的項目上
+}
 
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !isSidebarOpen()) return;
-  closeSidebar();
-  document.getElementById('hamburger').focus();
-});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+// 手機轉橫、視窗拉寬後選單會固定在左邊，遮罩要一起收掉
+matchMedia('(min-width: 769px)').onchange = closeSidebar;
 
 // 在課文頁或別的分頁標記完成後，回到這頁要看到最新進度
 window.addEventListener('pageshow', e => { if (e.persisted) refreshProgress(); });

@@ -57,8 +57,9 @@ details .code{margin-top:8px}
 .next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin:56px 0 0;padding-top:20px;border-top:1px solid var(--ink)}
 .next a{display:block;padding:9px 0}
 .next a[rel=next],.next .go{margin-left:auto}
-.go,.next a[rel=next]{display:block;padding:12px 18px;background:var(--acid);color:var(--ink);border:1px solid var(--ink);font-weight:700;text-decoration:none}
+.go,.next .go,.next a[rel=next]{display:block;padding:12px 18px;background:var(--acid);color:var(--ink);border:1px solid var(--ink);font-weight:700;text-decoration:none}
 .go:hover,.next a[rel=next]:hover{background:var(--ink);color:#fff}
+.go[hidden]{display:none}   /* 19 章都完成時沒有下一章，整顆收起來 */
 .next a[rel=next]::before{content:"下一章："}
 :lang(en) .next a[rel=next]::before{content:"Next: "}
 /* 進度：標記完成（課文頁）、進度與繼續（目錄頁），由 lessons.js 補上 */

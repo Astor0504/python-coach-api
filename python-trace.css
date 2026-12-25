@@ -1405,9 +1405,11 @@ body #ttsPanel.open {
   transform: translateY(0) !important;
 }
 
-/* 面板開著時多留空間，最後一段才捲得上來 */
-body:has(#ttsPanel.open) #chat-area {
-  padding-bottom: 150px;
+/* 面板開著時多留空間，最後一段才捲得上來。放在捲動內容裡；用 padding 的話，手機橫放時會把輸入框推出畫面 */
+body:has(#ttsPanel.open) #chat-area::after {
+  content: "";
+  flex: none;
+  height: 110px;
 }
 
 body #ttsPanel button.tts-ico {
@@ -1831,6 +1833,59 @@ body #ttsPanel .lbl {
     86%,
     94% { transform: translateY(235px); }
     100% { transform: translateY(0); }
+  }
+}
+
+/* 手機橫放：高度只有 400 上下，把空間讓給對話；左邊選單整塊一起捲，才選得到章節 */
+@media (max-height: 480px) {
+  #sidebar {
+    overflow-y: auto;
+  }
+
+  #sidebar .chapter-list {
+    flex: none;
+    overflow: visible;
+  }
+
+  .topbar {
+    min-height: 70px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .current-chapter {
+    display: grid;           /* 章名和「讀這章課文」同一行 */
+  }
+
+  .current-chapter small {
+    margin-bottom: 0;
+  }
+
+  .quick-replies {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  .chip.primary,
+  .chip.primary + .chip:last-child {
+    grid-column: auto;
+  }
+
+  .input-area {
+    padding-top: 6px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .composer-label {
+    margin-bottom: 0;
+  }
+
+  .input-hint {
+    display: none;
+  }
+
+  body #ttsPanel.open {
+    display: flex;           /* 朗讀面板排成一排 */
   }
 }
 
